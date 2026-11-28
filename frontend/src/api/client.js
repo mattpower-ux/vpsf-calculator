@@ -71,6 +71,33 @@ export async function scoreProperty(propertyInput) {
   });
 }
 
+const validCostBand = band => band && [band.low, band.typical, band.high].every(value => Number.isFinite(value) && value > 0)
+  && band.low <= band.typical && band.typical <= band.high;
+
+export function normalizeCostEstimateResponse(value) {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
+  if (typeof value.catalogVersion !== 'string' || !value.catalogVersion
+      || !value.region || typeof value.region.label !== 'string'
+      || !Array.isArray(value.estimates) || !value.estimates.length
+      || !validCostBand(value.total)) return null;
+  for (const estimate of value.estimates) {
+    if (!estimate || typeof estimate.actionId !== 'string' || !validCostBand(estimate.installed)
+        || !['high', 'medium', 'preliminary'].includes(estimate.confidence)) return null;
+  }
+  return typeof structuredClone === 'function' ? structuredClone(value) : JSON.parse(JSON.stringify(value));
+}
+
+export async function getCostEstimates(home, actionIds, corrections = {}, signal) {
+  const value = await request('/api/cost-estimates', {
+    method: 'POST',
+    body: JSON.stringify({home, actionIds, corrections}),
+    signal,
+  });
+  const normalized = normalizeCostEstimateResponse(value);
+  if (!normalized) throw new Error('The cost estimate response was incomplete.');
+  return normalized;
+}
+
 export async function getScoringFormFields() {
   return request("/api/scoring/form-fields");
 }

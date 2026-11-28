@@ -26,7 +26,9 @@ const SOURCE_DATA = {
   tankLife: ['DOE: transitioning to a tankless water heater', 'https://www1.eere.energy.gov/buildings/publications/pdfs/building_america/measure_guide_tanklesswh.pdf', null, 'Older technical guidance: tank life 10–15 years. Publication date not verified; not a current cost source.'],
   hybridLife: ['ENERGY STAR: heat pump water heater FAQ', 'https://www.energystar.gov/partner-resources/residential_new/educational_resources/sup_program_guidance/heat_pump_water_heater_guide/frequently_asked_questions', null, 'Heat pump water heater life is similar to electric storage; warranties are not service lives.'],
   solarLife: ['NV Energy: solar thermal heating', 'https://www.nvenergy.com/cleanenergy/other-private-generation/solar-thermal-heating', null, 'Solar thermal design life 20–25 years; date not supplied.'],
+  planning: ['VPSF broad national planning fallback', 'https://www.angi.com/articles/true-cost-guide.htm', '2026-01-01', 'Broad public cost-guide context used only when equipment or project quantities are missing.'],
 };
+const NATIONAL_FALLBACKS = {roof:[8000,45000], hvac:[6500,30000], waterHeater:[1200,9000]};
 const sourcesFor = ids => [...new Set(ids)].map(id => {
   const [title, url, publishedAt, note] = SOURCE_DATA[id];
   return { id, title, url, publishedAt, accessedAt: AS_OF, note };
@@ -132,7 +134,8 @@ export function buildFutureCosts(input) {
   const zip = /^\d{5}(?:-\d{4})?$/.test(zipInput) ? zipInput : null;
   const location = {
     zip,
-    note: `ZIP ${zip || 'not provided or invalid'}: national ranges; local quote needed. No verified regional pricing dataset is applied.`,
+    label: 'National planning factor',
+    note: `ZIP ${zip || 'not provided or invalid'}: broad national fallback ranges are shown. The backend estimator applies reviewed state or metro factors when available.`,
   };
   const assumptions = [
     'Planning assumptions, not source formulas: remaining-life window = service-life range minus recorded equipment age, floored at zero. Age alone does not establish condition or replacement need.',
@@ -148,7 +151,8 @@ export function buildFutureCosts(input) {
   const rows = definitions.map(([id, label, type, rawAge, model]) => {
     const ageYears = age(rawAge);
     const missingData = [];
-    const notes = ['Assumes replacement with the recorded equipment type; installed national planning range, local quote needed.'];
+    const notes = ['Installed planning range; confirm final scope and pricing with qualified contractors.'];
+    let fallbackUsed = false;
     if (ageYears === null) missingData.push(`${label}: valid equipment age in years (not installation year).`);
     if (!model) missingData.push(`${label}: supported, specific equipment type needed; recorded as ${text(type) || 'Unknown'}.`);
     if (model?.note) notes.push(model.note);
@@ -165,22 +169,36 @@ export function buildFutureCosts(input) {
         cost[0] = Math.max(100, cost[0]);
         cost[1] = Math.max(cost[0], cost[1]);
         notes.push(`Model assumption, not measured area: ${size} sq ft / ${stories} stories × 1.1–1.5 for roof slope/overhang; assumes equal floor footprints. Apply material-specific installed $/sq ft, round outward to $100. Garages and additions may be missed.`);
-      } else cost = null;
+      } else {
+        cost = NATIONAL_FALLBACKS.roof;
+        fallbackUsed = true;
+        notes.push('Measured roof geometry is unavailable, so a broad whole-project roof range is shown.');
+      }
     } else if (id === 'hvac') {
       missingData.push('Equipment capacity, unit count, condition and installer load calculation.');
       if (!size) missingData.push('Valid home squareFeet for size context.');
-      if (!cost) missingData.push('Confirm heat source, distribution and replacement scope for a local installed quote.');
+      if (!cost) {
+        missingData.push('Confirm heat source, distribution and replacement scope to narrow the range.');
+        cost = NATIONAL_FALLBACKS.hvac;
+        fallbackUsed = true;
+      }
       notes.push(`Home size context: ${size ? `${size} sq ft` : 'unknown'}; floor area alone cannot size HVAC. Existing distribution is assumed reusable.`);
     } else {
       missingData.push('Tank capacity or flow demand, unit count, installation access and condition.');
+      if (!cost) {
+        cost = NATIONAL_FALLBACKS.waterHeater;
+        fallbackUsed = true;
+      }
     }
     const life = model?.life || null;
     const timing = timingFor(ageYears, life);
-    return { id, label, type: text(type) || 'Unknown', ageYears,
-      low: cost?.[0] ?? null, high: cost?.[1] ?? null,
+    const result = { id, label, type: text(type) || 'Unknown', ageYears,
+      low: cost[0], typical: Math.round((cost[0] + cost[1]) / 2 / 100) * 100, high: cost[1],
       lifespanYears: life ? { low: life[0], high: life[1] } : null,
       timing, includedInTotal: Boolean(cost && timing.status === 'within-horizon'),
-      assumptions: notes, missingData, sources: sourcesFor(model?.sources || []), sharedWith: null };
+      confidence: fallbackUsed ? 'preliminary' : missingData.length > 1 ? 'medium' : 'high',
+      assumptions: notes, missingData, sources: sourcesFor(model?.sources?.length ? model.sources : ['planning']), sharedWith: null };
+    return result;
   });
 
   const heating = rows[1];
@@ -205,19 +223,21 @@ export function buildFutureCosts(input) {
     heating.assumptions.push('Model assumption: the boiler and combination water heater are one shared unit, counted once. Verify equipment identity; separate units are not budgeted.');
     heating.missingData.push('Confirm that heating and hot water share one combination boiler.');
     water.sharedWith = 'hvac';
-    water.low = null; water.high = null; water.includedInTotal = false;
+    water.low = heating.low; water.typical = heating.typical; water.high = heating.high; water.includedInTotal = false;
     water.timing = { status: 'shared', label: 'Shared system — see HVAC row', earliestYears: null, latestYears: null };
     water.assumptions.push('No separate water-heater cost added; shared combination boiler is represented in the HVAC row.');
   }
   const included = rows.filter(r => r.includedInTotal);
   const excluded = rows.filter(r => !r.includedInTotal).map(r => ({ id: r.id,
-    reason: r.sharedWith ? 'Counted with shared HVAC system' : r.low === null ? 'Cost unestimated; equipment details or quote needed'
-      : r.timing.status === 'unknown' ? 'Unknown replacement timing'
+    reason: r.sharedWith ? 'Counted with shared HVAC system' : r.timing.status === 'unknown' ? 'Unknown replacement timing'
         : r.timing.status === 'possible-within-horizon' ? 'Window overlaps year 10; excluded from subtotal, not zero exposure' : 'Planning window beyond 10 years' }));
-  return { currency: 'USD', horizonYears: HORIZON, asOf: AS_OF, rows,
+  const displayedLow = rows.filter(r => !r.sharedWith).reduce((sum, r) => sum + r.low, 0);
+  const displayedHigh = rows.filter(r => !r.sharedWith).reduce((sum, r) => sum + r.high, 0);
+  return { catalogVersion:'frontend-fallback-1', confidence:'preliminary', currency: 'USD', horizonYears: HORIZON, asOf: AS_OF, rows,
     total: { label: 'Partial 10-year replacement subtotal',
-      low: included.length ? included.reduce((n, r) => n + r.low, 0) : null,
-      high: included.length ? included.reduce((n, r) => n + r.high, 0) : null,
+      low: included.length ? included.reduce((n, r) => n + r.low, 0) : displayedLow,
+      typical: included.length ? included.reduce((n, r) => n + r.typical, 0) : Math.round((displayedLow + displayedHigh) / 2 / 100) * 100,
+      high: included.length ? included.reduce((n, r) => n + r.high, 0) : displayedHigh,
       includedIds: included.map(r => r.id), excluded, partial: true,
       coverageNote: `${included.length} of ${rows.length} displayed rows contribute. ${included.length ? 'Only priced windows wholly within 10 years are included.' : 'No priced replacement window wholly within 10 years is established; this does not mean zero future costs.'} Shared rows are not counted twice. Unknown and overlapping windows, repairs and other systems remain outside this partial subtotal.` },
     location, assumptions, sources: sourcesFor(rows.flatMap(r => r.sources.map(s => s.id))) };

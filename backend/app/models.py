@@ -72,6 +72,45 @@ class ScoringAuditRecord(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now)
 
 
+class CostCatalogRecord(Base):
+    __tablename__ = "cost_catalogs"
+
+    version: Mapped[str] = mapped_column(String(80), primary_key=True)
+    payload: Mapped[dict] = mapped_column(JSON)
+    active: Mapped[bool] = mapped_column(Boolean, default=False, index=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now)
+
+
+class CostCatalogDraftRecord(Base):
+    __tablename__ = "cost_catalog_drafts"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    revision: Mapped[int] = mapped_column(Integer, default=1)
+    payload: Mapped[dict] = mapped_column(JSON)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now, onupdate=utc_now)
+
+
+class CostCatalogAuditRecord(Base):
+    __tablename__ = "cost_catalog_audit"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    action: Mapped[str] = mapped_column(String(40))
+    actor: Mapped[str] = mapped_column(String(120))
+    revision: Mapped[int] = mapped_column(Integer, default=1)
+    version: Mapped[str] = mapped_column(String(80))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now)
+
+
+class CostEstimateAuditRecord(Base):
+    __tablename__ = "cost_estimate_audit"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    catalog_version: Mapped[str] = mapped_column(String(80), index=True)
+    request_snapshot: Mapped[dict] = mapped_column(JSON)
+    response_snapshot: Mapped[dict] = mapped_column(JSON)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now)
+
+
 class WalkabilityCacheRecord(Base):
     __tablename__ = "walkability_cache"
 

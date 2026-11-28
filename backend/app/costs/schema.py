@@ -189,11 +189,29 @@ class EstimateRegion(StrictModel):
 
 class EstimateLine(StrictModel):
     actionId: str
-    itemId: str
     name: str
     installed: CostBand
     confidence: Literal["high", "medium", "preliminary"]
+    confidenceReasons: list[str] = Field(default_factory=list)
     assumptions: list[str] = Field(default_factory=list)
+    questions: list[str] = Field(default_factory=list, max_length=2)
+    assemblies: list["EstimateAssembly"] = Field(min_length=1)
+
+
+class EstimateAssembly(StrictModel):
+    itemId: str
+    name: str
+    installed: CostBand
+    material: CostBand | None = None
+    labor: CostBand | None = None
+    fixed: CostBand | None = None
+    quantity: float = Field(gt=0)
+    unit: str
+    quantityBasis: str
+    included: list[str] = Field(default_factory=list)
+    excluded: list[str] = Field(default_factory=list)
+    assumptions: list[str] = Field(default_factory=list)
+    sources: list[CostSource] = Field(default_factory=list)
 
 
 class EstimateResponse(StrictModel):

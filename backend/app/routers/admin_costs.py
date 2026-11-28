@@ -88,6 +88,10 @@ def _changed_ranges(active: CostCatalog, proposed: CostCatalog):
             pairs.extend([(prior.minimumCharge, item.minimumCharge), (prior.contingencyLow, item.contingencyLow), (prior.contingencyHigh, item.contingencyHigh)] if prior else [])
             if any(materially_changed(old, new) for old, new in pairs):
                 large.append(item.id)
+    proposed_item_ids = {item.id for item in proposed.items}
+    for removed_id in set(current) - proposed_item_ids:
+        changed.append({"id": removed_id, "before": "present", "after": None})
+        large.append(removed_id)
     labor_pairs = zip(
         (active.laborRate.low, active.laborRate.typical, active.laborRate.high),
         (proposed.laborRate.low, proposed.laborRate.typical, proposed.laborRate.high),
@@ -105,6 +109,11 @@ def _changed_ranges(active: CostCatalog, proposed: CostCatalog):
             changed.append({"id": region_id, "before": None if prior is None else prior.materialMultiplier, "after": region.materialMultiplier})
             if prior is None or any(materially_changed(old, new) for old, new in pairs):
                 large.append(region_id)
+    proposed_region_ids = {region.id for region in proposed.regions}
+    for removed_id in set(active_regions) - proposed_region_ids:
+        region_id = f"region:{removed_id}"
+        changed.append({"id": region_id, "before": "present", "after": None})
+        large.append(region_id)
     return changed, large
 
 

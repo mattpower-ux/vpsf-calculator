@@ -107,6 +107,23 @@ def test_component_and_contingency_changes_are_previewed_and_guarded(db):
     assert f"region:{changed.regions[0].id}" in preview["largeChangeIds"]
 
 
+def test_item_and_region_deletions_require_acknowledgment_and_national_fallback(db):
+    active = load_active_catalog(db)
+    changed = active.model_copy(deep=True)
+    changed.version = "cost-catalog-delete-v2"
+    removed_item = changed.items.pop()
+    # Preserve action coverage so this specifically exercises deletion review.
+    changed.items[0].actionIds = list(dict.fromkeys(changed.items[0].actionIds + removed_item.actionIds))
+    removed_region = changed.regions.pop(0)
+    preview = admin_costs.validate_draft(changed, db)
+    assert removed_item.id in preview["largeChangeIds"]
+    assert f"region:{removed_region.id}" in preview["largeChangeIds"]
+
+    changed.regions = [region for region in changed.regions if region.id != "us-national"]
+    with pytest.raises(ValueError, match="us-national"):
+        type(active).model_validate(changed.model_dump())
+
+
 def test_source_documents_are_checksum_named_and_safely_bounded():
     root = Path("tmp") / f"test-cost-source-{uuid4().hex}"
     try:

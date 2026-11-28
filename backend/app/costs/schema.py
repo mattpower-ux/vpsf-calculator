@@ -163,6 +163,8 @@ class CostCatalog(StrictModel):
             missing = set(region.sourceIds) - source_ids
             if missing:
                 raise ValueError(f"region {region.id} references unknown sources: {sorted(missing)}")
+        if "us-national" not in {region.id for region in self.regions}:
+            raise ValueError("catalog requires the us-national regional fallback")
         covered = {action for item in self.items if item.active for action in item.actionIds}
         missing_actions = ACTIVE_COST_ACTION_IDS - covered
         if missing_actions:

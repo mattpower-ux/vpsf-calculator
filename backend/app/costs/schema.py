@@ -146,6 +146,10 @@ class CostCatalog(StrictModel):
             missing = set(item.sourceIds) - source_ids
             if missing:
                 raise ValueError(f"item {item.id} references unknown sources: {sorted(missing)}")
+        for region in self.regions:
+            missing = set(region.sourceIds) - source_ids
+            if missing:
+                raise ValueError(f"region {region.id} references unknown sources: {sorted(missing)}")
         covered = {action for item in self.items if item.active for action in item.actionIds}
         missing_actions = ACTIVE_COST_ACTION_IDS - covered
         if missing_actions:

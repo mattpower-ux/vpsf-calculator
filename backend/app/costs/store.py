@@ -75,3 +75,39 @@ def record_estimate_audit(db: Session, request: EstimateRequest, response: Estim
         )
     )
     db.commit()
+
+
+class CostCatalogConflict(ValueError):
+    pass
+
+
+def load_catalog_draft(db: Session) -> tuple[CostCatalog, int]:
+    draft = db.get(CostCatalogDraftRecord, 1)
+    if draft is None:
+        active = load_active_catalog(db)
+        draft = CostCatalogDraftRecord(id=1, revision=1, payload=active.model_dump(mode="json"))
+        db.add(draft)
+        db.commit()
+    return CostCatalog.model_validate(draft.payload).model_copy(deep=True), draft.revision
+
+
+def save_catalog_draft(db: Session, catalog: CostCatalog, revision: int) -> int:
+    result = db.execute(
+        update(CostCatalogDraftRecord)
+        .where(CostCatalogDraftRecord.id == 1, CostCatalogDraftRecord.revision == revision)
+        .values(payload=catalog.model_dump(mode="json"), revision=revision + 1)
+    )
+    if result.rowcount != 1:
+        db.rollback()
+        raise CostCatalogConflict("cost catalog draft changed; reload before saving")
+    db.add(CostCatalogAuditRecord(action="save", actor="admin", revision=revision + 1, version=catalog.version))
+    db.commit()
+    return revision + 1
+
+
+def publish_catalog_draft(db: Session, revision: int, actor: str = "admin") -> CostCatalog:
+    draft = db.get(CostCatalogDraftRecord, 1)
+    if draft is None or draft.revision != revision:
+        raise CostCatalogConflict("cost catalog draft changed; reload before publishing")
+    catalog = CostCatalog.model_validate(draft.payload)
+    return publish_catalog(db, catalog, actor=actor, revision=revision)

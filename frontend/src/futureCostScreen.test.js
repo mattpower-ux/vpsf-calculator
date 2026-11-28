@@ -13,6 +13,8 @@ test('future cost screen requests all three major replacement actions and retain
   assert.match(appSource, /buildFutureCosts/);
   assert.match(appSource, /catch/);
   assert.match(appSource, /fallbackRows/);
+  assert.match(appSource, /'roof-replacement':'roof'/);
+  assert.match(appSource, /'water-heater-replacement':'waterHeater'/);
   assert.match(appSource, /includedInTotal: Boolean\(prior\.includedInTotal\)/);
   assert.doesNotMatch(appSource, /includedInTotal: true/);
 });

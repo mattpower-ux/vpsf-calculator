@@ -98,6 +98,14 @@ def test_component_and_contingency_changes_are_previewed_and_guarded(db):
     preview = admin_costs.validate_draft(changed, db)
     assert changed.items[0].id in preview["largeChangeIds"]
 
+    changed.items[1].material = changed.items[1].fallbackInstalled
+    changed.laborRate.typical *= 2
+    changed.regions[0].laborMultiplier *= 1.5
+    preview = admin_costs.validate_draft(changed, db)
+    assert changed.items[1].id in preview["largeChangeIds"]
+    assert "catalog-labor-rate" in preview["largeChangeIds"]
+    assert f"region:{changed.regions[0].id}" in preview["largeChangeIds"]
+
 
 def test_source_documents_are_checksum_named_and_safely_bounded():
     root = Path("tmp") / f"test-cost-source-{uuid4().hex}"

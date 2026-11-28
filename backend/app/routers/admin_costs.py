@@ -55,6 +55,15 @@ class SourceUpload(BaseModel):
 
 
 def _changed_ranges(active: CostCatalog, proposed: CostCatalog):
+    def materially_changed(before, after):
+        if before == after:
+            return False
+        if before is None or after is None:
+            return True
+        if before == 0:
+            return after != 0
+        return abs(after - before) / abs(before) > 0.25
+
     current = {item.id: item for item in active.items}
     changed = []
     large = []
@@ -74,9 +83,28 @@ def _changed_ranges(active: CostCatalog, proposed: CostCatalog):
                 old_band, new_band = getattr(prior, field) if prior else None, getattr(item, field)
                 if old_band and new_band:
                     pairs.extend(zip((old_band.low, old_band.typical, old_band.high), (new_band.low, new_band.typical, new_band.high)))
+                elif old_band is not new_band:
+                    pairs.append((None if old_band is None else old_band.typical, None if new_band is None else new_band.typical))
             pairs.extend([(prior.minimumCharge, item.minimumCharge), (prior.contingencyLow, item.contingencyLow), (prior.contingencyHigh, item.contingencyHigh)] if prior else [])
-            if any(old and abs(new - old) / old > 0.25 for old, new in pairs):
+            if any(materially_changed(old, new) for old, new in pairs):
                 large.append(item.id)
+    labor_pairs = zip(
+        (active.laborRate.low, active.laborRate.typical, active.laborRate.high),
+        (proposed.laborRate.low, proposed.laborRate.typical, proposed.laborRate.high),
+    )
+    if active.laborRate != proposed.laborRate:
+        changed.append({"id": "catalog-labor-rate", "before": active.laborRate.typical, "after": proposed.laborRate.typical})
+        if any(materially_changed(old, new) for old, new in labor_pairs):
+            large.append("catalog-labor-rate")
+    active_regions = {region.id: region for region in active.regions}
+    for region in proposed.regions:
+        prior = active_regions.get(region.id)
+        pairs = [] if prior is None else [(prior.materialMultiplier, region.materialMultiplier), (prior.laborMultiplier, region.laborMultiplier)]
+        if prior is None or any(old != new for old, new in pairs):
+            region_id = f"region:{region.id}"
+            changed.append({"id": region_id, "before": None if prior is None else prior.materialMultiplier, "after": region.materialMultiplier})
+            if prior is None or any(materially_changed(old, new) for old, new in pairs):
+                large.append(region_id)
     return changed, large
 
 

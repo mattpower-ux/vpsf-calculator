@@ -94,9 +94,17 @@ def _assembly(item, request, catalog, region):
         typical=subtotal.typical * (1 + contingency_typical),
         high=subtotal.high * (1 + item.contingencyHigh),
     )
+    fallback_floor_applied = False
     if item.fallbackInstalled is not None:
         factor = (region.materialMultiplier + region.laborMultiplier) / 2
         fallback_floor = _component(item.fallbackInstalled, factor)
+        fallback_floor_applied = any(
+            fallback > calculated
+            for fallback, calculated in zip(
+                (fallback_floor.low, fallback_floor.typical, fallback_floor.high),
+                (installed.low, installed.typical, installed.high),
+            )
+        )
         installed = CostBand(
             low=max(installed.low, fallback_floor.low),
             typical=max(installed.typical, fallback_floor.typical),
@@ -106,11 +114,11 @@ def _assembly(item, request, catalog, region):
     assumptions = list(quantity.assumptions)
     if fallback_used:
         assumptions.append("A broad installed-project band is used because detailed component quantities are unavailable.")
-    elif item.fallbackInstalled is not None:
+    elif fallback_floor_applied:
         assumptions.append("The reviewed installed-project band is applied as a floor when component detail is incomplete.")
     assumptions.append(f"Regional basis: {region.label}.")
     sources = [source for source in catalog.sources if source.id in item.sourceIds]
-    penalty = quantity.confidencePenalty + int(region.fallback) + int(fallback_used)
+    penalty = quantity.confidencePenalty + int(region.fallback) + int(fallback_used) + (4 if fallback_floor_applied else 0)
     return (
         EstimateAssembly(
             itemId=item.id,

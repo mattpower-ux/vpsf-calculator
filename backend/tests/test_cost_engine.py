@@ -73,6 +73,16 @@ def test_reviewed_installed_range_is_a_floor_for_incomplete_component_rows():
     by_action = {item.actionId: item for item in result.estimates}
     assert by_action["hvac-replacement"].installed.typical >= 13_300
     assert by_action["fire-resistant-siding"].installed.typical >= 26_600
+    assert by_action["hvac-replacement"].confidence == "preliminary"
+
+
+def test_fallback_dominated_whole_home_scope_is_not_high_confidence():
+    result = estimate_costs(
+        EstimateRequest(home=PropertyInput(state="FL"), actionIds=["moisture-control"]),
+        load_seed_catalog(),
+        NOW,
+    )
+    assert result.estimates[0].confidence == "preliminary"
 
 
 def test_labor_rate_is_versioned_in_the_catalog():

@@ -2926,9 +2926,10 @@ function PathTo700Screen({ result, setScreen, streetAddress }) {
 const FUTURE_COST_ACTIONS = ['roof-replacement', 'hvac-replacement', 'water-heater-replacement'];
 
 function backendCostDisplay(response, fallback) {
+  const fallbackIds = {'roof-replacement':'roof', 'hvac-replacement':'hvac', 'water-heater-replacement':'waterHeater'};
   const fallbackRows = new Map(fallback.rows.map(row => [row.id, row]));
   const rows = response.estimates.map(item => {
-    const prior = fallbackRows.get(item.actionId) || {};
+    const prior = fallbackRows.get(fallbackIds[item.actionId] || item.actionId) || {};
     const assemblies = item.assemblies || [];
     return {
       id: item.actionId,

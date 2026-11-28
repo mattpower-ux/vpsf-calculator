@@ -8,7 +8,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.config import get_settings
 from app.db import get_db, init_db
 from app.scoring.store import ModelUnavailableError, load_published
-from app.routers import listing_import, property_photo, photo_evidence, home_walk, eco_tips, admin, articles, help, integrations, leads, products, properties, scoring, tracking
+from app.routers import listing_import, property_photo, photo_evidence, home_walk, eco_tips, admin, admin_costs, articles, costs, help, integrations, leads, products, properties, scoring, tracking
 
 settings = get_settings()
 default_cors_origins = [
@@ -51,6 +51,8 @@ app.include_router(tracking.router)
 app.include_router(articles.router)
 app.include_router(help.router)
 app.include_router(eco_tips.router)
+app.include_router(costs.router)
+app.include_router(admin_costs.router)
 from app.routers.certifications import router as certifications_router
 app.include_router(certifications_router)
 

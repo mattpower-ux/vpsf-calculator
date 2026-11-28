@@ -64,6 +64,18 @@ Set `ADMIN_PASSWORD` as a secret on the existing `vpsf-api` service before deplo
 
 The backend creates new scoring model, draft, audit, session, and walkability-cache tables on startup. It seeds the current VPSF rules only when no scoring model exists. A deployment does not publish draft changes. Every score run retains its model version and input snapshot; previewing a draft does not save a score run. Before rollout, back up `/var/data/vpsf.db`; to recover from a bad model, publish a corrected draft or restore the database backup. Never delete historical scoring-model rows to roll back a score.
 
+### Cost-estimator persistence and recovery
+
+The native remodeling estimator uses the same persistent Render disk:
+
+- `/var/data/vpsf.db` stores published cost catalogs, the working draft, publication history, and estimate audit records.
+- `/var/data/cost-estimator/sources` stores reviewed source documents retained by the cost-catalog administrator.
+- `/var/data/backups` is the required production destination for application-created SQLite backups.
+
+Startup seeds the bundled cost catalog only when its version is absent and creates a draft only when no draft exists. It does not overwrite a published catalog, administrator edits, or estimate history. Before publishing cost changes or performing a risky deployment, call `backup_cost_database(DATABASE_URL, Path('/var/data/backups'))` from `app.costs.backup`. The helper uses SQLite's online backup API, producing a timestamped, readable database without copying a live database file.
+
+To restore, stop writes to the web service, preserve the current `/var/data/vpsf.db`, validate the selected backup with SQLite, and replace the database from that verified backup before restarting the service. Export a backup through Render SSH/SCP from `/var/data/backups/<backup-name>.sqlite3`; do not export the live database file. Render disk snapshots are useful infrastructure protection, but they are not the documented SQLite restore procedure and do not replace an application-created backup.
+
 To test locally, open `http://localhost:5173/?admin=true`, sign in with `ADMIN_PASSWORD`, and select **Scores and Weighting**. Save a draft, compare a saved property, then publish only after the seven pillar budgets total 1,000. New optional homeowner fields appear after publication. EPA National Walkability Index factors are present but initially inactive; retiring the legacy WalkScore factor and activating EPA factors requires a separate reviewed publication.
 
 Do not use OpenAI Sites unless Matt explicitly says: "use OpenAI Sites."

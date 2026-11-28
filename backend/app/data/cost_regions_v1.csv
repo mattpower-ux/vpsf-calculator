@@ -1,0 +1,6 @@
+id,label,states,metros,materialMultiplier,laborMultiplier,reviewedAt,sourceIds
+us-national,National planning factor,,,1.00,1.00,2026-11-28,bls-regional
+northeast,US Northeast,CT|MA|ME|NH|NJ|NY|PA|RI|VT,,1.05,1.18,2026-11-28,bls-regional
+south,US South,AL|AR|DC|DE|FL|GA|KY|LA|MD|MS|NC|OK|SC|TN|TX|VA|WV,,0.98,0.92,2026-11-28,bls-regional
+midwest,US Midwest,IA|IL|IN|KS|MI|MN|MO|ND|NE|OH|SD|WI,,0.99,0.98,2026-11-28,bls-regional
+west,US West,AK|AZ|CA|CO|HI|ID|MT|NM|NV|OR|UT|WA|WY,,1.08,1.12,2026-11-28,bls-regional

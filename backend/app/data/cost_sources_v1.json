@@ -1,0 +1,83 @@
+[
+  {
+    "id": "homeguide-roof",
+    "publisher": "HomeGuide",
+    "title": "Roof replacement cost",
+    "url": "https://homeguide.com/costs/roof-replacement-cost",
+    "publishedAt": "2025-11-07",
+    "reviewedAt": "2026-11-28",
+    "licensingNote": "Public page used for independently modeled planning ranges; no proprietary table reproduced."
+  },
+  {
+    "id": "homeguide-hvac",
+    "publisher": "HomeGuide",
+    "title": "Heat pump and HVAC installed costs",
+    "url": "https://homeguide.com/costs/heat-pump-cost",
+    "publishedAt": "2025-10-30",
+    "reviewedAt": "2026-11-28",
+    "licensingNote": "Public page used as one reference for broad national planning bands."
+  },
+  {
+    "id": "homeguide-water-heater",
+    "publisher": "HomeGuide",
+    "title": "Water heater installation cost",
+    "url": "https://homeguide.com/costs/water-heater-installation-cost",
+    "publishedAt": "2026-01-02",
+    "reviewedAt": "2026-11-28",
+    "licensingNote": "Public page used as one reference for broad national planning bands."
+  },
+  {
+    "id": "energy-star-home-upgrades",
+    "publisher": "ENERGY STAR",
+    "title": "ENERGY STAR Home Upgrade",
+    "url": "https://www.energystar.gov/saveathome/energy-star-home-upgrade",
+    "publishedAt": "2025-01-01",
+    "reviewedAt": "2026-11-28",
+    "licensingNote": "Public government program guidance used to define upgrade scope; costs are independent planning estimates."
+  },
+  {
+    "id": "epa-watersense",
+    "publisher": "U.S. EPA WaterSense",
+    "title": "WaterSense products and home water efficiency",
+    "url": "https://www.epa.gov/watersense/watersense-products",
+    "publishedAt": "2025-01-01",
+    "reviewedAt": "2026-11-28",
+    "licensingNote": "Public government guidance used to define fixture and water-management scopes."
+  },
+  {
+    "id": "fema-retrofit",
+    "publisher": "FEMA",
+    "title": "Homeowner's Guide to Retrofitting",
+    "url": "https://www.fema.gov/sites/default/files/2020-08/FEMA_P-312.pdf",
+    "publishedAt": "2014-06-01",
+    "reviewedAt": "2026-11-28",
+    "licensingNote": "Public federal guidance used to define resilience scopes; costs are independent planning estimates."
+  },
+  {
+    "id": "nrel-solar",
+    "publisher": "National Renewable Energy Laboratory",
+    "title": "U.S. Solar Photovoltaic System and Energy Storage Cost Benchmarks",
+    "url": "https://www.nrel.gov/solar/market-research-analysis/solar-installed-system-cost.html",
+    "publishedAt": "2024-09-01",
+    "reviewedAt": "2026-11-28",
+    "licensingNote": "Public federal research used to calibrate broad solar and storage scopes."
+  },
+  {
+    "id": "angi-remodeling",
+    "publisher": "Angi",
+    "title": "Home improvement cost guides",
+    "url": "https://www.angi.com/articles/true-cost-guide.htm",
+    "publishedAt": "2026-01-01",
+    "reviewedAt": "2026-11-28",
+    "licensingNote": "Public consumer cost-guide summaries consulted for range reasonableness; no proprietary table reproduced."
+  },
+  {
+    "id": "bls-regional",
+    "publisher": "U.S. Bureau of Labor Statistics",
+    "title": "Occupational Employment and Wage Statistics",
+    "url": "https://www.bls.gov/oes/",
+    "publishedAt": "2025-05-01",
+    "reviewedAt": "2026-11-28",
+    "licensingNote": "Public federal wage data used only to support broad regional labor factors."
+  }
+]

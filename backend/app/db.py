@@ -46,6 +46,8 @@ def init_db() -> None:
         seed_published(db)
         from app.eco_tips import seed_tips
         seed_tips(db)
+        from app.costs.store import seed_cost_catalog
+        seed_cost_catalog(db)
 
 
 def ensure_runtime_schema() -> None:

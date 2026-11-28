@@ -33,7 +33,7 @@ import GuidedHomeWalk from "./GuidedHomeWalk.jsx";
 import AnalysisContextLine from "./AnalysisContextLine.jsx";
 import { FIELD_LABELS, FIELD_META, OPTIONS as WALK_OPTIONS } from "./guidedHomeWalk.js";
 import { applyAnalysisEvidence, applyReviewedPhotoValue, photoFindingConflictText } from "./captureFacts.js";
-import { getHardieDemo, cacheEducationContent, discoverPublicProperty, enrichPropertyRisk, enrichPropertyWithRentCast, findSavedProperty, geocodeProperty, getArticleReaderUrl, getEducationContent, getHelpGuide, getProductRecommendations, getScoringFormFields, scoreProperty, searchHelpGuide, submitLead, trackProductClick, trackProgress, trackPropertyQuery } from "./api/client";
+import { getCostEstimates, getHardieDemo, cacheEducationContent, discoverPublicProperty, enrichPropertyRisk, enrichPropertyWithRentCast, findSavedProperty, geocodeProperty, getArticleReaderUrl, getEducationContent, getHelpGuide, getProductRecommendations, getScoringFormFields, scoreProperty, searchHelpGuide, submitLead, trackProductClick, trackProgress, trackPropertyQuery } from "./api/client";
 import { presentationAddress, isPresentationAddress } from "./presentationHome";
 import { wildfireAdjustment, wildfireExplanation } from "./wildfire";
 import { classification, gradeFor, pillarTone, reportAddress, reportText, REPORT_LIMITATIONS } from "./scorePresentation";
@@ -2923,10 +2923,68 @@ function PathTo700Screen({ result, setScreen, streetAddress }) {
   );
 }
 
+const FUTURE_COST_ACTIONS = ['roof-replacement', 'hvac-replacement', 'water-heater-replacement'];
+
+function backendCostDisplay(response, fallback) {
+  const fallbackIds = {'roof-replacement':'roof', 'hvac-replacement':'hvac', 'water-heater-replacement':'waterHeater'};
+  const fallbackRows = new Map(fallback.rows.map(row => [row.id, row]));
+  const rows = response.estimates.map(item => {
+    const prior = fallbackRows.get(fallbackIds[item.actionId] || item.actionId) || {};
+    const assemblies = item.assemblies || [];
+    return {
+      id: item.actionId,
+      label: item.name,
+      type: 'Installed project planning range',
+      ageYears: prior.ageYears ?? null,
+      low: item.installed.low,
+      typical: item.installed.typical,
+      high: item.installed.high,
+      confidence: item.confidence,
+      timing: prior.timing || {label: 'Timing is unknown until system age and condition are confirmed.'},
+      includedInTotal: Boolean(prior.includedInTotal),
+      includedWork: [...new Set(assemblies.flatMap(assembly => assembly.included || []))],
+      excludedWork: [...new Set(assemblies.flatMap(assembly => assembly.excluded || []))],
+      assumptions: [...new Set([...(item.assumptions || []), ...assemblies.flatMap(assembly => assembly.assumptions || [])])],
+      missingData: item.questions || [],
+      sources: [...new Map(assemblies.flatMap(assembly => assembly.sources || []).map(source => [source.id, source])).values()],
+      sharedWith: prior.sharedWith || null,
+    };
+  });
+  const included = rows.filter(row => row.includedInTotal && !row.sharedWith);
+  const sum = key => included.reduce((total, row) => total + row[key], 0);
+  return {
+    catalogVersion: response.catalogVersion,
+    asOf: response.estimatedAt.slice(0, 10),
+    location: {label: response.region.label, note: response.region.basis},
+    rows,
+    total: {low:sum('low'), typical:sum('typical'), high:sum('high'), hasIncluded:Boolean(included.length), excluded:rows.filter(row => !row.includedInTotal).map(row => ({id:row.id, reason:row.timing?.label || 'Outside the 10-year planning horizon'})), label:'Likely 10-year planning exposure', coverageNote:'This subtotal includes only replacement timing windows that fall wholly within the next 10 years. Other project ranges remain visible above.'},
+    assumptions: ['Amounts are installed-cost planning ranges. Final price depends on measured scope, specifications, access, permits, and contractor conditions.'],
+  };
+}
+
+function useCostEstimates(home) {
+  const fallback = useMemo(() => buildFutureCosts(home), [home]);
+  const [estimate, setEstimate] = useState(fallback);
+  const [loading, setLoading] = useState(false);
+  useEffect(() => {
+    const controller = new AbortController();
+    setEstimate(fallback);
+    setLoading(true);
+    getCostEstimates(home, FUTURE_COST_ACTIONS, {}, controller.signal)
+      .then(response => setEstimate(backendCostDisplay(response, fallback)))
+      .catch(error => {
+        if (error?.name !== 'AbortError') setEstimate(fallback);
+      })
+      .finally(() => setLoading(false));
+    return () => controller.abort();
+  }, [home, fallback]);
+  return {estimate, loading};
+}
+
 function FutureCostExposureScreen({ home, setScreen, streetAddress }) {
-  const estimate = buildFutureCosts(home);
+  const {estimate, loading} = useCostEstimates(home);
   const dollars = value => new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 }).format(value);
-  const range = row => row.low === null ? "Local quote needed" : `${dollars(row.low)}–${dollars(row.high)}`;
+  const range = row => `${dollars(row.low)}–${dollars(row.high)}`;
 
   return (
     <div className="screen futureCostScreen withNav">
@@ -2936,28 +2994,35 @@ function FutureCostExposureScreen({ home, setScreen, streetAddress }) {
       <section className="costIntroCard">
         <h3>Potential Major Expenses</h3>
         <p>Replacement planning for this home's recorded roof, heating system, and water heater. Age suggests a planning window; it does not establish condition or predict failure.</p>
+        <div className="costMeta"><span><b>Planning region</b>{estimate.location.label}</span><span><b>Catalog</b>{estimate.catalogVersion}</span></div>
         <p>{estimate.location.note}</p>
+        {loading && <p className="sourceNote" role="status">Refreshing these ranges with the reviewed regional estimator…</p>}
       </section>
 
       <section className="costPlanningList" aria-label="Replacement planning estimates">
         {estimate.rows.map(row => (
           <article className="copyCard costPlanningItem" key={row.id}>
             <h3>{row.label}</h3>
-            <p>{row.type} · {row.ageYears === null ? "Age unknown" : `${row.ageYears} years old`}</p>
+            <p>{row.type}{row.ageYears === null ? "" : ` · ${row.ageYears} years old`}</p>
             <strong className="costRange">{row.sharedWith ? "Included with shared boiler" : range(row)}</strong>
+            <div className="costTypical"><span>Typical planning value</span><b>{dollars(row.typical ?? Math.round((row.low + row.high) / 2))}</b><em>{row.confidence || estimate.confidence || 'preliminary'} confidence</em></div>
             <p>{row.timing.label}</p>
-            <p className="sourceNote">{row.includedInTotal ? "Included in the partial 10-year subtotal." : estimate.total.excluded.find(item => item.id === row.id)?.reason}</p>
+            <p className="sourceNote">{row.includedInTotal ? "Included in the 10-year planning subtotal." : estimate.total.excluded.find(item => item.id === row.id)?.reason}</p>
             <details><summary>Estimate details &amp; sources</summary>
-              <ul>{row.assumptions.map(note => <li key={note}>{note}</li>)}</ul>
-              {!!row.missingData.length && <><h4>Confirm before budgeting</h4><ul>{row.missingData.map(note => <li key={note}>{note}</li>)}</ul></>}
-              {row.sources.map(source => <p key={source.id}><a href={source.url} target="_blank" rel="noopener noreferrer">{source.title}</a></p>)}
+              {!!row.includedWork?.length && <><h4>Included work</h4><ul>{row.includedWork.map(note => <li key={note}>{note}</li>)}</ul></>}
+              {!!row.excludedWork?.length && <><h4>Not included</h4><ul>{row.excludedWork.map(note => <li key={note}>{note}</li>)}</ul></>}
+              <h4>Assumptions</h4><ul>{row.assumptions.map(note => <li key={note}>{note}</li>)}</ul>
+              {!!row.missingData.length && <><h4>Improve this estimate</h4><ul>{row.missingData.map(note => <li key={note}>{note}</li>)}</ul></>}
+              {row.sources.map(source => <p key={source.id}><a href={source.url} target="_blank" rel="noopener noreferrer">{source.title}</a>{(source.reviewedAt || source.accessedAt) && <small> Reviewed {source.reviewedAt || source.accessedAt}</small>}</p>)}
+              <p className="sourceNote">Contractor bids are still recommended before purchase or construction; the range above is the planning result, not a substitute for a bid.</p>
             </details>
           </article>
         ))}
       </section>
       <section className="copyCard costPlanningTotal">
         <h3>{estimate.total.label}</h3>
-        <strong className="costRange">{estimate.total.low === null ? "Not enough information for a subtotal" : range(estimate.total)}</strong>
+        <strong className="costRange">{estimate.total.hasIncluded === false ? "No modeled replacements fall wholly within 10 years" : range(estimate.total)}</strong>
+        {estimate.total.hasIncluded !== false && <p><b>Typical planning value:</b> {dollars(estimate.total.typical ?? Math.round((estimate.total.low + estimate.total.high) / 2))}</p>}
         <p>{estimate.total.coverageNote}</p>
         <details><summary>Scope &amp; assumptions</summary><ul>{estimate.assumptions.map(note => <li key={note}>{note}</li>)}</ul><p>Sources reviewed {estimate.asOf}.</p></details>
       </section>
@@ -6793,12 +6858,21 @@ export default function App() {
         .costPlanningList { display: grid; gap: 16px; }
         .costPlanningItem, .costPlanningTotal { margin-top: 16px; }
         .costPlanningItem h3, .costPlanningTotal h3 { text-transform: none; }
+        .costMeta { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 14px 0; }
+        .costMeta span, .costTypical { border: 1px solid #cfe1e4; border-radius: 12px; background: #f4faf9; padding: 11px 13px; }
+        .costMeta b, .costTypical span { display: block; color: #526b78; font-size: 11px; letter-spacing: .05em; text-transform: uppercase; }
+        .costTypical { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 2px 12px; margin: 12px 0; }
+        .costTypical b { color: #124f35; font-size: 21px; }
+        .costTypical em { grid-column: 1 / -1; color: #087f65; font-size: 12px; font-style: normal; font-weight: 700; text-transform: capitalize; }
         .costRange { display: block; margin: 12px 0; color: var(--blue); font-size: 21px; line-height: 1.3; overflow-wrap: anywhere; }
         .futureCostScreen > *, .categoryDirectory > * { flex-shrink: 0; }
         .futureCostScreen details { margin-top: 14px; font-size: 13px; line-height: 1.5; }
         .futureCostScreen summary { cursor: pointer; color: var(--blue); font-weight: 700; }
+        .futureCostScreen details h4 { margin: 16px 0 6px; }
+        .futureCostScreen details small { display: block; color: #647985; margin-top: 3px; }
         .futureCostScreen li { margin: 8px 0; }
         .futureCostScreen a { color: var(--blue); }
+        @media (max-width: 520px) { .costMeta { grid-template-columns: 1fr; } }
         .educationVideoCard.isExpanded { width: 100%; height: 100dvh; }
         .educationVideoControls { flex: 0 0 auto; padding-bottom: max(8px, env(safe-area-inset-bottom)); }
         .videoRotate { display: none !important; }

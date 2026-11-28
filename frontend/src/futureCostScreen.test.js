@@ -12,6 +12,9 @@ test('future cost screen requests all three major replacement actions and retain
   assert.match(appSource, /getCostEstimates/);
   assert.match(appSource, /buildFutureCosts/);
   assert.match(appSource, /catch/);
+  assert.match(appSource, /fallbackRows/);
+  assert.match(appSource, /includedInTotal: Boolean\(prior\.includedInTotal\)/);
+  assert.doesNotMatch(appSource, /includedInTotal: true/);
 });
 
 test('future cost screen exposes region typical confidence scope assumptions sources and questions', () => {

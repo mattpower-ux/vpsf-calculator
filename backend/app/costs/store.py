@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import hashlib
 
 from sqlalchemy import select, update
 from sqlalchemy.orm import Session
@@ -67,10 +68,19 @@ def catalog_history(db: Session) -> list[dict]:
 
 
 def record_estimate_audit(db: Session, request: EstimateRequest, response: EstimateResponse) -> None:
+    identity = "|".join((request.home.address, request.home.city, request.home.state, request.home.zip)).strip("|").lower()
+    excluded = {"address", "city", "zip", "parcelId", "latitude", "longitude", "permitEvidence", "photoObservations", "provenance", "sourceNote"}
+    request_snapshot = {
+        "propertyKey": hashlib.sha256(identity.encode("utf-8")).hexdigest() if identity else None,
+        "regionInput": {"state": request.home.state, "metro": request.home.city},
+        "home": request.home.model_dump(mode="json", exclude=excluded),
+        "actionIds": request.actionIds,
+        "corrections": request.corrections,
+    }
     db.add(
         CostEstimateAuditRecord(
             catalog_version=response.catalogVersion,
-            request_snapshot=request.model_dump(mode="json"),
+            request_snapshot=request_snapshot,
             response_snapshot=response.model_dump(mode="json"),
         )
     )

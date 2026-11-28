@@ -41,6 +41,8 @@ class PublishRequest(BaseModel):
 
 
 class CatalogUpload(BaseModel):
+    version: str = Field(default="cost-catalog-v1", min_length=1, max_length=80)
+    reviewedAt: str = Field(default="2026-11-28", min_length=1, max_length=40)
     catalogCsv: str = Field(max_length=2_000_000)
     regionsCsv: str = Field(max_length=2_000_000)
     sourcesJson: str = Field(max_length=2_000_000)
@@ -58,11 +60,22 @@ def _changed_ranges(active: CostCatalog, proposed: CostCatalog):
     large = []
     for item in proposed.items:
         prior = current.get(item.id)
+        price_fields = ("material", "laborHours", "fixedCosts", "fallbackInstalled")
+        before_payload = {field: getattr(prior, field).model_dump() if prior and getattr(prior, field) else None for field in price_fields}
+        after_payload = {field: getattr(item, field).model_dump() if getattr(item, field) else None for field in price_fields}
+        before_payload.update({"minimumCharge": prior.minimumCharge if prior else None, "contingencyLow": prior.contingencyLow if prior else None, "contingencyHigh": prior.contingencyHigh if prior else None})
+        after_payload.update({"minimumCharge": item.minimumCharge, "contingencyLow": item.contingencyLow, "contingencyHigh": item.contingencyHigh})
         before = prior.fallbackInstalled.typical if prior and prior.fallbackInstalled else None
         after = item.fallbackInstalled.typical if item.fallbackInstalled else None
-        if before != after:
+        if before_payload != after_payload:
             changed.append({"id": item.id, "before": before, "after": after})
-            if before and after and abs(after - before) / before > 0.25:
+            pairs = []
+            for field in price_fields:
+                old_band, new_band = getattr(prior, field) if prior else None, getattr(item, field)
+                if old_band and new_band:
+                    pairs.extend(zip((old_band.low, old_band.typical, old_band.high), (new_band.low, new_band.typical, new_band.high)))
+            pairs.extend([(prior.minimumCharge, item.minimumCharge), (prior.contingencyLow, item.contingencyLow), (prior.contingencyHigh, item.contingencyHigh)] if prior else [])
+            if any(old and abs(new - old) / old > 0.25 for old, new in pairs):
                 large.append(item.id)
     return changed, large
 
@@ -91,7 +104,7 @@ def validate_draft(catalog: CostCatalog, db: Session = Depends(get_db)) -> dict:
 @router.post("/validate-upload")
 def validate_upload(payload: CatalogUpload) -> dict:
     try:
-        catalog = parse_catalog_upload(payload.catalogCsv.encode(), payload.regionsCsv.encode(), payload.sourcesJson.encode())
+        catalog = parse_catalog_upload(payload.catalogCsv.encode(), payload.regionsCsv.encode(), payload.sourcesJson.encode(), payload.version, payload.reviewedAt)
     except CatalogUploadError as error:
         raise HTTPException(status_code=422, detail=str(error)) from error
     return {"valid": True, "catalog": catalog}

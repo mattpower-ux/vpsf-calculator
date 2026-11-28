@@ -52,6 +52,13 @@ def test_bounded_utf8_import_is_deterministic_and_complete():
     with pytest.raises(CatalogUploadError):
         parse_catalog_upload(b"x" * (2_000_001), b"", b"[]")
 
+    versioned = parse_catalog_upload(
+        _bytes("cost_catalog_v1.csv"), _bytes("cost_regions_v1.csv"), _bytes("cost_sources_v1.json"),
+        version="cost-catalog-v2", reviewed_at="2026-12-01",
+    )
+    assert versioned.version == "cost-catalog-v2"
+    assert versioned.reviewedAt == "2026-12-01"
+
 
 def test_malformed_partial_draft_leaves_active_and_draft_unchanged(db):
     before_active = load_active_catalog(db)
@@ -81,6 +88,15 @@ def test_optimistic_revision_preview_publish_and_history(db):
     published = admin_costs.publish_draft(admin_costs.PublishRequest(revision=saved["revision"], acknowledgedLargeChanges=preview["largeChangeIds"]), db)
     assert published.version == "cost-catalog-admin-v2"
     assert admin_costs.history(db)[0]["version"] == "cost-catalog-admin-v2"
+
+
+def test_component_and_contingency_changes_are_previewed_and_guarded(db):
+    active = load_active_catalog(db)
+    changed = active.model_copy(deep=True)
+    changed.version = "cost-catalog-component-v2"
+    changed.items[0].fixedCosts.typical *= 2
+    preview = admin_costs.validate_draft(changed, db)
+    assert changed.items[0].id in preview["largeChangeIds"]
 
 
 def test_source_documents_are_checksum_named_and_safely_bounded():

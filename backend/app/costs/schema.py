@@ -63,10 +63,18 @@ class CostSource(StrictModel):
     id: str = Field(min_length=1, max_length=120)
     publisher: str = Field(min_length=1, max_length=200)
     title: str = Field(min_length=1, max_length=300)
-    url: HttpUrl
+    url: HttpUrl | None = None
+    checksum: str | None = Field(default=None, min_length=64, max_length=64)
+    relativePath: str | None = Field(default=None, max_length=300)
     publishedAt: str = Field(min_length=1, max_length=40)
     reviewedAt: str = Field(min_length=1, max_length=40)
     licensingNote: str = Field(min_length=1, max_length=500)
+
+    @model_validator(mode="after")
+    def has_retrievable_location(self):
+        if self.url is None and not (self.checksum and self.relativePath):
+            raise ValueError("cost source needs a public URL or a checksum-backed persistent path")
+        return self
 
 
 class CostItem(StrictModel):
@@ -130,6 +138,8 @@ class CostCatalog(StrictModel):
     version: str = Field(min_length=1, max_length=80)
     reviewedAt: str = Field(min_length=1, max_length=40)
     currency: Literal["USD"] = "USD"
+    laborRate: CostBand = Field(default_factory=lambda: CostBand(low=65, typical=75, high=95))
+    laborRateSourceIds: list[str] = Field(default_factory=lambda: ["angi-remodeling"], min_length=1)
     status: Literal["draft", "published"] = "published"
     sources: list[CostSource] = Field(min_length=1)
     items: list[CostItem] = Field(min_length=1)
@@ -142,6 +152,9 @@ class CostCatalog(StrictModel):
             if len(ids) != len(set(ids)):
                 raise ValueError(f"duplicate {label} ids")
         source_ids = {source.id for source in self.sources}
+        missing_labor_sources = set(self.laborRateSourceIds) - source_ids
+        if missing_labor_sources:
+            raise ValueError(f"labor rate references unknown sources: {sorted(missing_labor_sources)}")
         for item in self.items:
             missing = set(item.sourceIds) - source_ids
             if missing:

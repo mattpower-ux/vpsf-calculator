@@ -2925,33 +2925,38 @@ function PathTo700Screen({ result, setScreen, streetAddress }) {
 
 const FUTURE_COST_ACTIONS = ['roof-replacement', 'hvac-replacement', 'water-heater-replacement'];
 
-function backendCostDisplay(response) {
+function backendCostDisplay(response, fallback) {
+  const fallbackRows = new Map(fallback.rows.map(row => [row.id, row]));
+  const rows = response.estimates.map(item => {
+    const prior = fallbackRows.get(item.actionId) || {};
+    const assemblies = item.assemblies || [];
+    return {
+      id: item.actionId,
+      label: item.name,
+      type: 'Installed project planning range',
+      ageYears: prior.ageYears ?? null,
+      low: item.installed.low,
+      typical: item.installed.typical,
+      high: item.installed.high,
+      confidence: item.confidence,
+      timing: prior.timing || {label: 'Timing is unknown until system age and condition are confirmed.'},
+      includedInTotal: Boolean(prior.includedInTotal),
+      includedWork: [...new Set(assemblies.flatMap(assembly => assembly.included || []))],
+      excludedWork: [...new Set(assemblies.flatMap(assembly => assembly.excluded || []))],
+      assumptions: [...new Set([...(item.assumptions || []), ...assemblies.flatMap(assembly => assembly.assumptions || [])])],
+      missingData: item.questions || [],
+      sources: [...new Map(assemblies.flatMap(assembly => assembly.sources || []).map(source => [source.id, source])).values()],
+      sharedWith: prior.sharedWith || null,
+    };
+  });
+  const included = rows.filter(row => row.includedInTotal && !row.sharedWith);
+  const sum = key => included.reduce((total, row) => total + row[key], 0);
   return {
     catalogVersion: response.catalogVersion,
     asOf: response.estimatedAt.slice(0, 10),
     location: {label: response.region.label, note: response.region.basis},
-    rows: response.estimates.map(item => {
-      const assemblies = item.assemblies || [];
-      return {
-        id: item.actionId,
-        label: item.name,
-        type: 'Installed project planning range',
-        ageYears: null,
-        low: item.installed.low,
-        typical: item.installed.typical,
-        high: item.installed.high,
-        confidence: item.confidence,
-        timing: {label: 'Timing depends on condition, project priority, and contractor review.'},
-        includedInTotal: true,
-        includedWork: [...new Set(assemblies.flatMap(assembly => assembly.included || []))],
-        excludedWork: [...new Set(assemblies.flatMap(assembly => assembly.excluded || []))],
-        assumptions: [...new Set([...(item.assumptions || []), ...assemblies.flatMap(assembly => assembly.assumptions || [])])],
-        missingData: item.questions || [],
-        sources: [...new Map(assemblies.flatMap(assembly => assembly.sources || []).map(source => [source.id, source])).values()],
-        sharedWith: null,
-      };
-    }),
-    total: {...response.total, label:'Three-system planning exposure', coverageNote:'This range covers the roof, primary HVAC, and water heater scopes shown above. It is a planning range, not a bid.'},
+    rows,
+    total: {low:sum('low'), typical:sum('typical'), high:sum('high'), hasIncluded:Boolean(included.length), excluded:rows.filter(row => !row.includedInTotal).map(row => ({id:row.id, reason:row.timing?.label || 'Outside the 10-year planning horizon'})), label:'Likely 10-year planning exposure', coverageNote:'This subtotal includes only replacement timing windows that fall wholly within the next 10 years. Other project ranges remain visible above.'},
     assumptions: ['Amounts are installed-cost planning ranges. Final price depends on measured scope, specifications, access, permits, and contractor conditions.'],
   };
 }
@@ -2965,7 +2970,7 @@ function useCostEstimates(home) {
     setEstimate(fallback);
     setLoading(true);
     getCostEstimates(home, FUTURE_COST_ACTIONS, {}, controller.signal)
-      .then(response => setEstimate(backendCostDisplay(response)))
+      .then(response => setEstimate(backendCostDisplay(response, fallback)))
       .catch(error => {
         if (error?.name !== 'AbortError') setEstimate(fallback);
       })
@@ -3001,7 +3006,7 @@ function FutureCostExposureScreen({ home, setScreen, streetAddress }) {
             <strong className="costRange">{row.sharedWith ? "Included with shared boiler" : range(row)}</strong>
             <div className="costTypical"><span>Typical planning value</span><b>{dollars(row.typical ?? Math.round((row.low + row.high) / 2))}</b><em>{row.confidence || estimate.confidence || 'preliminary'} confidence</em></div>
             <p>{row.timing.label}</p>
-            <p className="sourceNote">{row.includedInTotal ? "Included in the partial 10-year subtotal." : estimate.total.excluded.find(item => item.id === row.id)?.reason}</p>
+            <p className="sourceNote">{row.includedInTotal ? "Included in the 10-year planning subtotal." : estimate.total.excluded.find(item => item.id === row.id)?.reason}</p>
             <details><summary>Estimate details &amp; sources</summary>
               {!!row.includedWork?.length && <><h4>Included work</h4><ul>{row.includedWork.map(note => <li key={note}>{note}</li>)}</ul></>}
               {!!row.excludedWork?.length && <><h4>Not included</h4><ul>{row.excludedWork.map(note => <li key={note}>{note}</li>)}</ul></>}
@@ -3015,8 +3020,8 @@ function FutureCostExposureScreen({ home, setScreen, streetAddress }) {
       </section>
       <section className="copyCard costPlanningTotal">
         <h3>{estimate.total.label}</h3>
-        <strong className="costRange">{range(estimate.total)}</strong>
-        <p><b>Typical planning value:</b> {dollars(estimate.total.typical ?? Math.round((estimate.total.low + estimate.total.high) / 2))}</p>
+        <strong className="costRange">{estimate.total.hasIncluded === false ? "No modeled replacements fall wholly within 10 years" : range(estimate.total)}</strong>
+        {estimate.total.hasIncluded !== false && <p><b>Typical planning value:</b> {dollars(estimate.total.typical ?? Math.round((estimate.total.low + estimate.total.high) / 2))}</p>}
         <p>{estimate.total.coverageNote}</p>
         <details><summary>Scope &amp; assumptions</summary><ul>{estimate.assumptions.map(note => <li key={note}>{note}</li>)}</ul><p>Sources reviewed {estimate.asOf}.</p></details>
       </section>

@@ -56,7 +56,13 @@ def _rows(value: bytes, label: str):
     return rows
 
 
-def parse_catalog_upload(catalog_csv: bytes, regions_csv: bytes, sources_json: bytes) -> CostCatalog:
+def parse_catalog_upload(
+    catalog_csv: bytes,
+    regions_csv: bytes,
+    sources_json: bytes,
+    version: str = "cost-catalog-v1",
+    reviewed_at: str = "2026-11-28",
+) -> CostCatalog:
     try:
         sources = json.loads(_decode(sources_json, "sources JSON"))
         items = []
@@ -80,7 +86,7 @@ def parse_catalog_upload(catalog_csv: bytes, regions_csv: bytes, sources_json: b
                 materialMultiplier=_number(row["materialMultiplier"]), laborMultiplier=_number(row["laborMultiplier"]),
                 reviewedAt=row["reviewedAt"], sourceIds=_parts(row["sourceIds"]),
             ))
-        return CostCatalog(version="cost-catalog-v1", reviewedAt="2026-11-28", sources=sources, items=items, regions=regions)
+        return CostCatalog(version=version, reviewedAt=reviewed_at, sources=sources, items=items, regions=regions)
     except (KeyError, TypeError, json.JSONDecodeError, ValidationError, ValueError) as error:
         if isinstance(error, CatalogUploadError):
             raise

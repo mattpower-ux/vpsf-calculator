@@ -64,6 +64,30 @@ def test_unknown_hvac_still_returns_positive_preliminary_range_and_questions():
     assert 1 <= len(estimate.questions) <= 2
 
 
+def test_reviewed_installed_range_is_a_floor_for_incomplete_component_rows():
+    result = estimate_costs(
+        EstimateRequest(home=PropertyInput(squareFeet="2000", stories="1", state="FL"), actionIds=["hvac-replacement", "fire-resistant-siding"]),
+        load_seed_catalog(),
+        NOW,
+    )
+    by_action = {item.actionId: item for item in result.estimates}
+    assert by_action["hvac-replacement"].installed.typical >= 13_300
+    assert by_action["fire-resistant-siding"].installed.typical >= 26_600
+
+
+def test_labor_rate_is_versioned_in_the_catalog():
+    catalog = load_seed_catalog()
+    item = next(item for item in catalog.items if item.id == "roof-replacement")
+    item.fixedCosts = None
+    item.material = None
+    item.fallbackInstalled = None
+    item.laborHours = CostBand(low=1, typical=1, high=1)
+    item.quantityRule = "whole-home"
+    catalog.laborRate = CostBand(low=100, typical=110, high=120)
+    result = estimate_costs(EstimateRequest(home=PropertyInput(squareFeet="1"), actionIds=["roof-replacement"]), catalog, NOW)
+    assert result.estimates[0].assemblies[0].labor.typical == 110
+
+
 def test_unknown_actions_are_rejected_and_totals_cover_multiple_actions():
     with pytest.raises(ValidationError):
         EstimateRequest(home=PropertyInput(), actionIds=["made-up"])

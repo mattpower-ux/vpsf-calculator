@@ -31,8 +31,8 @@ def _call(engine, payload):
         return costs.cost_estimates(EstimateRequest.model_validate(payload), db)
 
 
-def test_cost_estimate_api_returns_catalog_region_and_persists_audit(engine):
-    response = _call(engine, _payload(state="FL", squareFeet="1800"))
+def test_cost_estimate_api_returns_catalog_region_and_persists_sanitized_audit(engine):
+    response = _call(engine, _payload(address="10 Private Lane", city="Orlando", state="FL", zip="32801", parcelId="private-parcel", squareFeet="1800"))
     body = response.model_dump(mode="json")
     assert body["catalogVersion"] == "cost-catalog-v1"
     assert body["region"]["id"] == "south"
@@ -41,6 +41,11 @@ def test_cost_estimate_api_returns_catalog_region_and_persists_audit(engine):
         audit = db.scalar(select(CostEstimateAuditRecord))
         assert audit.catalog_version == "cost-catalog-v1"
         assert audit.response_snapshot["region"]["id"] == "south"
+        serialized = str(audit.request_snapshot)
+        assert "10 Private Lane" not in serialized
+        assert "32801" not in serialized
+        assert "private-parcel" not in serialized
+        assert audit.request_snapshot["propertyKey"]
 
 
 def test_cost_estimate_api_validates_empty_unknown_and_malformed_requests():

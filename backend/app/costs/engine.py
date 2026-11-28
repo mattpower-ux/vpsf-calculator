@@ -18,7 +18,6 @@ from app.costs.schema import (
 )
 
 
-LABOR_RATE = 75.0
 ROUNDING = 100
 
 
@@ -70,7 +69,13 @@ def _confidence(penalty: int) -> str:
 def _assembly(item, request, catalog, region):
     quantity = derive_quantity(item, request.home, request.corrections)
     material = _component(item.material, quantity.quantity * region.materialMultiplier)
-    labor = _component(item.laborHours, quantity.quantity * LABOR_RATE * region.laborMultiplier)
+    labor = None
+    if item.laborHours:
+        labor = CostBand(
+            low=item.laborHours.low * catalog.laborRate.low * quantity.quantity * region.laborMultiplier,
+            typical=item.laborHours.typical * catalog.laborRate.typical * quantity.quantity * region.laborMultiplier,
+            high=item.laborHours.high * catalog.laborRate.high * quantity.quantity * region.laborMultiplier,
+        )
     fixed = item.fixedCosts
     components = [band for band in (material, labor, fixed) if band is not None]
     fallback_used = not components
@@ -89,10 +94,20 @@ def _assembly(item, request, catalog, region):
         typical=subtotal.typical * (1 + contingency_typical),
         high=subtotal.high * (1 + item.contingencyHigh),
     )
+    if item.fallbackInstalled is not None:
+        factor = (region.materialMultiplier + region.laborMultiplier) / 2
+        fallback_floor = _component(item.fallbackInstalled, factor)
+        installed = CostBand(
+            low=max(installed.low, fallback_floor.low),
+            typical=max(installed.typical, fallback_floor.typical),
+            high=max(installed.high, fallback_floor.high),
+        )
     installed = _round_installed(installed, item.minimumCharge)
     assumptions = list(quantity.assumptions)
     if fallback_used:
         assumptions.append("A broad installed-project band is used because detailed component quantities are unavailable.")
+    elif item.fallbackInstalled is not None:
+        assumptions.append("The reviewed installed-project band is applied as a floor when component detail is incomplete.")
     assumptions.append(f"Regional basis: {region.label}.")
     sources = [source for source in catalog.sources if source.id in item.sourceIds]
     penalty = quantity.confidencePenalty + int(region.fallback) + int(fallback_used)

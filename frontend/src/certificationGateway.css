@@ -1,0 +1,118 @@
+.certificationGatewayBackdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgba(9, 33, 59, 0.58);
+}
+
+.certificationGateway {
+  position: relative;
+  width: min(560px, 100%);
+  padding: 32px;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 22px 60px rgba(9, 33, 59, 0.28);
+}
+
+.certificationGateway h2 {
+  max-width: 21ch;
+  margin: 0 42px 12px 0;
+  color: var(--ink);
+  font-size: clamp(24px, 3vw, 34px);
+  line-height: 1.08;
+  text-wrap: balance;
+}
+
+.certificationGateway > p {
+  max-width: 58ch;
+  margin: 0 0 22px;
+  color: var(--body-copy);
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.certificationGateway label {
+  display: grid;
+  gap: 8px;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.certificationGateway select {
+  width: 100%;
+  min-height: 50px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--ink);
+  font-size: 16px;
+}
+
+.certificationGateway select:focus-visible,
+.certificationGateway button:focus-visible {
+  outline: 3px solid rgba(24, 115, 134, 0.35);
+  outline-offset: 2px;
+}
+
+.certificationGatewayClose {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: #eef7f8;
+  color: var(--blue);
+}
+
+.certificationGatewayActions {
+  display: grid;
+  grid-template-columns: auto minmax(210px, 1fr);
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.certificationGatewayActions button {
+  min-height: 50px;
+}
+
+.app[data-view-mode="mobile"] .certificationGatewayBackdrop {
+  position: absolute;
+  padding: 12px;
+}
+
+.app[data-view-mode="mobile"] .certificationGateway {
+  width: 100%;
+  max-height: calc(100% - 24px);
+  overflow-y: auto;
+  padding: 24px 18px 18px;
+}
+
+.app[data-view-mode="mobile"] .certificationGateway h2 {
+  margin-right: 34px;
+  font-size: 24px;
+}
+
+.app[data-view-mode="mobile"] .certificationGatewayActions {
+  grid-template-columns: 1fr;
+}
+
+.app[data-view-mode="mobile"] .certificationGatewayActions .primaryButton {
+  grid-row: 1;
+}
+
+@media (max-width: 620px) {
+  .certificationGatewayBackdrop { padding: 14px; }
+  .certificationGateway { padding: 26px 20px 20px; }
+  .certificationGateway h2 { margin-right: 36px; font-size: 25px; }
+  .certificationGatewayActions { grid-template-columns: 1fr; }
+  .certificationGatewayActions .primaryButton { grid-row: 1; }
+}

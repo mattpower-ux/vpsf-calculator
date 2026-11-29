@@ -1,0 +1,36 @@
+.desktopCertificationCard {
+  margin: 0 0 22px;
+  padding: 15px;
+  background: #e4f1f0;
+  border: 1px solid #c6dddc;
+  border-radius: 14px;
+  color: var(--ink);
+}
+
+.desktopCertificationCard .certificationFindings {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.desktopCertificationCard .certificationFindings h3 {
+  margin: 0 0 10px;
+  font-size: 14px;
+}
+
+.desktopCertificationCard .certificationFindings li,
+.desktopCertificationCard .certificationFindings p {
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.desktopMain .certificationFindings {
+  display: none;
+}
+
+@media (max-width: 820px) {
+  .desktopCertificationCard {
+    display: none;
+  }
+}

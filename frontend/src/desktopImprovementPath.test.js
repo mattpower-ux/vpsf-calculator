@@ -15,6 +15,8 @@ const products = [
   { id: "ember-soffit", product: "Ember-resistant soffit", category: "Soffits", pillar: "resilience", needTags: ["ember-protection"] },
   { id: "provia-metal-roofing", brand: "ProVia", product: "ProVia Metal Roofing", category: "Roofing", pillar: "resilience", needTags: ["storm-protection"] },
   { id: "simpson-h10a-hurricane-tie", brand: "Simpson Strong-Tie", product: "H10A Hurricane Tie", category: "Structural Connectors", pillar: "resilience", needTags: ["storm-protection"] },
+  { id: "andersen-stormwatch-impact-windows", brand: "Andersen", product: "Windows and Doors with Stormwatch Protection", category: "Impact Windows and Doors", pillar: "resilience", needTags: ["storm-protection"] },
+  { id: "shutterland-impact-rated-bahama-shutters", brand: "ShutterLand", product: "Impact-Rated Aluminum Bahama Shutters", category: "Hurricane Shutters", pillar: "resilience", needTags: ["storm-protection"] },
   { id: "faucet", product: "Efficient faucet", pillar: "water", needTags: ["faucets"] }
 ];
 
@@ -53,5 +55,21 @@ test("desktop product sets include a filtered More like this action and a TK emp
   assert.match(appSource, /More like this/);
   assert.match(appSource, /className="desktopRecProductPlaceholder"/);
   assert.match(appSource, />TK</);
+});
+
+test("desktop improvement cards search the complete catalog instead of only advice matches", () => {
+  assert.match(appSource, /catalogProducts=\{products\}/);
+  assert.match(appSource, /productsForRecommendation\(rec, catalogProducts\)/);
+});
+
+test("wind recommendations can show impact windows and hurricane shutters", () => {
+  const openingProducts = products.filter(product => [
+    "andersen-stormwatch-impact-windows",
+    "shutterland-impact-rated-bahama-shutters",
+  ].includes(product.id));
+  assert.deepEqual(
+    productsForRecommendation({ title: "Wind and Tornado Protection", pillar: "resilience" }, openingProducts).map(product => product.id),
+    ["andersen-stormwatch-impact-windows", "shutterland-impact-rated-bahama-shutters"]
+  );
 });
 

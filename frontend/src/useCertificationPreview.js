@@ -1,15 +1,21 @@
 import { useEffect, useState } from 'react';
 import { getCertificationCatalog, previewCertifications } from './api/client.js';
+import { fallbackCertificationCatalog } from './certificationCatalogFallback.js';
 
 export function useCertificationCatalog() {
-  const [data,setData] = useState(null);
+  const [data,setData] = useState(fallbackCertificationCatalog);
   const [error,setError] = useState('');
   const [attempt,setAttempt] = useState(0);
   useEffect(() => {
     const controller = new AbortController();
     getCertificationCatalog(controller.signal).then(catalog => {
       if (!controller.signal.aborted) {setData(catalog); setError('');}
-    }).catch(() => { if (!controller.signal.aborted) setError('The certification list is unavailable. Your saved claims are still here.'); });
+    }).catch(() => {
+      if (!controller.signal.aborted) {
+        setData(fallbackCertificationCatalog);
+        setError('Using the built-in certification list while the live catalog is unavailable.');
+      }
+    });
     return () => controller.abort();
   }, [attempt]);
   return {data,error,retry:() => setAttempt(value => value + 1)};

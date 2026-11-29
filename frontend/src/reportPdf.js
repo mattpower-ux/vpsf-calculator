@@ -4,12 +4,13 @@ const PAGE_WIDTH = 576;
 const PAGE_HEIGHT = 792;
 const MARGIN = 34;
 const INK = [10, 37, 59];
-const BLUE = [14, 101, 174];
-const TEAL = [21, 113, 110];
-const AMBER = [167, 96, 13];
+const GREEN = [23, 107, 69];
+const DARK_GREEN = [18, 79, 45];
+const TEAL = [23, 107, 69];
 const MUTED = [73, 88, 101];
 const RULE = [211, 219, 225];
-const PALE = [242, 246, 248];
+const PALE = [232, 244, 237];
+const PAPER = [247, 250, 248];
 
 function fill(pdf, color) { pdf.setFillColor(...color); }
 function stroke(pdf, color) { pdf.setDrawColor(...color); }
@@ -17,7 +18,7 @@ function ink(pdf, color = INK) { pdf.setTextColor(...color); }
 function font(pdf, size, weight = "normal") { pdf.setFont("helvetica", weight); pdf.setFontSize(size); }
 
 function sectionTitle(pdf, title, y, number) {
-  fill(pdf, BLUE);
+  fill(pdf, GREEN);
   pdf.rect(MARGIN, y - 9, 3, 12, "F");
   font(pdf, 11, "bold");
   ink(pdf);
@@ -48,27 +49,29 @@ export function createReportPdf(model) {
   const pdf = new jsPDF({ unit: "pt", format: [PAGE_WIDTH, PAGE_HEIGHT], compress: false });
   pdf.setProperties({ title: `VPSF Home Evaluation - ${model.address}`, subject: "Printable VPSF home evaluation report", creator: "VPSF Calculator" });
 
-  fill(pdf, INK);
+  fill(pdf, PAPER);
+  pdf.rect(0, 0, PAGE_WIDTH, PAGE_HEIGHT, "F");
+  fill(pdf, DARK_GREEN);
   pdf.rect(0, 0, PAGE_WIDTH, 69, "F");
-  fill(pdf, BLUE);
+  fill(pdf, GREEN);
   pdf.rect(0, 66, PAGE_WIDTH, 3, "F");
   font(pdf, 25, "bold");
   ink(pdf, [255, 255, 255]);
   pdf.text("VPSF", MARGIN, 36);
   font(pdf, 8, "bold");
   pdf.text("VALUE PER SQUARE FOOT", MARGIN + 91, 33);
-  ink(pdf, [240, 187, 69]);
+  ink(pdf, [215, 239, 224]);
   pdf.text("HOME EVALUATION REPORT", PAGE_WIDTH - MARGIN, 33, { align: "right" });
   font(pdf, 8);
   ink(pdf, [225, 233, 240]);
   pdf.text("PROPERTY PERFORMANCE  /  PRINT EDITION", PAGE_WIDTH - MARGIN, 49, { align: "right" });
 
   font(pdf, 8, "bold");
-  ink(pdf, BLUE);
+  ink(pdf, GREEN);
   pdf.text("ASSESSED PROPERTY", MARGIN, 88);
   ink(pdf);
   const address = String(model.address || "Property address not provided");
-  font(pdf, 12, "bold");
+  font(pdf, 13, "bold");
   const addressWidth = PAGE_WIDTH - 2 * MARGIN;
   let addressLines = pdf.splitTextToSize(address, addressWidth);
   if (addressLines.length > 1) {
@@ -85,19 +88,19 @@ export function createReportPdf(model) {
   font(pdf, 8, "bold");
   ink(pdf, MUTED);
   pdf.text("TOTAL VPSF SCORE", MARGIN + 15, 155);
-  font(pdf, 34, "bold");
-  ink(pdf);
+  font(pdf, 42, "bold");
+  ink(pdf, DARK_GREEN);
   pdf.text(String(model.total), MARGIN + 15, 192);
   font(pdf, 9);
   ink(pdf, MUTED);
   pdf.text("/ 1,000", MARGIN + 90, 190);
   font(pdf, 9, "bold");
-  ink(pdf, AMBER);
+  ink(pdf, GREEN);
   pdf.text(String(model.rating).toUpperCase(), MARGIN + 15, 209);
   stroke(pdf, RULE);
   pdf.line(181, 152, 181, 207);
   font(pdf, 8, "bold");
-  ink(pdf, BLUE);
+  ink(pdf, GREEN);
   pdf.text("HOME EVALUATION OVERVIEW", 195, 155);
   font(pdf, 9);
   ink(pdf);
@@ -124,18 +127,18 @@ export function createReportPdf(model) {
   pdf.text("GRADE", PAGE_WIDTH - MARGIN, 349, { align: "right" });
   model.scores.slice(0, 7).forEach((score, index) => {
     const y = 371 + index * 22;
-    font(pdf, 9, "bold");
+    font(pdf, 10, "bold");
     ink(pdf);
     pdf.text(score.label, MARGIN, y);
     fill(pdf, RULE);
-    pdf.roundedRect(149, y - 7, 174, 6, 3, 3, "F");
-    fill(pdf, BLUE);
+    pdf.roundedRect(149, y - 9, 174, 10, 5, 5, "F");
+    fill(pdf, GREEN);
     const barWidth = Math.max(0, Math.min(174, 174 * score.fraction));
-    if (barWidth > 0) pdf.roundedRect(149, y - 7, barWidth, 6, Math.min(3, barWidth / 2), 3, "F");
-    font(pdf, 9);
+    if (barWidth > 0) pdf.roundedRect(149, y - 9, barWidth, 10, Math.min(5, barWidth / 2), 5, "F");
+    font(pdf, 10);
     ink(pdf);
     pdf.text(`${score.value} / ${score.max}`, 395, y);
-    font(pdf, 9, "bold");
+    font(pdf, 10, "bold");
     pdf.text(score.grade, PAGE_WIDTH - MARGIN, y, { align: "right" });
     stroke(pdf, RULE);
     pdf.line(MARGIN, y + 7, PAGE_WIDTH - MARGIN, y + 7);
@@ -165,9 +168,9 @@ export function createReportPdf(model) {
     pdf.text(`${product.company}  |`, MARGIN, y + 15);
     const linkX = MARGIN + pdf.getTextWidth(`${product.company}  |`) + 6;
     const linkText = `Visit ${siteLabel(product.url)}`;
-    ink(pdf, BLUE);
+    ink(pdf, GREEN);
     pdf.text(linkText, linkX, y + 15);
-    stroke(pdf, BLUE);
+    stroke(pdf, GREEN);
     pdf.line(linkX, y + 17, linkX + pdf.getTextWidth(linkText), y + 17);
     pdf.link(linkX, y + 5, pdf.getTextWidth(linkText), 13, { url: product.url });
   });
@@ -181,7 +184,7 @@ export function createReportPdf(model) {
   const caveat = "Model-based score from available property details; not a certification. Market percentile, savings and CO2 reductions have not been calculated. Product performance depends on fit, installation and verification.";
   pdf.text(pdf.splitTextToSize(caveat, PAGE_WIDTH - 2 * MARGIN), MARGIN, 743, { lineHeightFactor: 1.25 });
   font(pdf, 7, "bold");
-  ink(pdf, BLUE);
+  ink(pdf, GREEN);
   pdf.text("VPSF  /  VALUE PER SQUARE FOOT", MARGIN, 778);
   ink(pdf, MUTED);
   pdf.text("1 / 1", PAGE_WIDTH - MARGIN, 778, { align: "right" });

@@ -6,7 +6,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { createServer } from 'vite';
 
 test('certification panel is optional and collapsed; backend target fields have correction controls', async t => {
-  const server = await createServer({root:fileURLToPath(new URL('..',import.meta.url)),server:{middlewareMode:true},logLevel:'error'});
+  const server = await createServer({root:fileURLToPath(new URL('..',import.meta.url)),server:{middlewareMode:true,hmr:false},logLevel:'error'});
   t.after(() => server.close());
   const {default:Certifications,CertificationFindings} = await server.ssrLoadModule('/src/Certifications.jsx');
   const Field = ({label}) => React.createElement('label',null,label);
@@ -32,4 +32,25 @@ test('certification panel is optional and collapsed; backend target fields have 
   assert.match(recognition,/WaterSense labeled homes/);
   assert.match(recognition,/No additional feature assumptions/);
   assert.ok(!recognition.includes('Filled from certification'));
+});
+
+test('desktop audit rail places certification evidence after Explore recommendations', async t => {
+  const server = await createServer({root:fileURLToPath(new URL('..',import.meta.url)),server:{middlewareMode:true,hmr:false},logLevel:'error'});
+  t.after(() => server.close());
+  const {default:DesktopCalculatorChrome} = await server.ssrLoadModule('/src/DesktopCalculatorChrome.jsx');
+  const certificationEvidence = React.createElement('section',{'data-testid':'certification-evidence'},'Filled from certification');
+  const html = renderToStaticMarkup(React.createElement(DesktopCalculatorChrome,{
+    screen:29,
+    setScreen:()=>{},
+    onBack:()=>{},
+    onViewMode:()=>{},
+    home:{address:'7 55th St.',city:'Yankeetown',state:'FL',analysisLevel:'inclusive'},
+    propertyRailTools:certificationEvidence,
+  },React.createElement('div',null,'Current pillar')));
+
+  const exploreIndex = html.indexOf('Explore recommendations');
+  const evidenceIndex = html.indexOf('data-testid="certification-evidence"');
+  assert.ok(exploreIndex >= 0);
+  assert.ok(evidenceIndex > exploreIndex);
+  assert.match(html,/class="desktopCertificationCard"/);
 });

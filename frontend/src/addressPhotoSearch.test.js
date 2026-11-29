@@ -1,7 +1,28 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { normalizeAddressForSearch } from "./addressSearch.js";
+import { normalizeAddressForSearch, resolveAddressSearch } from "./addressSearch.js";
+
+test("address search distinguishes a verified match from a manually accepted address", async () => {
+  const verified = await resolveAddressSearch(" 7 55th St., Yankeetown, FL ", async () => ({
+    address: "7 55th Street",
+    city: "Yankeetown",
+    state: "FL",
+    zip: "34498",
+  }));
+  assert.deepEqual(verified, {
+    address: "7 55th Street, Yankeetown, FL 34498",
+    confirmed: true,
+  });
+
+  const manual = await resolveAddressSearch(" 7 55th St., Yankeetown, FL ", async () => {
+    throw new Error("geocoder unavailable");
+  });
+  assert.deepEqual(manual, {
+    address: "7 55th St., Yankeetown, FL",
+    confirmed: false,
+  });
+});
 
 test("photo search uses the geocoder's complete normalized address", async () => {
   const calls = [];
@@ -25,7 +46,7 @@ test("the address field provides an immediate Search action with Enter-key form 
   assert.match(app, /<form className="addressLookup" onSubmit=\{searchAddress\}>/);
   assert.match(app, /type="submit"[\s\S]*aria-label="Search address"/);
   assert.match(app, /<Search size=\{18\}/);
-  assert.match(app, /normalizeAddressForSearch\(query, geocodeProperty\)[\s\S]*setPhotoSearchRequest/);
+  assert.match(app, /resolveAddressSearch\(query, geocodeProperty\)[\s\S]*setPhotoSearchRequest/);
   assert.match(app, /onChange=\{\(event\) => \{[^\r\n]*setScanNote\(""\);[^\r\n]*setAddress\(event\.target\.value\)/);
 });
 

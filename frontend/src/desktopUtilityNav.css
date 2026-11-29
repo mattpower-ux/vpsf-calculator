@@ -1,0 +1,111 @@
+.desktopHeader {
+  min-height: 126px;
+  padding: 12px 28px 0;
+  grid-template-columns: 260px minmax(520px, 1fr);
+  column-gap: 24px;
+  row-gap: 8px;
+}
+
+.desktopStageNav {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.desktopUtilityNav {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  min-height: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  border-top: 1px solid #e5edef;
+}
+
+.desktopUtilityNav > button:not(.desktopReturnMobile) {
+  min-height: 38px;
+  padding: 7px 11px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #526874;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  font-weight: 750;
+}
+
+.desktopUtilityNav > button:not(.desktopReturnMobile):hover,
+.desktopReturnMobile:hover {
+  background: #eef7f7;
+  color: var(--blue);
+}
+
+.desktopUtilityNav > button:not(.desktopReturnMobile).active {
+  background: #e5f4f4;
+  color: var(--blue);
+}
+
+.desktopUtilityNav button:focus-visible {
+  outline: 3px solid rgba(24, 115, 134, 0.3);
+  outline-offset: 2px;
+}
+
+.desktopUtilityDivider {
+  width: 1px;
+  height: 22px;
+  margin: 0 8px;
+  background: #d6e3e6;
+}
+
+.desktopUtilityNav .desktopReturnMobile {
+  min-height: 38px;
+  justify-self: auto;
+  padding: 8px 11px;
+  border: 0;
+  border-radius: 8px;
+}
+
+@media (max-width: 1180px) {
+  .desktopHeader {
+    grid-template-columns: 220px minmax(440px, 1fr);
+    padding-inline: 18px;
+  }
+
+  .desktopUtilityNav {
+    overflow-x: auto;
+  }
+}
+
+@media (max-width: 820px) {
+  .desktopHeader {
+    position: relative;
+    grid-template-columns: 1fr;
+    padding: 10px 14px 0;
+  }
+
+  .desktopBrand {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .desktopStageNav {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .desktopUtilityNav {
+    grid-column: 1;
+    grid-row: 3;
+    justify-content: flex-start;
+  }
+
+  .desktopUtilityNav > button:not(.desktopReturnMobile) {
+    padding-inline: 9px;
+  }
+
+  .desktopUtilityDivider {
+    margin-inline: 4px;
+  }
+}

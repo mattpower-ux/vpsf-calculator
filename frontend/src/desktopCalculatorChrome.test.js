@@ -17,6 +17,16 @@ test("desktop chrome provides the approved workflow and return control", () => {
   assert.match(source, /documentTools/);
 });
 
+test("desktop chrome keeps all four utility destinations available on every screen", () => {
+  const source = desktopSource();
+  assert.match(source, /aria-label="Calculator utilities"/);
+  for (const label of ["Restart", "My Scores", "Help?", "Menu"]) {
+    assert.match(source, new RegExp(label.replace("?", "\\\\?")));
+  }
+  assert.match(source, /bottomNavigationItems\.map/);
+  assert.match(source, /onClick=\{\(\) => setScreen\(destination\)\}/);
+});
+
 test("desktop entry removes the redundant screen title and exposes the split-view regions", () => {
   const desktop = desktopSource();
   const app = appSource();
@@ -36,12 +46,11 @@ test("desktop scoring depth presents both complete analysis choices without chan
   assert.match(app, /analysisLevelDetails\[level\]\.cons/);
 });
 
-test("mobile chrome exposes the desktop switch above the measuring footer", () => {
+test("mobile chrome exposes the desktop switch on every screen without duplicating it", () => {
   const source = appSource();
-  const switchIndex = source.indexOf("Open Desktop Version");
-  const measuringIndex = source.indexOf("MEASURING");
-  assert.ok(switchIndex >= 0);
-  assert.ok(switchIndex < measuringIndex);
+  assert.match(source, /className="mobileDesktopSwitch"/);
+  assert.match(source, /onClick=\{\(\) => onViewMode\("desktop"\)\}/);
+  assert.doesNotMatch(source, /screen === 0 && <button[^>]+openDesktopVersion/);
 });
 
 test("application chooses one shell around one shared active screen tree", () => {
@@ -66,10 +75,11 @@ test("desktop review rail places assessment completeness immediately after save 
   assert.match(sidebar, /<CompletenessSummary home=\{home\}/);
 });
 
-test("desktop review, score generation, and score overview omit the redundant analysis context", () => {
+test("review and score screens omit the redundant analysis context in both calculator modes", () => {
   const source = appSource();
+  assert.match(source, /!\[4,9\]\.includes\(screen\)/);
   assert.match(source, /!\(viewMode === "desktop" && \[3,29\]\.includes\(screen\)\)/);
-  assert.match(source, /const showAnalysisBadge = screen !== 12 && \(screen !== 4 \|\| viewMode !== "desktop"\)/);
+  assert.doesNotMatch(source, /analysisLevelBadge/);
   assert.match(source, /const showAnalysisAddress = !\[12\]\.includes\(screen\) && \(screen !== 4 \|\| viewMode !== "desktop"\)/);
 });
 

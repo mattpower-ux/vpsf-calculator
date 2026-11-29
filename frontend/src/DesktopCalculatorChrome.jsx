@@ -1,8 +1,11 @@
 import React, { useEffect, useRef } from "react";
-import { Check, ChevronLeft, ClipboardList, Home, Save, Sparkles } from "lucide-react";
+import { Check, ChevronLeft, CircleHelp, ClipboardList, Home, Menu, Save, Sparkles } from "lucide-react";
 import { DESKTOP_STAGES, desktopContextForScreen } from "./desktopWorkflow.js";
+import { bottomNavigationItems } from "./bottomNavigation.js";
 import brandLogo from "./assets/brand-preview/VPSF_Logo_Primary_Color.svg";
 import "./desktopCalculatorChrome.css";
+import "./desktopCertificationCard.css";
+import "./desktopUtilityNav.css";
 import "./desktopEntry.css";
 import "./desktopPillarWizard.css";
 
@@ -10,6 +13,16 @@ const PILLARS = [
   ["energy", "Energy"], ["water", "Water"], ["health", "Health"], ["resilience", "Resilience"],
   ["carbon", "Lower-Carbon Materials"], ["financial", "Financial Risk"], ["community", "Community & Mobility"]
 ];
+
+const UTILITY_ICONS = { Restart: Home, "My Scores": ClipboardList, "Help?": CircleHelp, Menu };
+
+function activeUtilityForScreen(screen) {
+  if (screen === 0) return "Restart";
+  if (screen === 24) return "My Scores";
+  if (screen === 25 || screen === 27) return "Help?";
+  if (screen === 23) return "Menu";
+  return null;
+}
 
 function propertyAddress(home) {
   return [home?.address, home?.city, home?.state, home?.zip].filter(Boolean).join(", ") || "Property address not yet entered";
@@ -28,6 +41,7 @@ export default function DesktopCalculatorChrome({
   saveStatus,
   documentTools,
   sidebarTools,
+  propertyRailTools,
   activeDesktopPillar,
   completedDesktopPillars = [],
   onDesktopPillarSelect
@@ -39,6 +53,7 @@ export default function DesktopCalculatorChrome({
     window.scrollTo?.(0, 0);
   }, [screen]);
   const stageTargets = [0, home?.analysisLevel === "inclusive" ? 14 : 1, 4, 6];
+  const activeUtility = activeUtilityForScreen(screen);
   return (
     <div className="desktopCalculator" data-stage={context.stage}>
       <header className="desktopHeader">
@@ -53,7 +68,16 @@ export default function DesktopCalculatorChrome({
             </button>
           ))}
         </nav>
-        <button type="button" className="desktopReturnMobile" onClick={() => onViewMode("mobile")}>Return to mobile view</button>
+        <nav className="desktopUtilityNav" aria-label="Calculator utilities">
+          {bottomNavigationItems.map(({ label, screen: destination }) => {
+            const Icon = UTILITY_ICONS[label];
+            return <button key={label} type="button" className={activeUtility === label ? "active" : ""}
+              aria-current={activeUtility === label ? "page" : undefined}
+              onClick={() => setScreen(destination)}><Icon size={17}/><span>{label}</span></button>;
+          })}
+          <span className="desktopUtilityDivider" aria-hidden="true" />
+          <button type="button" className="desktopReturnMobile" onClick={() => onViewMode("mobile")}>Return to mobile view</button>
+        </nav>
       </header>
 
       <div className={`desktopWorkspace${context.showPropertyRail ? " hasProperty" : ""}${context.showGuidanceRail ? " hasGuidance" : ""}`}>
@@ -69,6 +93,7 @@ export default function DesktopCalculatorChrome({
               <span>{context.stage > stage.id ? <Check size={14}/> : stage.id}</span>{stage.label}
             </li>)}
           </ol>
+          {propertyRailTools && <section className="desktopCertificationCard" aria-label="Certification evidence">{propertyRailTools}</section>}
           {context.stage === 2 && <div className="desktopPillars"><p className="desktopEyebrow">SEVEN PILLARS</p>{PILLARS.map(([id,label]) => <button type="button" key={id} className={activeDesktopPillar === id ? "active" : ""} onClick={() => onDesktopPillarSelect?.(id)}>
             <span className={completedDesktopPillars.includes(id) ? "complete" : ""}>{completedDesktopPillars.includes(id) && <Check size={14}/>}</span>{label}
           </button>)}</div>}

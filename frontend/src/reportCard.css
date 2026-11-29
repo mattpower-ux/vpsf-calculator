@@ -1,0 +1,467 @@
+.labelScreen .homeLabel {
+  --report-green: #176b45;
+  --report-green-dark: #123f2d;
+  --report-green-soft: #e7f3eb;
+  position: relative;
+  isolation: isolate;
+  border-color: #b9d2c2;
+  background: #f3f8f5;
+  box-shadow: 0 16px 36px rgba(18, 63, 45, 0.12);
+}
+
+.labelScreen .homeLabel::before {
+  content: "";
+  position: absolute;
+  inset: 72px 0 0;
+  z-index: -1;
+  background: url("./assets/brand-preview/VPSF_Logo_Primary_Color.svg") center 44% / 56% auto no-repeat;
+  opacity: 0.035;
+  pointer-events: none;
+}
+
+.labelScreen .labelTop {
+  min-height: 62px;
+  padding: 18px 24px;
+  background: var(--report-green-dark);
+  font-size: 21px;
+  letter-spacing: 0.01em;
+}
+
+.labelScreen .homeLabel [data-tone] {
+  --score-color: var(--report-green);
+}
+
+.labelScreen .homeLabel .reportProperty {
+  padding: 18px 26px;
+  background: rgba(255, 255, 255, 0.82);
+  color: #294b3c;
+  font-size: 16px;
+  line-height: 1.4;
+}
+
+.reportScoreSummary {
+  display: grid;
+  grid-template-columns: minmax(250px, 0.7fr) minmax(320px, 1.3fr);
+  align-items: center;
+  gap: 30px;
+  margin: 0;
+  padding: 28px 28px 26px;
+  background: rgba(255, 255, 255, 0.9);
+  border-bottom: 1px solid #cfe0d5;
+}
+
+.labelScreen .labelScore {
+  padding: 0;
+  gap: 20px;
+}
+
+.labelScreen .reportTotal strong {
+  color: var(--report-green-dark);
+  font-size: clamp(66px, 6vw, 84px);
+  letter-spacing: -0.03em;
+}
+
+.labelScreen .reportTotal small {
+  margin-top: 8px;
+  color: #456457;
+  font-size: 15px;
+}
+
+.labelScreen .labelScore span {
+  color: var(--report-green-dark);
+  font-size: 21px;
+  line-height: 1.1;
+}
+
+.labelScreen .labelScore em {
+  display: block;
+  margin-top: 7px;
+  color: #456457;
+  font-size: 15px;
+}
+
+.reportScorePercent {
+  display: grid;
+  gap: 10px;
+}
+
+.reportScorePercent > div {
+  height: 16px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #dce9e1;
+}
+
+.reportScorePercent i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--report-green);
+}
+
+.reportScorePercent strong {
+  color: #294b3c;
+  font-size: 15px;
+}
+
+.labelScreen .homeLabel h3 {
+  padding: 0 28px;
+  margin: 24px 0 12px;
+  color: var(--report-green-dark);
+  font-size: 18px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.labelScreen .labelPillar {
+  grid-template-columns: 24px 112px minmax(140px, 1fr) 38px 66px;
+  gap: 12px;
+  min-height: 48px;
+  padding: 7px 28px;
+  color: #183d2d;
+  font-size: 15px;
+}
+
+.labelScreen .labelPillar svg {
+  width: 19px;
+  height: 19px;
+  color: var(--report-green);
+}
+
+.labelScreen .labelPillar div {
+  height: 13px;
+  background: #dce9e1;
+}
+
+.labelScreen .labelPillar i {
+  background: var(--report-green);
+}
+
+.labelScreen .labelPillar b {
+  padding: 5px 0;
+  background: var(--report-green-dark);
+  font-size: 13px;
+}
+
+.labelScreen .labelPillar em {
+  color: #456457;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.labelScreen .homeLabel .reportLimitations {
+  margin: 22px 28px 0;
+  padding: 18px 0;
+  border-color: #cfe0d5;
+  color: #456457;
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.labelScreen .labelActions {
+  gap: 12px;
+  margin: 4px 28px 24px;
+}
+
+.labelScreen .labelActions button {
+  min-height: 52px;
+  background: var(--report-green-dark);
+  font-size: 14px;
+}
+
+.app[data-view-mode="mobile"] .labelScreen .homeLabel {
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.app[data-view-mode="mobile"] .labelScreen .labelTop {
+  min-height: 56px;
+  padding: 15px 18px;
+  font-size: 18px;
+}
+
+.app[data-view-mode="mobile"] .labelScreen .homeLabel .reportProperty {
+  padding: 15px 18px;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.app[data-view-mode="mobile"] .reportScoreSummary {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  min-width: 0;
+  padding: 22px 18px;
+}
+
+.app[data-view-mode="mobile"] .labelScreen .labelScore {
+  grid-template-columns: 1fr;
+  align-items: start;
+  gap: 13px;
+  min-width: 0;
+}
+
+.app[data-view-mode="mobile"] .labelScreen .reportTotal strong {
+  font-size: 64px;
+}
+
+.app[data-view-mode="mobile"] .labelScreen .labelScore span {
+  font-size: 18px;
+}
+
+.app[data-view-mode="mobile"] .reportScorePercent {
+  width: 100%;
+  min-width: 0;
+}
+
+.app[data-view-mode="mobile"] .labelScreen .homeLabel h3 {
+  padding-inline: 18px;
+  font-size: 16px;
+}
+
+.app[data-view-mode="mobile"] .labelScreen .labelPillar {
+  grid-template-columns: 22px minmax(0, 1fr) auto;
+  grid-template-rows: auto auto auto;
+  gap: 6px 8px;
+  min-width: 0;
+  padding: 9px 18px;
+  font-size: 14px;
+}
+
+.app[data-view-mode="mobile"] .labelScreen .labelPillar svg {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.app[data-view-mode="mobile"] .labelScreen .labelPillar span {
+  grid-column: 2;
+  grid-row: 1;
+  min-width: 0;
+}
+
+.app[data-view-mode="mobile"] .labelScreen .labelPillar b {
+  grid-column: 3;
+  grid-row: 1;
+  min-width: 34px;
+  padding-inline: 7px;
+}
+
+.app[data-view-mode="mobile"] .labelScreen .labelPillar div {
+  grid-column: 2 / -1;
+  grid-row: 2;
+  width: 100%;
+}
+
+.app[data-view-mode="mobile"] .labelScreen .labelPillar em {
+  grid-column: 2 / -1;
+  grid-row: 3;
+  font-size: 12px;
+  text-align: right;
+}
+
+.app[data-view-mode="mobile"] .labelScreen .homeLabel .reportLimitations {
+  margin-inline: 18px;
+  overflow-wrap: anywhere;
+}
+
+.app[data-view-mode="mobile"] .labelScreen .labelActions {
+  grid-template-columns: 1fr;
+  margin-inline: 18px;
+}
+
+.app[data-view-mode="mobile"] .labelScreen .labelActions button {
+  min-height: 46px;
+}
+
+@media print {
+  .labelScreen .screenTop,
+  .labelScreen .resultStreetAddress,
+  .labelScreen .labelActions,
+  .labelScreen .bottomNav {
+    display: none !important;
+  }
+
+  .labelScreen .homeLabel {
+    margin: 0;
+    box-shadow: none;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+}
+
+.dashboardReportPanel {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  margin: 22px 0 26px;
+  padding: 28px;
+  border: 1px solid #b9d2c2;
+  border-radius: 16px;
+  background: #f3f8f5;
+  box-shadow: 0 16px 36px rgba(18, 63, 45, 0.1);
+}
+
+.dashboardReportPanel::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: url("./assets/brand-preview/VPSF_Logo_Primary_Color.svg") 88% 18% / 38% auto no-repeat;
+  opacity: 0.03;
+  pointer-events: none;
+}
+
+.scoreOverviewHero {
+  display: grid;
+  grid-template-columns: minmax(250px, 0.8fr) minmax(290px, 1.2fr);
+  align-items: center;
+  gap: 34px;
+  padding: 26px 34px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.9);
+}
+
+.dashboardScreen .scoreGauge {
+  width: 220px;
+  height: 220px;
+  margin: 0 auto;
+}
+
+.dashboardScreen .scoreGauge > div {
+  width: 160px;
+  height: 160px;
+  border-color: #d5e5db;
+}
+
+.dashboardScreen .scoreGauge strong {
+  color: #123f2d;
+  font-size: 62px;
+  letter-spacing: -0.03em;
+}
+
+.dashboardScreen .scoreGauge span {
+  color: #234c39;
+  font-size: 13px;
+}
+
+.dashboardScreen .scoreGauge em {
+  color: #456457;
+  font-size: 12px;
+}
+
+.scoreOverviewCopy > span {
+  color: #456457;
+  font-size: 14px;
+  font-weight: 750;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.dashboardScreen .scoreOverviewCopy .rankingTitle {
+  margin: 10px 0 8px;
+  color: #123f2d;
+  text-align: left;
+  font-size: 25px;
+  line-height: 1.15;
+}
+
+.scoreOverviewCopy p {
+  margin: 0;
+  color: #456457;
+  font-size: 16px;
+}
+
+.dashboardReportPanel .pillarPanel {
+  margin-top: 18px;
+  padding: 24px 26px 28px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.9);
+}
+
+.dashboardReportPanel .pillarPanel h3 {
+  color: #123f2d;
+  font-size: 19px;
+}
+
+.dashboardReportPanel .pillarPanel p {
+  color: #456457;
+  font-size: 14px;
+}
+
+.dashboardReportPanel .pillarGrid {
+  grid-template-columns: repeat(4, minmax(110px, 1fr));
+  gap: 22px 18px;
+  margin-top: 20px;
+}
+
+.dashboardReportPanel .pillarTap {
+  width: 100%;
+  min-height: 116px;
+  padding: 10px;
+  border-radius: 12px;
+}
+
+.dashboardReportPanel .pillarTap:hover {
+  background: #edf6f0;
+}
+
+.dashboardReportPanel .miniRing {
+  width: 84px;
+  height: 84px;
+}
+
+.dashboardReportPanel .miniRingInner {
+  width: 64px;
+  height: 64px;
+}
+
+.dashboardReportPanel .miniScore strong {
+  font-size: 24px;
+}
+
+.dashboardReportPanel .miniScore span {
+  color: #183d2d;
+  font-size: 14px;
+}
+
+.dashboardReportPanel .miniScore svg {
+  color: #176b45;
+}
+
+.dashboardScreen .diveButton,
+.dashboardScreen .improveScoreButton {
+  min-height: 54px;
+  font-size: 15px;
+}
+
+.dashboardScreen .diveButton {
+  background: #176b45;
+}
+
+.dashboardScreen .improveScoreButton {
+  border-color: #9fc3ac;
+  color: #123f2d;
+  background: #fff;
+}
+
+@media (max-width: 820px) {
+  .dashboardReportPanel {
+    padding: 16px;
+  }
+
+  .scoreOverviewHero {
+    grid-template-columns: 1fr;
+    gap: 20px;
+    padding: 22px 16px;
+  }
+
+  .dashboardScreen .scoreOverviewCopy .rankingTitle,
+  .scoreOverviewCopy > span,
+  .scoreOverviewCopy p {
+    text-align: center;
+  }
+
+  .dashboardReportPanel .pillarGrid {
+    grid-template-columns: repeat(2, minmax(100px, 1fr));
+  }
+}

@@ -40,3 +40,9 @@ test("printable report handles an unusually long address and no known products",
   assert.ok(pdf.output().includes("No verified product links available"));
   assert.ok(pdf.output().includes("Some Big Municipality"));
 });
+
+test("printable report uses the VPSF green presentation instead of the old blue palette", () => {
+  const raw = createReportPdf(model).output();
+  assert.ok(raw.includes("0.09 0.42 0.271 rg"));
+  assert.ok(!raw.includes("0.055 0.396 0.682 rg"));
+});

@@ -1,7 +1,7 @@
 // Raw certification claims are kept separate from API-derived feature values.
 export const fixtureOptions = ['Unknown', 'Standard', 'Low-flow', 'WaterSense'];
 export const fixtureFields = [['toilets', 'Toilets'], ['bathroomFaucets', 'Bathroom faucets'], ['showerheads', 'Showerheads']];
-export const boundedCertificationFields = ['toilets','bathroomFaucets','showerheads','roofFireRating'];
+export const boundedCertificationFields = ['toilets','bathroomFaucets','showerheads','leak','roofFireRating'];
 export const featureField = feature => feature.field || feature.target;
 
 export function newCertification(home, programId) {

@@ -3,6 +3,7 @@ import { saveEvaluation } from './evaluationArchive.js';
 import { pillarActionSummary } from './pillarActionSummary.js';
 import Certifications, { CertificationFindings } from './Certifications.jsx';
 import { fixtureFields, fixtureOptions, presentationInput } from './certifications.js';
+import { homeWithCertificationChoice } from './certificationGateway.js';
 import { useCertificationCatalog, useCertificationPreview } from './useCertificationPreview.js';
 import PermitHistory from './PermitHistory.jsx';
 import EvidenceSummary from './EvidenceSummary.jsx';
@@ -14,11 +15,12 @@ import { saveAnalysisDraft } from './analysisDraft.js';
 import DesktopCalculatorChrome from './DesktopCalculatorChrome.jsx';
 import DesktopPillarWizard from './DesktopPillarWizard.jsx';
 import { createDesktopPillarProgress, advanceDesktopPillar, selectDesktopPillar, desktopPillarDestination } from './desktopPillarFlow.js';
-import { readCalculatorViewMode, writeCalculatorViewMode } from './calculatorViewMode.js';
+import { calculatorViewModeFromSearch, requestCalculatorViewMode } from './calculatorViewMode.js';
 import { productsForRecommendation } from './desktopImprovementPath.js';
 import './desktopImprovementPath.css';
+import "./reportCard.css";
 import { AnalysisEvidence, BroadReview } from './AnalysisFlow.jsx';
-import { prepareAnalysisHome, analysisLabel, analysisRoute } from './analysisLevels.js';
+import { prepareAnalysisHome, analysisRoute } from './analysisLevels.js';
 import { mergeProviderFields, savedMatchForAddress } from './propertyScan.js';
 import ProductRequestForm from "./ProductRequestForm.jsx";
 import { companyWebsite, leadForHome, inquiryHomeFor } from "./productInquiry";
@@ -56,7 +58,7 @@ import "./advice.css";
 import { pillarDefinitionTopics } from "./pillarDefinitionTopics";
 import { manualChapters, manualChapterAt } from "./guideManual";
 import { themeFromSearch } from "./theme";
-import { normalizeAddressForSearch } from "./addressSearch";
+import { resolveAddressSearch } from "./addressSearch";
 import { createScoreRequestSession, resultForCurrentAssessment, requiresAssessmentScore } from "./scoreSession";
 import knowHowCatalog from "./data/knowHowArticles.json";
 import { recordedPillarFeatures } from "./recordedFeatures";
@@ -400,7 +402,7 @@ const selectOptions = {
     {value:"Unknown",label:"Not sure"}
   ],
   waterStandard: ["WaterSense Home v2", "HERS H2O", "WERS Rated", "Code-Minimum"],
-  leak: ["Leak Detection + Auto Shutoff", "Leak Detection Only", "None"],
+  leak: ["Leak Detection + Auto Shutoff", "Leak Detection Only", "Verified leak checks at certification", "None"],
   reuse: ["Rainwater Harvesting", "Greywater", "None"],
   landscape: ["Drought-Tolerant Landscaping", "Standard Landscaping", "High-Water Landscaping"],
   pietim: ["< 25%", "25–30%", "30–35%", "35–40%", "> 40%", {value:"Unknown",label:"Not sure"}],
@@ -612,13 +614,16 @@ function MobileCalculatorChrome({ children, screen, setScreen, onBack, onViewMod
           <Sparkles className="freeSealSparkle" size={13} strokeWidth={2.2} aria-hidden="true" />
         </span>}
       </div>
+      <button type="button" className="mobileDesktopSwitch" onClick={() => onViewMode("desktop")}>
+        <Maximize2 size={14} aria-hidden="true" />
+        Desktop view
+      </button>
       {screen > 0 && screen !== 12 && (
         <button className="backButton" onClick={() => (onBack ? onBack() : setScreen(Math.max(0, screen - 1)))} aria-label="Go back">
           <ChevronLeft size={24} strokeWidth={4} />
         </button>
       )}
       {children}
-      {screen === 0 && <button type="button" className="openDesktopVersion" onClick={() => onViewMode("desktop")}>Open Desktop Version</button>}
       {screen === 0 && <div className="measurementFooter" aria-label="Measuring performance, durability, efficiency, and resilience">
         <strong>MEASURING</strong>
         <div className="measurementValues">
@@ -990,7 +995,7 @@ function rawHomeFromExistingScan(enteredAddress, geocode, rentcastProperty, disc
   };
 }
 
-function StartScreen({ setScreen, setSelectedProperty, setResultMode, setHome, onQueryStarted, onCaptureApply, onListingSelect, initialAddress, onResume, onPermitLookup, lookupGeneration }) {
+function StartScreen({ setScreen, setSelectedProperty, setResultMode, setHome, onQueryStarted, onCaptureApply, onListingSelect, initialAddress, onResume, onPermitLookup, lookupGeneration, certificationCatalog }) {
   const [address, setAddress] = useState(initialAddress || presentationAddress);
   const [isScanningAddress, setIsScanningAddress] = useState(false);
   const [scanNote, setScanNote] = useState("");
@@ -1043,15 +1048,17 @@ function StartScreen({ setScreen, setSelectedProperty, setResultMode, setHome, o
     dispatchEntryFlow({type:"back"});
     setIsScanningAddress(true);
     setScanNote("Confirming the property address…");
-    const normalizedQuery = await normalizeAddressForSearch(query, geocodeProperty);
+    const addressResult = await resolveAddressSearch(query, geocodeProperty);
     if (!lookupMounted.current || lookupGeneration.current !== generation) return;
-    setAddress(normalizedQuery);
-    setScanNote(normalizedQuery === query ? "" : "Address confirmed. Searching available property sources.");
-    setPhotoSearchRequest(current => ({ id: current.id + 1, address: normalizedQuery }));
+    setAddress(addressResult.address);
+    setScanNote(addressResult.confirmed
+      ? "Address confirmed. Searching available property sources."
+      : "Address accepted for manual review. Automated confirmation is unavailable.");
+    setPhotoSearchRequest(current => ({ id: current.id + 1, address: addressResult.address }));
     setIsScanningAddress(false);
   };
 
-  const startExistingHomeScan = async (level) => {
+  const startExistingHomeScan = async (level, certificationProgramId) => {
     if (isScanningAddress) return;
     if (address.trim().length < 5) { setScanNote("Enter a property address first."); return; }
     const generation = ++lookupGeneration.current;
@@ -1064,7 +1071,7 @@ function StartScreen({ setScreen, setSelectedProperty, setResultMode, setHome, o
       try {
         const {home: profile} = await getHardieDemo();
         if (!isCurrent()) return;
-        const prepared = prepareAnalysisHome(profile, level);
+        const prepared = homeWithCertificationChoice(prepareAnalysisHome(profile, level),certificationProgramId,certificationCatalog?.data);
         setHome(prepared);
         setSelectedProperty(null);
         setResultMode("manual");
@@ -1072,7 +1079,20 @@ function StartScreen({ setScreen, setSelectedProperty, setResultMode, setHome, o
         if (!isCurrent()) return;
         setScreen(analysisRoute(level));
       } catch {
-        if (isCurrent()) setScanNote("We couldn't load the home details. Please try again.");
+        if (!isCurrent()) return;
+        const fallbackHome = homeWithCertificationChoice(
+          prepareAnalysisHome(homeFromExistingScan(address), level),
+          certificationProgramId,
+          certificationCatalog?.data,
+        );
+        setHome(fallbackHome);
+        setSelectedProperty(null);
+        setResultMode("manual");
+        onPermitLookup(fallbackHome);
+        setScanNote("Demo details are unavailable. Continue with manual confirmation.");
+        await onQueryStarted(fallbackHome, "manual_fallback", isCurrent);
+        if (!isCurrent()) return;
+        setScreen(analysisRoute(level));
       } finally {
         if (isCurrent()) setIsScanningAddress(false);
       }
@@ -1118,7 +1138,7 @@ function StartScreen({ setScreen, setSelectedProperty, setResultMode, setHome, o
         if (!isCurrent()) return;
         savedHome.provenance = {...savedHome.provenance};
         for (const key of ['address','city','state','zip']) if (savedHome[key] && savedHome[key] !== 'Unknown') savedHome.provenance[key] = {origin:'imported',source:'Address lookup'};
-        savedHome = prepareAnalysisHome(savedHome, level);
+        savedHome = homeWithCertificationChoice(prepareAnalysisHome(savedHome, level),certificationProgramId,certificationCatalog?.data);
         setHome(savedHome);
         onPermitLookup(savedHome);
         setScanNote("Saved property details loaded from the VPSF archive. No new property-data API pull was used.");
@@ -1158,7 +1178,7 @@ function StartScreen({ setScreen, setSelectedProperty, setResultMode, setHome, o
       }
       if (!isCurrent()) return;
       const scannedHome = homeFromExistingScan(address, geocode, rentcastProperty, discoveredProperty, riskEnrichment);
-      const prepared = prepareAnalysisHome(importedHome(scannedHome), level);
+      const prepared = homeWithCertificationChoice(prepareAnalysisHome(importedHome(scannedHome), level),certificationProgramId,certificationCatalog?.data);
       setHome(prepared);
       onPermitLookup(prepared);
       const publicFactsLoaded = Boolean(rentcastProperty || discoveredProperty);
@@ -1166,7 +1186,7 @@ function StartScreen({ setScreen, setSelectedProperty, setResultMode, setHome, o
       await onQueryStarted(prepared, rentcastProperty && discoveredProperty ? "rentcast+public-web" : rentcastProperty ? "rentcast" : discoveredProperty ? "public-web" : "mapbox", isCurrent);
     } catch (error) {
       if (!isCurrent()) return;
-      const fallbackHome = prepareAnalysisHome(homeFromExistingScan(address), level);
+      const fallbackHome = homeWithCertificationChoice(prepareAnalysisHome(homeFromExistingScan(address), level),certificationProgramId,certificationCatalog?.data);
       setHome(fallbackHome);
       onPermitLookup(fallbackHome);
       setScanNote("Address lookup is unavailable. Continue with manual confirmation.");
@@ -1206,7 +1226,7 @@ function StartScreen({ setScreen, setSelectedProperty, setResultMode, setHome, o
             <span>Search</span>
           </button>
         </form>}
-        <AddressPhoto address={address} searchRequest={photoSearchRequest} flow={entryFlow} onFlowAction={dispatchEntryFlow} onChooseLevel={startExistingHomeScan} busy={isScanningAddress} />
+        <AddressPhoto address={address} searchRequest={photoSearchRequest} flow={entryFlow} onFlowAction={dispatchEntryFlow} onChooseLevel={startExistingHomeScan} certificationCatalog={certificationCatalog} busy={isScanningAddress} />
         {entryFlow.page === "address" && <section className="desktopInitialEvidence" aria-label="Initial evidence ready">
           <h3>Initial evidence ready</h3>
           <div>
@@ -1589,25 +1609,33 @@ function Dashboard({ result, setScreen, setSelectedPillar, streetAddress, home, 
     <div className="screen dashboardScreen withNav">
       <header className="screenTop"><h2>VPSF Score Overview</h2><Share2 size={18} /></header>
       <ResultStreetAddress streetAddress={streetAddress} />
-      <div className="scoreGauge" style={{ background: `conic-gradient(#54b96b ${pct * 3.6}deg, #dfe7ed 0)` }}>
-        <div>
-          <strong>{result.total}</strong>
-          <span>VPSF SCORE</span>
-          <em>out of 1000</em>
+      <div className="dashboardReportPanel">
+        <div className="scoreOverviewHero">
+          <div className="scoreGauge" style={{ background: `conic-gradient(#176b45 ${pct * 3.6}deg, #dce9e1 0)` }}>
+            <div>
+              <strong>{result.total}</strong>
+              <span>VPSF SCORE</span>
+              <em>out of 1000</em>
+            </div>
+          </div>
+          <div className="scoreOverviewCopy">
+            <span>Overall home performance</span>
+            <h3 className="scoreTitle rankingTitle">RANKING = {scoreInfo.label}</h3>
+            <p>{pct}% of available VPSF points</p>
+          </div>
         </div>
+        <section className="pillarPanel">
+          <h3>Pillar Performance</h3>
+          <p>Tap a pillar to see details & recommendations.</p>
+          <div className="pillarGrid">
+            {PILLARS.map((pillar) => (
+              <button className="pillarTap" key={pillar.key} onClick={() => { setSelectedPillar(pillar.key); setScreen(10); }}>
+                <MiniScore pillar={pillar} value={result.scores[pillar.key]} />
+              </button>
+            ))}
+          </div>
+        </section>
       </div>
-      <h3 className="scoreTitle rankingTitle">RANKING = {scoreInfo.label}</h3>
-      <section className="pillarPanel">
-        <h3>Pillar Performance</h3>
-        <p>Tap a pillar to see details & recommendations.</p>
-        <div className="pillarGrid">
-          {PILLARS.map((pillar) => (
-            <button className="pillarTap" key={pillar.key} onClick={() => { setSelectedPillar(pillar.key); setScreen(10); }}>
-              <MiniScore pillar={pillar} value={result.scores[pillar.key]} />
-            </button>
-          ))}
-        </div>
-      </section>
 
       {showCompleteness && home?.analysisLevel && home.analysisLevel !== "broad" && <CompletenessSummary home={home} expanded={home.analysisLevel === "inclusive"}/>}
       <CertificationFindings data={result.certificationEvidence} catalog={certificationCatalog?.data}/>
@@ -2408,7 +2436,7 @@ function IapmoWaterResources() {
   </section>;
 }
 
-function Recommendations({ onProductOptions, advice, result, setScreen, setSelectedRecommendation, setSelectedEducation, setEducationReturnScreen, activePillar, setActivePillar, streetAddress, recommendedProducts, setSelectedProduct, onProductClick }) {
+function Recommendations({ onProductOptions, advice, result, setScreen, setSelectedRecommendation, setSelectedEducation, setEducationReturnScreen, activePillar, setActivePillar, streetAddress, catalogProducts, setSelectedProduct, onProductClick }) {
   const filteredRecommendations = [...(advice?.data?.advisoryRecommendations || []), ...assessmentImprovements(result)].map(rec => ({ ...rec, gain: rec.gainPoints == null ? "Recommended" : `+${rec.gainPoints} pts`, icon: rec.pillar === "energy" ? Zap : rec.pillar === "water" ? Droplets : rec.pillar === "health" ? HeartPulse : Shield, eyebrow: pillarLabelMap[rec.pillar], bullets: [rec.copy] })).filter((rec) =>
     recommendationMatchesPillar(rec, activePillar)
   );
@@ -2436,7 +2464,7 @@ function Recommendations({ onProductOptions, advice, result, setScreen, setSelec
 
       {filteredRecommendations.map((rec) => {
         const Icon = rec.icon;
-        const matchedProducts = productsForRecommendation(rec, recommendedProducts);
+        const matchedProducts = productsForRecommendation(rec, catalogProducts);
         return (
           <article className="recommendationCard" key={rec.id}>
             <div className="recommendationCopy">
@@ -3439,11 +3467,16 @@ function LabelScreen({ result, property, products, setScreen, streetAddress, cer
       <section className="homeLabel">
         <div className="labelTop"><ClipboardList size={22} /><strong>VPSF REPORT CARD</strong></div>
         <p className="reportProperty">{reportAddress(property)}</p>
-        <div className="labelScore" data-tone={info.tone}>
-          <div className="reportTotal"><strong>{result.total}</strong><small>out of 1,000</small></div>
-          <div><span>{info.label}</span><em>Model-based rating</em></div>
+        <div className="reportScoreSummary">
+          <div className="labelScore" data-tone={info.tone}>
+            <div className="reportTotal"><strong>{result.total}</strong><small>out of 1,000</small></div>
+            <div><span>{info.label}</span><em>Model-based rating</em></div>
+          </div>
+          <div className="reportScorePercent" aria-label={`${Math.round(result.total / 10)}% of available VPSF points`}>
+            <div><i style={{ width: `${Math.round(result.total / 10)}%` }} /></div>
+            <strong>{Math.round(result.total / 10)}% of available VPSF points</strong>
+          </div>
         </div>
-        <p>{Math.round(result.total / 10)}% of available VPSF points.</p>
         <h3>Pillar Scores</h3>
         {PILLARS.map((pillar) => {
           const Icon = pillar.icon;
@@ -3478,7 +3511,7 @@ export default function App() {
   }
 
   const [screen, setScreenState] = useState(0);
-  const [viewMode, setViewModeState] = useState(() => readCalculatorViewMode(window.localStorage));
+  const [viewMode, setViewModeState] = useState(() => calculatorViewModeFromSearch(window.location.search, window.localStorage));
   const [desktopSaveStatus, setDesktopSaveStatus] = useState("");
   const [desktopPillarProgress, setDesktopPillarProgress] = useState(createDesktopPillarProgress);
   const [menuVisit, setMenuVisit] = useState(-1);
@@ -3508,7 +3541,7 @@ export default function App() {
     setDesktopPillarProgress(createDesktopPillarProgress());
   }, [home.address, home.city, home.state, home.zip]);
   const setViewMode = useCallback((mode) => {
-    writeCalculatorViewMode(window.localStorage, mode);
+    if (requestCalculatorViewMode(window, mode) === "opened") return;
     setViewModeState(mode === "desktop" ? "desktop" : "mobile");
   }, []);
   const permitCancelRef = useRef(null);
@@ -3566,7 +3599,10 @@ export default function App() {
   const result = resultForCurrentAssessment(resultMode, demoResult, apiResult);
   const certificationPreview = useCertificationPreview(home);
   const certificationCatalog = useCertificationCatalog();
-  const effectiveHome = useMemo(() => presentationInput(home, apiResult), [home, apiResult]);
+  const effectiveHome = useMemo(
+    () => presentationInput(presentationInput(home, certificationPreview.data), apiResult),
+    [home, certificationPreview.data, apiResult],
+  );
   const propertyAddress = assessedHomeAddress({ resultMode, selectedProperty, home, hasAssessedHome });
   const streetAddress = assessedHomeStreetAddress({ resultMode, selectedProperty, home, hasAssessedHome });
   const adviceHome = resultMode === "demo" ? demoAdviceHome(selectedProperty) : effectiveHome;
@@ -3966,6 +4002,12 @@ export default function App() {
   const desktopPropertyImage = resultMode === "demo"
     ? (selectedProperty?.image || demoOrlandoHome)
     : home.exteriorPhoto || home.photo || (isPresentationAddress(auditAddress) ? demoCaliforniaExterior : null);
+  const certificationRailEvidence = result?.certificationEvidence || certificationPreview?.data;
+  const hasCertificationRailEvidence = !!(
+    certificationRailEvidence?.derivedFeatures?.length ||
+    certificationRailEvidence?.recognitions?.length ||
+    certificationRailEvidence?.conflicts?.length
+  );
 
   return (
     <main className="app" data-theme={themeFromSearch(window.location.search)} data-view-mode={viewMode}>
@@ -3992,21 +4034,21 @@ export default function App() {
           <CompletenessSummary home={home}/>
         </div> : null}
         sidebarTools={viewMode === "desktop" && (screen === 3 || (screen === 4 && home.analysisLevel !== "broad")) ? <CompletenessSummary home={home} expanded={home.analysisLevel === "inclusive"}/> : null}
+        propertyRailTools={viewMode === "desktop" && hasCertificationRailEvidence ? <CertificationFindings data={certificationRailEvidence} catalog={certificationCatalog?.data}/> : null}
       >
         {archiveError && screen === 4 && <p className="sourceNote" role="alert">{archiveError} Your current score is still available.</p>}
         {(() => {
-          const showAnalysisContext = home.analysisLevel && [1,2,3,4,5,6,9,10,12,14,17,18,19,29,30].includes(screen) && !(viewMode === "desktop" && [3,29].includes(screen));
-          const showAnalysisBadge = screen !== 12 && (screen !== 4 || viewMode !== "desktop");
+          const showAnalysisContext = home.analysisLevel && [1,2,3,4,5,6,9,10,12,14,17,18,19,29,30].includes(screen) && ![4,9].includes(screen) && !(viewMode === "desktop" && [3,29].includes(screen));
           const showAnalysisAddress = ![12].includes(screen) && (screen !== 4 || viewMode !== "desktop");
-          return showAnalysisContext ? <>{showAnalysisBadge && <div className="analysisLevelBadge">{analysisLabel(home.analysisLevel)}</div>}{showAnalysisAddress && <AnalysisContextLine home={home}/>}</> : null;
+          return showAnalysisContext && showAnalysisAddress ? <AnalysisContextLine home={home}/> : null;
         })()}
-        {screen === 0 && <StartScreen lookupGeneration={lookupGeneration} onPermitLookup={startPermitLookup} onResume={draft=>{startPermitLookup(draft);setHome(draft);setApiResult(null);setQueryId(null);queryIdRef.current=null;setHasAssessedHome(false);setResultMode("manual");setScreen(draft.analysisLevel === "inclusive" ? 29 : 1);}} initialAddress={presentationAddress} setScreen={navigateFromUI} setSelectedProperty={setSelectedProperty} setResultMode={setResultMode} setHome={setHome} onQueryStarted={handleQueryStarted} onCaptureApply={handleCaptureApply} onListingSelect={source=>{listingReturnRef.current=1;setListingSource(source); navigateFromUI(11);}} />}
+        {screen === 0 && <StartScreen certificationCatalog={certificationCatalog} lookupGeneration={lookupGeneration} onPermitLookup={startPermitLookup} onResume={draft=>{startPermitLookup(draft);setHome(draft);setApiResult(null);setQueryId(null);queryIdRef.current=null;setHasAssessedHome(false);setResultMode("manual");setScreen(draft.analysisLevel === "inclusive" ? 29 : 1);}} initialAddress={presentationAddress} setScreen={navigateFromUI} setSelectedProperty={setSelectedProperty} setResultMode={setResultMode} setHome={setHome} onQueryStarted={handleQueryStarted} onCaptureApply={handleCaptureApply} onListingSelect={source=>{listingReturnRef.current=1;setListingSource(source); navigateFromUI(11);}} />}
         {screen === 1 && <PropertyDetails certificationCatalog={certificationCatalog} home={home} certificationPreview={certificationPreview} update={update} setScreen={navigateFromUI} onEvidence={(facts,review,source)=>handleCaptureApply(facts,review,true,source)} onConfirmPermit={permitNumber=>setHome(current=>confirmPermitWork(current,permitNumber))} onListingSelect={source=>{listingReturnRef.current=1;setListingSource(source); navigateFromUI(11);}} />}
         {screen === 2 && <HomeSpecs home={home} update={update} setScreen={navigateFromUI} customFields={customFields} updateExtra={updateExtra} />}
         {screen === 29 && (viewMode === "desktop"
-          ? <DesktopPillarWizard home={home} update={update} Field={Field} options={depthOptions} activePillar={desktopPillarProgress.active} completed={desktopPillarProgress.completed} onNext={handleDesktopPillarNext}/>
-          : <InclusiveEvidence home={home} update={update} Field={Field} options={depthOptions} onEvidence={(facts,review,source)=>handleCaptureApply(facts,review,true,source)} onListingSelect={source=>{listingReturnRef.current=29;setListingSource(source);navigateFromUI(11);}} onContinue={()=>setScreen(1)}/>)}
-        {screen === 3 && home.analysisLevel === "broad" && <BroadReview home={home} onSubmit={handleGenerateScore} onBack={()=>setScreen(0)} busy={isScoring} error={scoreError}/>}
+          ? <DesktopPillarWizard home={effectiveHome} update={update} Field={Field} options={depthOptions} activePillar={desktopPillarProgress.active} completed={desktopPillarProgress.completed} onNext={handleDesktopPillarNext}/>
+          : <InclusiveEvidence home={effectiveHome} update={update} Field={Field} options={depthOptions} onEvidence={(facts,review,source)=>handleCaptureApply(facts,review,true,source)} onListingSelect={source=>{listingReturnRef.current=29;setListingSource(source);navigateFromUI(11);}} onContinue={()=>setScreen(1)}/>)}
+        {screen === 3 && home.analysisLevel === "broad" && <BroadReview home={effectiveHome} onSubmit={handleGenerateScore} onBack={()=>setScreen(0)} busy={isScoring} error={scoreError}/>}
         {screen === 3 && home.analysisLevel !== "broad" && (
           <ReviewScreen
             certificationCatalog={certificationCatalog}
@@ -4023,7 +4065,7 @@ export default function App() {
         {requiresAssessmentScore(screen) && !result && <ScoreUnavailable setScreen={navigateFromUI} />}
         {screen === 4 && result && <Dashboard certificationCatalog={certificationCatalog} home={effectiveHome} result={result} setScreen={navigateFromUI} setSelectedPillar={setSelectedPillar} streetAddress={streetAddress} showCompleteness={viewMode !== "desktop"} />}
         {screen === 5 && result && <PillarBreakdown result={result} advice={advice} setActivePillar={setActivePillar} setScreen={navigateFromUI} setSelectedKnowHowPillar={setSelectedKnowHowPillar} setKnowHowReturnScreen={setKnowHowReturnScreen} streetAddress={streetAddress} />}
-        {screen === 6 && result && <Recommendations result={result} onProductOptions={rec => {setSelectedRecommendation(rec); setBrowseAll(false); setActivePillar(rec.pillar); navigateFromUI(7); setActiveCategory(recommendationCategory(rec));}} advice={advice} setScreen={navigateFromUI} setSelectedRecommendation={setSelectedRecommendation} setSelectedEducation={setSelectedEducation} setEducationReturnScreen={setEducationReturnScreen} activePillar={activePillar} setActivePillar={setActivePillar} streetAddress={streetAddress} recommendedProducts={recommendedProducts} setSelectedProduct={setSelectedProduct} onProductClick={handleProductClick} />}
+        {screen === 6 && result && <Recommendations result={result} onProductOptions={rec => {setSelectedRecommendation(rec); setBrowseAll(false); setActivePillar(rec.pillar); navigateFromUI(7); setActiveCategory(recommendationCategory(rec));}} advice={advice} setScreen={navigateFromUI} setSelectedRecommendation={setSelectedRecommendation} setSelectedEducation={setSelectedEducation} setEducationReturnScreen={setEducationReturnScreen} activePillar={activePillar} setActivePillar={setActivePillar} streetAddress={streetAddress} catalogProducts={products} setSelectedProduct={setSelectedProduct} onProductClick={handleProductClick} />}
         {screen === 7 && <Products isDemo={!!home.demoScenario} browseAll={browseAll || !propertyAddress} setBrowseAll={setBrowseAll} products={products} recommendedProducts={recommendedProducts} advice={advice} setScreen={navigateFromUI} setSelectedProduct={setSelectedProduct} activePillar={activePillar} setActivePillar={setActivePillar} activeCategory={activeCategory} setActiveCategory={setActiveCategory} onProductClick={handleProductClick} propertyAddress={propertyAddress} />}
         {screen === 8 && <MarketingStudio selectedProperty={resultMode === "demo" ? selectedProperty : { ...home, name: home.address, address: propertyAddress || home.address, assessed: true }} setScreen={navigateFromUI} />}
         {screen === 9 && result && <LabelScreen certificationCatalog={certificationCatalog} result={result} property={resultMode === "demo" ? result.property : effectiveHome} products={recommendedProducts} setScreen={navigateFromUI} streetAddress={streetAddress} />}
@@ -4174,18 +4216,24 @@ export default function App() {
           color: var(--ink);
           font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
         }
-        .openDesktopVersion {
+        .mobileDesktopSwitch {
           flex: 0 0 auto;
-          align-self: center;
-          margin: 7px 0 3px;
+          align-self: stretch;
+          min-height: 30px;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          gap: 6px;
           border: 0;
-          border-bottom: 1px solid currentColor;
-          background: transparent;
+          border-bottom: 1px solid var(--line);
+          background: #f7fbfc;
           color: var(--blue);
-          padding: 3px 1px;
-          font-size: 12px;
+          padding: 4px 12px;
+          font-size: 11px;
           font-weight: 850;
         }
+        .mobileDesktopSwitch:hover { background: #eef7f8; }
+        .mobileDesktopSwitch:focus-visible { outline: 2px solid var(--blue); outline-offset: -3px; }
 
         .phoneShell {
           width: 390px;
@@ -4347,7 +4395,7 @@ export default function App() {
 
         .backButton {
           position: absolute;
-          top: 86px;
+          top: 116px;
           left: 18px;
           z-index: 20;
           width: 26px;

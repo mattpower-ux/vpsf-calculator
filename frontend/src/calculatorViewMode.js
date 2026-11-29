@@ -20,3 +20,21 @@ export function writeCalculatorViewMode(storage = globalThis?.localStorage, mode
   }
 }
 
+export function calculatorViewModeFromSearch(search = "", storage = globalThis?.localStorage) {
+  const requested = new URLSearchParams(search).get("view");
+  return requested === "desktop" || requested === "mobile"
+    ? requested
+    : readCalculatorViewMode(storage);
+}
+
+export function requestCalculatorViewMode(browserWindow, mode) {
+  const normalized = normalizeCalculatorViewMode(mode);
+  writeCalculatorViewMode(browserWindow?.localStorage, normalized);
+  if (normalized !== "desktop" || browserWindow?.self === browserWindow?.top) return "switched";
+
+  const destination = new URL(browserWindow.location.href);
+  destination.searchParams.set("view", "desktop");
+  browserWindow.open(destination.toString(), "_blank", "noopener,noreferrer");
+  return "opened";
+}
+

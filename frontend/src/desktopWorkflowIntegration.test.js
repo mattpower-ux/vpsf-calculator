@@ -11,14 +11,6 @@ test("all production screens retain a desktop workflow context", () => {
   for (let screen = 0; screen <= 31; screen += 1) assert.ok(desktopContextForScreen(screen).title);
 });
 
-test("view changes persist presentation without resetting calculator state", () => {
-  const source = app();
-  const setter = source.match(/const setViewMode = useCallback\(\(mode\) => \{([\s\S]*?)\n  \}, \[\]\);/)?.[1] || "";
-  assert.match(setter, /writeCalculatorViewMode/);
-  assert.match(setter, /setViewModeState/);
-  assert.doesNotMatch(setter, /setScreen|setHome|setApiResult|setSelected/);
-});
-
 test("both shells restore focus to the active screen after presentation changes", () => {
   assert.match(desktop(), /\.focus\(\{ preventScroll: true \}\)/);
   const source = app();

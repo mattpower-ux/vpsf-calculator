@@ -23,6 +23,7 @@ function mount(overrides = {}, propOverrides = {}) {
     presentationAddress:'Demo address', isPresentationAddress: address => address === 'Demo address',
     savedMatchForAddress:()=>null, parseAddressParts:address=>({address}),
     demoProperties:[{}], prepareAnalysisHome:home=>home, importedHome:home=>home,
+    homeWithCertificationChoice:(home,programId)=>programId ? {...home,certifications:[{programId}]} : home,
     analysisRoute:()=>1, homeFromExistingScan:address=>({address}),
     savedPropertyToHomeForEnteredAddress:home=>home, formatSavedAddress:home=>home.address,
     getHardieDemo:async()=>({home:{address:'Demo address'}}),
@@ -87,6 +88,16 @@ test('late demo profile cannot replace a reopened historical score',async()=>{
   view.unmount(); view.writes.length=0;
   pending.resolve({home:{address:'Demo address'}}); await running;
   assert.deepEqual(view.writes,[]);
+});
+
+test('presentation analysis falls back to manual entry when the demo API is unavailable',async()=>{
+  const view=mount({getHardieDemo:async()=>{throw Error('offline');}},{initialAddress:'Demo address'});
+  await view.startExistingHomeScan('inclusive','watersense-homes');
+  const savedHome=view.writes.find(([kind])=>kind === 'home')?.[1];
+  assert.equal(savedHome.address,'Demo address');
+  assert.equal(savedHome.certifications[0].programId,'watersense-homes');
+  assert.equal(view.writes.filter(([kind])=>kind === 'query').length,1);
+  assert.deepEqual(view.writes.filter(([kind])=>kind === 'screen'),[['screen',1]]);
 });
 
 test('editing the address releases busy state and suppresses the previous response',async()=>{

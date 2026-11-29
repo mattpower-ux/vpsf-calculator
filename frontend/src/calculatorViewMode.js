@@ -1,4 +1,8 @@
 export const CALCULATOR_VIEW_MODE_KEY = "vpsf.calculator.viewMode";
+const TRUSTED_EMBED_ORIGINS = new Set([
+  "https://valuepersquarefoot.com",
+  "https://www.valuepersquarefoot.com"
+]);
 
 export function normalizeCalculatorViewMode(value) {
   return value === "desktop" ? "desktop" : "mobile";
@@ -30,11 +34,18 @@ export function calculatorViewModeFromSearch(search = "", storage = globalThis?.
 export function requestCalculatorViewMode(browserWindow, mode) {
   const normalized = normalizeCalculatorViewMode(mode);
   writeCalculatorViewMode(browserWindow?.localStorage, normalized);
-  if (normalized !== "desktop" || browserWindow?.self === browserWindow?.top) return "switched";
+  if (browserWindow?.self === browserWindow?.top) return "switched";
 
-  const destination = new URL(browserWindow.location.href);
-  destination.searchParams.set("view", "desktop");
-  browserWindow.open(destination.toString(), "_blank", "noopener,noreferrer");
-  return "opened";
+  try {
+    const parentOrigin = new URL(browserWindow?.document?.referrer || "").origin;
+    if (!TRUSTED_EMBED_ORIGINS.has(parentOrigin)) return "switched";
+    browserWindow.parent?.postMessage(
+      { type: "vpsf:set-view-mode", mode: normalized },
+      parentOrigin
+    );
+    return "messaged";
+  } catch {
+    return "switched";
+  }
 }
 

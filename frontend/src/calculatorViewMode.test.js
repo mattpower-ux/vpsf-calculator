@@ -44,41 +44,61 @@ test("desktop URL parameter overrides a stored mobile preference", () => {
   assert.equal(calculatorViewModeFromSearch("", storage), "mobile");
 });
 
-test("embedded desktop request opens the direct calculator with its query intact", () => {
+test("embedded view requests ask the trusted host to expand and restore the calculator", () => {
   const storage = storageWith();
-  const opened = [];
+  const messages = [];
   const frame = {};
+  const parent = {
+    postMessage(message, origin) { messages.push([message, origin]); }
+  };
   const browser = {
     self: frame,
-    top: {},
+    top: parent,
+    parent,
     localStorage: storage,
     location: { href: "https://vpsf-calculator.onrender.com/?theme=brand" },
-    open(...args) { opened.push(args); }
+    document: { referrer: "https://valuepersquarefoot.com/" }
   };
 
-  assert.equal(requestCalculatorViewMode(browser, "desktop"), "opened");
+  assert.equal(requestCalculatorViewMode(browser, "desktop"), "messaged");
   assert.equal(storage.value(CALCULATOR_VIEW_MODE_KEY), "desktop");
-  assert.deepEqual(opened, [[
-    "https://vpsf-calculator.onrender.com/?theme=brand&view=desktop",
-    "_blank",
-    "noopener,noreferrer"
+  assert.equal(requestCalculatorViewMode(browser, "mobile"), "messaged");
+  assert.equal(storage.value(CALCULATOR_VIEW_MODE_KEY), "mobile");
+  assert.deepEqual(messages, [[
+    { type: "vpsf:set-view-mode", mode: "desktop" },
+    "https://valuepersquarefoot.com"
+  ], [
+    { type: "vpsf:set-view-mode", mode: "mobile" },
+    "https://valuepersquarefoot.com"
   ]]);
+});
+
+test("embedded requests do not message an untrusted parent origin", () => {
+  const messages = [];
+  const parent = { postMessage(...args) { messages.push(args); } };
+  const browser = {
+    self: {},
+    top: parent,
+    parent,
+    localStorage: storageWith(),
+    document: { referrer: "https://attacker.example/embed" }
+  };
+
+  assert.equal(requestCalculatorViewMode(browser, "desktop"), "switched");
+  assert.deepEqual(messages, []);
 });
 
 test("standalone view requests stay in the current calculator", () => {
   const storage = storageWith();
-  const opened = [];
   const browser = {
     localStorage: storage,
-    location: { href: "https://vpsf-calculator.onrender.com/" },
-    open(...args) { opened.push(args); }
+    location: { href: "https://vpsf-calculator.onrender.com/" }
   };
   browser.self = browser;
   browser.top = browser;
 
   assert.equal(requestCalculatorViewMode(browser, "desktop"), "switched");
   assert.equal(requestCalculatorViewMode(browser, "mobile"), "switched");
-  assert.deepEqual(opened, []);
   assert.equal(storage.value(CALCULATOR_VIEW_MODE_KEY), "mobile");
 });
 

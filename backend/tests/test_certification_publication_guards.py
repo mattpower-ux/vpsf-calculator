@@ -39,7 +39,7 @@ def test_migration_preserves_pending_draft_payload_and_revision(engine, ambiguou
         migrate_certifications(db)
         assert db.get(ScoringDraftRecord, 1).payload == raw
         assert db.get(ScoringDraftRecord, 1).revision == 7
-        assert load_published(db).certificationLibraryVersion == 'certifications-v1'
+        assert load_published(db).certificationLibraryVersion == 'certifications-v2'
         with pytest.raises(ConflictError, match='rebase.*preview'):
             publish_draft(db, 7, 'test')
 

@@ -18,6 +18,7 @@ default_cors_origins = [
     "http://localhost:5174",
     "https://vpsf-calculator.onrender.com",
     "https://vpsf-frontend.onrender.com",
+    "https://app.valuepersquarefoot.com",
 ]
 
 

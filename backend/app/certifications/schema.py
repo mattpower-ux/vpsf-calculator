@@ -12,6 +12,7 @@ TARGET_VALUES = {
     "toilets": ("Unknown", "Standard", "Low-flow", "WaterSense"),
     "bathroomFaucets": ("Unknown", "Standard", "Low-flow", "WaterSense"),
     "showerheads": ("Unknown", "Standard", "Low-flow", "WaterSense"),
+    "leak": ("Verified leak checks at certification",),
     "ventilation": ("Balanced",),
     "roofFireRating": ("Class A",),
     "siding": ("Noncombustible",),

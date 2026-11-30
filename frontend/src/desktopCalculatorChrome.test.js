@@ -75,6 +75,11 @@ test("desktop review rail places assessment completeness immediately after save 
   assert.match(sidebar, /<CompletenessSummary home=\{home\}/);
 });
 
+test("regional wildfire evidence appears only while editing Resilience", () => {
+  const source = appSource();
+  assert.match(source, /desktopPillarProgress\.active === "resilience"\s*&&\s*<RegionalWildfireEvidence home=\{home\}\/\>/);
+});
+
 test("review and score screens omit the redundant analysis context in both calculator modes", () => {
   const source = appSource();
   assert.match(source, /!\[4,9\]\.includes\(screen\)/);

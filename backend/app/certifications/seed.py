@@ -1,7 +1,7 @@
 """Reviewed local research seed; no runtime network or dependency on docs paths."""
 from .schema import Library
 
-VERSION = "certifications-v1"
+VERSION = "certifications-v2"
 REVIEWED = "2026-11-15"
 WATER = "https://www.epa.gov/sites/default/files/2021-02/documents/watersense_final_homes_specification_v2.0.pdf"
 AIR = "https://www.epa.gov/system/files/documents/2024-07/iap-v2-verification-requirements_508.pdf"
@@ -37,7 +37,10 @@ def get_reference_library() -> Library:
         [rule("watersense-v2-" + target, ["Certified"], target, "WaterSense", description, WATER, "Appendix B, B-1")
          for target, description in [("toilets", "WaterSense-labeled toilets at certification"),
              ("bathroomFaucets", "WaterSense-labeled bathroom sink faucets at certification"),
-             ("showerheads", "WaterSense-labeled showerheads at certification")]])])
+             ("showerheads", "WaterSense-labeled showerheads at certification")]] +
+        [rule("watersense-v2-leak-checks", ["Certified"], "leak", "Verified leak checks at certification",
+              "Required pressure-loss and visible-leak checks passed at certification; this is not a current-condition or automatic-shutoff claim.",
+              WATER, "Appendix B, B-1")])])
     add("energy-star-homes", "ENERGY STAR Certified Homes", "EPA", [edition(
         "sfnh-3.2-rev14", "Single-Family New Homes national 3.2 Rev.14", ["Certified"], "National single-family new homes; regional and other program editions excluded.",
         "Edition-specific performance and field verification; installed equipment and actual energy rating require project reports.",

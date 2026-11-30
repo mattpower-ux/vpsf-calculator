@@ -8,7 +8,7 @@ from app.certifications import (
     catalog_for_library, resolve_certifications,
 )
 
-library = get_reference_library()  # fresh, validated certifications-v1 snapshot
+library = get_reference_library()  # fresh, validated certifications-v2 snapshot
 published_payload = library.model_dump(mode="json")
 publication_schema = Library.model_json_schema()
 validated_publication = Library.model_validate(published_payload)

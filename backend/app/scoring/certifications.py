@@ -8,8 +8,8 @@ from app.schemas import PropertyInput
 from app.scoring.catalog import Factor, ScoreModel, factor_points
 
 
-CERTIFICATION_LIBRARY_VERSION = "certifications-v1"
-CERTIFICATION_MODEL_SUFFIX = "-certifications-v1"
+CERTIFICATION_LIBRARY_VERSION = "certifications-v2"
+CERTIFICATION_MODEL_SUFFIX = "-certifications-v2"
 _CERTIFICATE_BASELINES = {
     "fortified": "None",
     "healthCert": "None",
@@ -57,7 +57,7 @@ def _fixture_factors() -> list[Factor]:
 
 
 def with_certification_features(model: ScoreModel) -> ScoreModel:
-    """Return an independent, validated model linked to certifications-v1.
+    """Return an independent, validated model linked to certifications-v2.
 
     Dedicated certificate lookups become constant *existing* baseline factors;
     carbon's noncertificate disclosure options retain their current allocations.
@@ -65,7 +65,7 @@ def with_certification_features(model: ScoreModel) -> ScoreModel:
     and fixture collisions stop the migration instead of discarding custom work.
     Applying this function repeatedly produces identical model content.
     """
-    if model.certificationLibraryVersion not in (None, CERTIFICATION_LIBRARY_VERSION):
+    if model.certificationLibraryVersion not in (None, "certifications-v1", CERTIFICATION_LIBRARY_VERSION):
         raise CertificationMigrationConflict(
             f"Model requires a different certification library: {model.certificationLibraryVersion}"
         )
@@ -109,6 +109,16 @@ def with_certification_features(model: ScoreModel) -> ScoreModel:
             if collision is not None:
                 _conflict(collision, "fixture factor ID is already in use")
             result.factors.append(fixture)
+
+    leak_factor = Factor(
+        id="certification_leak_checks", label="Certification leak checks", pillar="water",
+        field="leak", mode="lookup", options={"Verified leak checks at certification": 5}, default=0,
+    )
+    existing_leak = next((f for f in result.factors if f.id == leak_factor.id), None)
+    if existing_leak is None:
+        result.factors.append(leak_factor)
+    elif existing_leak.model_dump(exclude={"source"}) != leak_factor.model_dump(exclude={"source"}):
+        _conflict(existing_leak, "certification leak-check allocation differs from the approved five points")
 
     if not result.version.endswith(CERTIFICATION_MODEL_SUFFIX):
         result.version += CERTIFICATION_MODEL_SUFFIX

@@ -38,19 +38,20 @@ def test_certificate_removal_duplicate_and_correction_change_only_feature_points
             claim = {'programId':'watersense-homes','edition':'2.0','level':'Certified','propertyAddress':'10 Test St','issuedDate':'2025-01-01'}
             raw = {'address':'10 Test St','certifications':[claim]}
             first = client.post('/api/score', json=raw).json()
-            assert first['scores']['water'] == 35
-            assert len(first['certificationEvidence']['derivedFeatures']) == 3
+            assert first['scores']['water'] == 40
+            assert first['effectiveInput']['leak'] == 'Verified leak checks at certification'
+            assert len(first['certificationEvidence']['derivedFeatures']) == 4
             duplicate = client.post('/api/score', json={**raw,'certifications':[claim,claim]}).json()
             assert duplicate['scores'] == first['scores']
             correction = client.post('/api/score', json={**raw,'toilets':'Standard','provenance':{'toilets':{'origin':'user-confirmed'}}}).json()
-            assert correction['scores']['water'] == 30
+            assert correction['scores']['water'] == 35
             removed = client.post('/api/score', json={'address':'10 Test St'}).json()
             assert removed['scores']['water'] == 20
             with Session(engine) as db:
                 snapshot = db.get(ScoreRunRecord, first['scoreRunId']).input_snapshot
                 assert snapshot['toilets'] == 'Unknown'
                 assert snapshot['effectiveInput']['toilets'] == 'WaterSense'
-                assert len(snapshot['certificationEvidence']['derivedFeatures']) == 3
+                assert len(snapshot['certificationEvidence']['derivedFeatures']) == 4
     finally:
         app.dependency_overrides.clear()
         engine.dispose()

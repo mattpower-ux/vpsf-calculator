@@ -23,7 +23,7 @@ services:
       - key: CRAWL4AI_API_KEY
         sync: false
       - key: FRONTEND_ORIGIN
-        value: https://vpsf-calculator.onrender.com,https://vpsf-frontend.onrender.com
+        value: https://vpsf-calculator.onrender.com,https://vpsf-frontend.onrender.com,https://app.valuepersquarefoot.com
       - key: ADMIN_PASSWORD
         sync: false
 

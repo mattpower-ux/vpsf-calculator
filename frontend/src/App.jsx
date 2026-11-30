@@ -4030,7 +4030,7 @@ export default function App() {
         }}
         documentTools={viewMode === "desktop" && screen === 29 ? <div className="desktopDocumentTools">
           <AnalysisEvidence home={home} onApply={(facts,review,source)=>handleCaptureApply(facts,review,true,source)} onListingSelect={source=>{listingReturnRef.current=29;setListingSource(source);navigateFromUI(11);}}/>
-          <RegionalWildfireEvidence home={home}/>
+          {desktopPillarProgress.active === "resilience" && <RegionalWildfireEvidence home={home}/>}
           <CompletenessSummary home={home}/>
         </div> : null}
         sidebarTools={viewMode === "desktop" && (screen === 3 || (screen === 4 && home.analysisLevel !== "broad")) ? <CompletenessSummary home={home} expanded={home.analysisLevel === "inclusive"}/> : null}

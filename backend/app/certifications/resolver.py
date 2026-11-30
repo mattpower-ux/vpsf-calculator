@@ -6,7 +6,8 @@ from .schema import Claims, Library
 from .seed import get_reference_library
 
 DEFAULTS = {"toilets": {"Standard"}, "bathroomFaucets": {"Standard"},
-            "showerheads": {"Standard"}, "ventilation": {"None / Unknown"}}
+            "showerheads": {"Standard"}, "leak": {"None"},
+            "ventilation": {"None / Unknown"}}
 
 
 def _address(value):

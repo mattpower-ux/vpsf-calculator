@@ -11,8 +11,8 @@ def test_historical_model_is_unchanged_and_migration_is_idempotent():
     before = original.model_dump()
     migrated = migrate(original)
     assert original.model_dump() == before
-    assert migrated.version == original.version + '-certifications-v1'
-    assert migrated.certificationLibraryVersion == 'certifications-v1'
+    assert migrated.version == original.version + '-certifications-v2'
+    assert migrated.certificationLibraryVersion == 'certifications-v2'
     assert original.certificationLibraryVersion is None
     again = migrate(migrated)
     assert again.model_dump() == migrated.model_dump()
@@ -58,6 +58,16 @@ def test_fixture_categories_are_exclusive_and_have_no_count_multiplier(field, lo
         assert evaluate_model(home, model)['water'] == 20 + points
     assert evaluate_model(PropertyInput(toilets='WaterSense', bathroomFaucets='WaterSense',
                                         showerheads='WaterSense'), model)['water'] == 35
+
+
+def test_certification_leak_checks_receive_five_water_points_without_automatic_shutoff_credit():
+    model = migrate(seed_model_v1())
+    verified = evaluate_model(PropertyInput(leak='Verified leak checks at certification'), model)
+    automatic = evaluate_model(PropertyInput(leak='Leak Detection + Auto Shutoff'), model)
+    assert verified['water'] == 25
+    assert verified['financial'] == 40
+    assert automatic['water'] == 35
+    assert automatic['financial'] == 50
 
 
 def test_balanced_ventilation_and_erv_have_equal_single_credit_and_class_a_is_report_only():

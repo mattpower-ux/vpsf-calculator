@@ -25,16 +25,17 @@ def test_fixture_inference_is_pure_traceable_and_never_invents_counts_or_age():
     before = deepcopy(raw)
     result = resolve_certifications(raw)
     assert raw == before
-    assert result["libraryVersion"] == "certifications-v1"
-    assert {k: result["effectiveInput"][k] for k in ("toilets", "bathroomFaucets", "showerheads")} == {
-        "toilets": "WaterSense", "bathroomFaucets": "WaterSense", "showerheads": "WaterSense"}
+    assert result["libraryVersion"] == "certifications-v2"
+    assert {k: result["effectiveInput"][k] for k in ("toilets", "bathroomFaucets", "showerheads", "leak")} == {
+        "toilets": "WaterSense", "bathroomFaucets": "WaterSense", "showerheads": "WaterSense",
+        "leak": "Verified leak checks at certification"}
     assert result["effectiveInput"]["roofAge"] == "Unknown"
     assert not any("count" in k.lower() for k in result["effectiveInput"])
     for feature in result["derivedFeatures"]:
         assert feature["field"] == feature["target"]
         assert feature["ruleId"] and feature["sourceUrl"].startswith("https://www.epa.gov/")
         assert feature["certificateId"] == "cert-1"
-        assert feature["libraryVersion"] == "certifications-v1"
+        assert feature["libraryVersion"] == "certifications-v2"
         assert feature["clause"] and feature["certificate"]["issuedDate"] == "2025-04-01"
 
 
@@ -66,7 +67,7 @@ def test_duplicates_replacement_and_removal():
     once = resolve_certifications(home(c))
     assert resolve_certifications(home(c, c)) == once
     assert "toilets" not in once["effectiveInput"]
-    assert len(once["derivedFeatures"]) == 2
+    assert len(once["derivedFeatures"]) == 3
     assert resolve_certifications(home())["derivedFeatures"] == []
     assert "showerheads" not in resolve_certifications(home())["effectiveInput"]
 
@@ -74,7 +75,7 @@ def test_duplicates_replacement_and_removal():
 def test_catalog_and_report_only_families():
     library = get_reference_library()
     catalog = catalog_for_library(library)
-    assert catalog["version"] == "certifications-v1"
+    assert catalog["version"] == "certifications-v2"
     assert len(catalog["programs"]) == 8
     passive = next(p for p in catalog["programs"] if p["id"] == "passive-house")
     assert any(e["id"].startswith("phius-") for e in passive["editions"])
@@ -182,7 +183,7 @@ def test_matching_geography_normalizes_only_case_and_whitespace():
     raw = home(claim(propertyCity=" Springfield ", propertyState="ma", propertyZip="01103"),
                city="SPRINGFIELD", state="MA", zip="01103")
     before = deepcopy(raw)
-    assert len(resolve_certifications(raw)["derivedFeatures"]) == 3
+    assert len(resolve_certifications(raw)["derivedFeatures"]) == 4
     assert raw == before
 
 
@@ -244,7 +245,7 @@ def test_noncertificate_carbon_strategies_are_not_recognitions(strategy):
 
 def test_legacy_label_does_not_add_features_to_explicit_claim():
     result = resolve_certifications(home(claim(), waterStandard="WaterSense Home v2"))
-    assert len(result["derivedFeatures"]) == 3
+    assert len(result["derivedFeatures"]) == 4
     assert len(result["recognitions"]) == 2
     assert result["recognitions"][0]["reason"] == "matched"
     assert result["recognitions"][1]["reason"] == "legacy-claim-review"

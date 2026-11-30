@@ -2,6 +2,27 @@ import { newCertification } from './certifications.js';
 
 export const NONE_KNOWN_CERTIFICATION = 'none-known';
 
+export function certificationSelectionDetails(programId, catalog, requestedEdition = '', requestedLevel = '') {
+  if (!programId || programId === NONE_KNOWN_CERTIFICATION) {
+    return {program:null,editions:[],edition:'',levels:[],level:'',complete:Boolean(programId),payload:programId};
+  }
+  const program = catalog?.programs?.find(item => item.id === programId) || null;
+  const editions = program?.editions || [];
+  const edition = editions.some(item => item.id === requestedEdition)
+    ? requestedEdition
+    : editions.length === 1 ? editions[0].id : '';
+  const editionRecord = editions.find(item => item.id === edition);
+  const levels = editionRecord?.levels || [];
+  const level = levels.includes(requestedLevel)
+    ? requestedLevel
+    : levels.length === 1 ? levels[0] : '';
+  const complete = Boolean(program && editionRecord && level);
+  return {
+    program,editions,edition,levels,level,complete,
+    payload:complete ? {programId,edition,level} : null,
+  };
+}
+
 export function homeWithCertificationChoice(home, selection, catalog) {
   const programId = typeof selection === 'string' ? selection : selection?.programId;
   if (!programId || programId === NONE_KNOWN_CERTIFICATION) return home;

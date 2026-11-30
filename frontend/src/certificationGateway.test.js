@@ -64,6 +64,39 @@ test('the gateway action describes the next action instead of repeating the chos
   assert.equal(gatewayActionLabel('watersense-homes'), 'Apply certification and begin');
 });
 
+test('every certification can produce a complete edition and level choice', async () => {
+  const [{fallbackCertificationCatalog},{certificationSelectionDetails}] = await Promise.all([
+    import('./certificationCatalogFallback.js'),
+    import('./certificationGateway.js'),
+  ]);
+  for (const program of fallbackCertificationCatalog.programs) {
+    const initial = certificationSelectionDetails(program.id, fallbackCertificationCatalog);
+    const edition = initial.edition || program.editions[0].id;
+    const selectedEdition = program.editions.find(item => item.id === edition);
+    const level = initial.level || selectedEdition.levels[0];
+    const complete = certificationSelectionDetails(program.id, fallbackCertificationCatalog, edition, level);
+    assert.equal(complete.complete, true, program.id);
+    assert.deepEqual(complete.payload, {programId:program.id,edition,level});
+  }
+});
+
+test('multi-path certifications require the missing pathway choices', async () => {
+  const [{fallbackCertificationCatalog},{certificationSelectionDetails}] = await Promise.all([
+    import('./certificationCatalogFallback.js'),
+    import('./certificationGateway.js'),
+  ]);
+  const wildfire = certificationSelectionDetails('wildfire-prepared-home', fallbackCertificationCatalog);
+  assert.equal(wildfire.edition, '2025-12');
+  assert.equal(wildfire.level, '');
+  assert.equal(wildfire.complete, false);
+  assert.deepEqual(wildfire.levels, ['Base','Plus']);
+
+  const passive = certificationSelectionDetails('passive-house', fallbackCertificationCatalog);
+  assert.equal(passive.edition, '');
+  assert.equal(passive.complete, false);
+  assert.ok(passive.editions.length > 1);
+});
+
 test('the live local preview is configured to use the hosted certification API', async () => {
   const {readFileSync} = await import('node:fs');
   const packageJson = JSON.parse(readFileSync(new URL('../package.json',import.meta.url),'utf8'));

@@ -6,6 +6,8 @@ REVIEWED = "2026-11-15"
 WATER = "https://www.epa.gov/sites/default/files/2021-02/documents/watersense_final_homes_specification_v2.0.pdf"
 AIR = "https://www.epa.gov/system/files/documents/2024-07/iap-v2-verification-requirements_508.pdf"
 FIRE = "https://wildfireprepared.org/wp-content/uploads/WFPH-Technical-Standard-12-25.pdf"
+STAR = "https://www.energystar.gov/sites/default/files/2025-01/National%20Program%20Requirements%20Version%203.2_Rev%2014.pdf"
+STAR_FIELD = "https://www.energystar.gov/sites/default/files/2025-04/National%20Rater%20Field%20Checklist_Rev%2014.pdf"
 
 
 def fact(description, source, clause):
@@ -44,7 +46,20 @@ def get_reference_library() -> Library:
     add("energy-star-homes", "ENERGY STAR Certified Homes", "EPA", [edition(
         "sfnh-3.2-rev14", "Single-Family New Homes national 3.2 Rev.14", ["Certified"], "National single-family new homes; regional and other program editions excluded.",
         "Edition-specific performance and field verification; installed equipment and actual energy rating require project reports.",
-        "https://www.energystar.gov/sites/default/files/2025-01/National%20Program%20Requirements%20Version%203.2_Rev%2014.pdf", "Certification Process steps 1–4; Exhibit 2; footnotes 5, 10")])
+        STAR, "Certification Process steps 1–4; Exhibit 2; footnotes 5, 10", [
+            rule("energy-star-v32-eri", ["Certified"], "hers", "ENERGY STAR ERI target verified; rating not provided",
+                 "The certified home met its ENERGY STAR ERI target; the certificate does not supply the numeric rating.", STAR, "Certification Process steps 1–4"),
+            rule("energy-star-v32-insulation", ["Certified"], "insulation", "ENERGY STAR thermal enclosure verified",
+                 "Insulation specifications and installation quality were verified; assembly R-values require the project checklist.", STAR_FIELD, "Items 1.1–1.2"),
+            rule("energy-star-v32-fenestration", ["Certified"], "windows", "ENERGY STAR fenestration verified",
+                 "Fenestration met the applicable design-review specifications; product ratings require the project checklist.", STAR_FIELD, "Item 1.3"),
+            rule("energy-star-v32-hvac", ["Certified"], "hvac", "ENERGY STAR HVAC design and installation verified; equipment type unknown",
+                 "HVAC design and installation were reviewed under the applicable certification track; equipment type is project-specific.", STAR, "Exhibit 2, HVAC Track A or B"),
+            rule("energy-star-v32-ventilation", ["Certified"], "ventilation", "ENERGY STAR whole-house ventilation verified; system type unknown",
+                 "Whole-house ventilation airflow was field verified; the certificate alone does not identify the system type.", STAR_FIELD, "Item 7.1"),
+            rule("energy-star-v32-moisture", ["Certified"], "moisture", "ENERGY STAR moisture-management details verified",
+                 "Air-sealing, flashing where needed, and local exhaust requirements were field checked; specific assemblies remain project-specific.", STAR_FIELD, "Items 4.1.1 and 8.2"),
+        ])])
     add("indoor-airplus", "EPA Indoor AirPlus", "EPA", [edition(
         "2", "Version 2 (July 2024)", ["Certified", "Gold"], "Completed residential certification at the stated tier.",
         "Mechanical ventilation and scoped material requirements; Gold requires balanced ventilation, not necessarily ERV.", AIR, "4.6.1; 6.1–6.7",

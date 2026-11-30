@@ -7,7 +7,7 @@ from .seed import get_reference_library
 
 DEFAULTS = {"toilets": {"Standard"}, "bathroomFaucets": {"Standard"},
             "showerheads": {"Standard"}, "leak": {"None"},
-            "ventilation": {"None / Unknown"}}
+            "ventilation": {"None / Unknown"}, "hers": {"Code-Minimum"}}
 
 
 def _address(value):

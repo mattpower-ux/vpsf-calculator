@@ -5,6 +5,7 @@ import { confirmedEdit } from './homeAdvice.js';
 import { prepareAnalysisHome } from './analysisLevels.js';
 import { prepareDraftHome, saveAnalysisDraft, loadAnalysisDraft } from './analysisDraft.js';
 import { applyAnalysisEvidence } from './captureFacts.js';
+import { assessmentCompleteness } from './analysisCompleteness.js';
 
 const home = () => ({address:'12 Main St, Unit 2',city:'Boston',state:'MA',zip:'02110',analysisLevel:'inclusive',toilets:'',provenance:{},certifications:[{programId:'watersense',edition:'2.0',level:'Certified',propertyAddress:'12 Main St, Unit 2',certificateId:'',issuedDate:null,evidenceReference:'',status:'reported',replacedFields:[]}]});
 
@@ -64,13 +65,20 @@ test('blank fixture and fire-rating answers stay valid API Unknown values', () =
   }
 });
 
-test('presentation labels derived target fields without promoting raw provenance', () => {
+test('presentation counts selected certification facts as homeowner reported without changing raw provenance', () => {
   const raw = home();
   const presented = certifications.presentationInput(raw,{
-    effectiveInput:{...raw,toilets:'WaterSense'},
-    certificationEvidence:{derivedFeatures:[{target:'toilets',value:'WaterSense'}]}
+    effectiveInput:{...raw,toilets:'WaterSense',bathroomFaucets:'WaterSense'},
+    certificationEvidence:{derivedFeatures:[
+      {target:'toilets',value:'WaterSense',certificate:{status:'reported'}},
+      {target:'bathroomFaucets',value:'WaterSense',certificate:{status:'document-supported'}},
+    ]}
   });
-  assert.equal(presented.provenance.toilets.origin,'inferred');
+  assert.deepEqual(presented.provenance.toilets,{origin:'user-confirmed',source:'Certification reported by homeowner'});
+  assert.deepEqual(presented.provenance.bathroomFaucets,{origin:'imported',source:'Certification: supporting evidence'});
+  const completeness = assessmentCompleteness(presented);
+  assert.equal(completeness.reported,1);
+  assert.equal(completeness.documented,1);
   assert.equal(raw.provenance.toilets,undefined);
   assert.equal(raw.toilets,'');
 });

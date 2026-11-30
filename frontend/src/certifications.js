@@ -25,7 +25,11 @@ export function presentationInput(raw, response) {
   const effective = {...raw, ...response.effectiveInput, provenance:{...raw?.provenance, ...response.effectiveInput.provenance}};
   for (const feature of response.certificationEvidence?.derivedFeatures || response.derivedFeatures || []) {
     const field = featureField(feature);
-    if (field && effective.provenance[field]?.origin !== 'inferred') effective.provenance[field] = {origin:'inferred',source:'Certification requirement'};
+    if (!field || effective.provenance[field]?.origin === 'user-confirmed') continue;
+    const documented = feature.certificate?.status === 'document-supported';
+    effective.provenance[field] = documented
+      ? {origin:'imported',source:'Certification: supporting evidence'}
+      : {origin:'user-confirmed',source:'Certification reported by homeowner'};
   }
   return effective;
 }

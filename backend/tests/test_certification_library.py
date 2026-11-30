@@ -86,8 +86,33 @@ def test_catalog_and_report_only_families():
             for level in e["levels"]:
                 result = resolve_certifications(home(claim(p["id"], e["id"], level)))
                 assert result["recognitions"][0]["reportFacts"]
-                if p["id"] in {"leed-residential", "ngbs-green", "passive-house", "fortified", "energy-star-homes"}:
+                if p["id"] in {"leed-residential", "ngbs-green", "passive-house", "fortified"}:
                     assert result["derivedFeatures"] == []
+
+
+def test_energy_star_certification_fills_six_verified_categories_without_inventing_specs():
+    result = resolve_certifications(home(claim(
+        "energy-star-homes", "sfnh-3.2-rev14", "Certified")))
+    assert {feature["target"]: feature["value"] for feature in result["derivedFeatures"]} == {
+        "hers": "ENERGY STAR ERI target verified; rating not provided",
+        "insulation": "ENERGY STAR thermal enclosure verified",
+        "windows": "ENERGY STAR fenestration verified",
+        "hvac": "ENERGY STAR HVAC design and installation verified; equipment type unknown",
+        "ventilation": "ENERGY STAR whole-house ventilation verified; system type unknown",
+        "moisture": "ENERGY STAR moisture-management details verified",
+    }
+    assert all(feature["sourceUrl"].startswith("https://www.energystar.gov/")
+               for feature in result["derivedFeatures"])
+    assert all("unknown" in result["effectiveInput"][field].lower()
+               for field in ("hvac", "ventilation"))
+
+
+def test_energy_star_replaces_the_unanswered_default_hers_placeholder():
+    result = resolve_certifications(home(
+        claim("energy-star-homes", "sfnh-3.2-rev14", "Certified"),
+        hers="Code-Minimum", provenance={"hers": {"origin": "unknown"}},
+    ))
+    assert result["effectiveInput"]["hers"] == "ENERGY STAR ERI target verified; rating not provided"
 
 
 def test_gold_is_balanced_not_erv_and_certified_is_report_only():

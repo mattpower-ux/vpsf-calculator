@@ -3,12 +3,13 @@ import { readFile } from "node:fs/promises";
 import test from "node:test";
 import vm from "node:vm";
 
-async function loadHostBridge() {
+async function loadHostBridge({ phone = false } = {}) {
   const source = await readFile(new URL("../public/vpsf-embed-host.js", import.meta.url), "utf8");
   const listeners = new Map();
   const frameWindow = {};
   const frame = {
     contentWindow: frameWindow,
+    src: "https://vpsf-calculator.onrender.com/",
     style: { cssText: "width:640px;max-width:640px;height:850px" },
     dataset: {}
   };
@@ -25,11 +26,31 @@ async function loadHostBridge() {
     scrollX: 12,
     scrollY: 34,
     scrollToCalls: [],
+    matchMedia(query) {
+      assert.equal(query, "(max-width: 767px)");
+      return { matches: phone };
+    },
     scrollTo(x, y) { this.scrollToCalls.push([x, y]); }
   };
   vm.runInNewContext(source, { window, document, URL });
   return { document, frame, frameWindow, window, dispatch: listeners.get("message") };
 }
+
+test("large screens start in expanded desktop mode on the host page", async () => {
+  const host = await loadHostBridge();
+
+  assert.equal(host.frame.src, "https://vpsf-calculator.onrender.com/?view=desktop");
+  assert.match(host.frame.style.cssText, /position:fixed/);
+  assert.equal(host.document.body.style.overflow, "hidden");
+});
+
+test("phone screens start in the contained mobile mode", async () => {
+  const host = await loadHostBridge({ phone: true });
+
+  assert.equal(host.frame.src, "https://vpsf-calculator.onrender.com/?view=mobile");
+  assert.equal(host.frame.style.cssText, "width:640px;max-width:640px;height:850px");
+  assert.equal(host.document.body.style.overflow, "auto");
+});
 
 test("trusted calculator messages expand and restore the existing iframe", async () => {
   const host = await loadHostBridge();

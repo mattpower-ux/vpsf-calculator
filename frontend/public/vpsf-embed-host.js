@@ -57,4 +57,14 @@
     if (event.data.mode === "desktop") expand(frame);
     if (event.data.mode === "mobile") restore(frame);
   });
+
+  var initialFrame = calculatorFrame();
+  if (initialFrame) {
+    var startsOnPhone = window.matchMedia("(max-width: 767px)").matches;
+    var initialMode = startsOnPhone ? "mobile" : "desktop";
+    var initialUrl = new URL(initialFrame.src);
+    initialUrl.searchParams.set("view", initialMode);
+    initialFrame.src = initialUrl.toString();
+    if (initialMode === "desktop") expand(initialFrame);
+  }
 })();

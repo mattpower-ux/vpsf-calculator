@@ -1,3 +1,4 @@
+import PrintOptions from './PrintOptions.jsx';
 import EvaluationArchive from './EvaluationArchive.jsx';
 import { saveEvaluation } from './evaluationArchive.js';
 import { pillarActionSummary } from './pillarActionSummary.js';
@@ -40,7 +41,6 @@ import { getCostEstimates, getHardieDemo, cacheEducationContent, discoverPublicP
 import { presentationAddress, isPresentationAddress } from "./presentationHome";
 import { wildfireAdjustment, wildfireExplanation } from "./wildfire";
 import { classification, gradeFor, pillarTone, reportAddress, reportText, REPORT_LIMITATIONS } from "./scorePresentation";
-import { buildReportModel } from "./reportModel";
 import { buildFutureCosts } from "./futureCosts";
 import { catalogCategories, productsInCategory, recommendationCategory, focusedProducts, searchProducts } from "./productCategories";
 import { getArchivePage } from "./archivePagination";
@@ -1606,12 +1606,12 @@ function ResultStreetAddress({ streetAddress }) {
   return streetAddress ? <p className="resultStreetAddress">{streetAddress}</p> : null;
 }
 
-function Dashboard({ result, setScreen, setSelectedPillar, streetAddress, home, certificationCatalog, showCompleteness = true }) {
+function Dashboard({ result, setScreen, setSelectedPillar, streetAddress, home, certificationCatalog, showCompleteness = true, products, advice }) {
   const scoreInfo = classification(result.total);
   const pct = Math.min(100, Math.round((result.total / 1000) * 100));
   return (
     <div className="screen dashboardScreen withNav">
-      <header className="screenTop"><h2>VPSF Score Overview</h2><Share2 size={18} /></header>
+      <header className="screenTop"><h2>VPSF Score Overview</h2><PrintOptions result={result} home={result.property ? {...result.property, demoScenario:"example"} : home} pillars={PILLARS} products={products} advice={advice?.data}/></header>
       <ResultStreetAddress streetAddress={streetAddress} />
       <div className="dashboardReportPanel">
         <div className="scoreOverviewHero">
@@ -3436,25 +3436,6 @@ function MenuScreen({ onNavigate, setScreen, tip }) {
 function LabelScreen({ result, property, products, setScreen, streetAddress, certificationCatalog }) {
   const info = classification(result.total);
   const [shareStatus, setShareStatus] = useState("");
-  const downloadReport = async () => {
-    try {
-      setShareStatus("Preparing printable PDF...");
-      const { createReportPdf } = await import("./reportPdf");
-      const pdf = createReportPdf(buildReportModel(result, property, PILLARS, products));
-      const url = URL.createObjectURL(pdf.output("blob"));
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = "vpsf-home-evaluation-report.pdf";
-      link.hidden = true;
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 30000);
-      setShareStatus("PDF downloaded.");
-    } catch (error) {
-      setShareStatus("Could not create the PDF. Please try again.");
-    }
-  };
   const shareReport = async () => {
     try {
       const text = reportText(result, property, PILLARS);
@@ -3502,7 +3483,7 @@ function LabelScreen({ result, property, products, setScreen, streetAddress, cer
         <p className="reportLimitations">{REPORT_LIMITATIONS}</p>
         <CertificationFindings data={result.certificationEvidence} catalog={certificationCatalog?.data}/>
         <div className="labelActions">
-          <button onClick={downloadReport} title="Download printable PDF report"><Download size={15} />Download Report</button>
+          <PrintOptions result={result} home={result.property ? {...property, demoScenario:"example"} : property} pillars={PILLARS} products={products}/>
           <button onClick={shareReport}><Share2 size={15} />Share Report</button>
         </div>
         {shareStatus && <p role="status">{shareStatus}</p>}
@@ -4070,7 +4051,7 @@ export default function App() {
           />
         )}
         {requiresAssessmentScore(screen) && !result && <ScoreUnavailable setScreen={navigateFromUI} />}
-        {screen === 4 && result && <Dashboard certificationCatalog={certificationCatalog} home={effectiveHome} result={result} setScreen={navigateFromUI} setSelectedPillar={setSelectedPillar} streetAddress={streetAddress} showCompleteness={viewMode !== "desktop"} />}
+        {screen === 4 && result && <Dashboard products={recommendedProducts} advice={advice} certificationCatalog={certificationCatalog} home={effectiveHome} result={result} setScreen={navigateFromUI} setSelectedPillar={setSelectedPillar} streetAddress={streetAddress} showCompleteness={viewMode !== "desktop"} />}
         {screen === 5 && result && <PillarBreakdown result={result} advice={advice} setActivePillar={setActivePillar} setScreen={navigateFromUI} setSelectedKnowHowPillar={setSelectedKnowHowPillar} setKnowHowReturnScreen={setKnowHowReturnScreen} streetAddress={streetAddress} />}
         {screen === 6 && result && <Recommendations result={result} onProductOptions={rec => {setSelectedRecommendation(rec); setBrowseAll(false); setActivePillar(rec.pillar); navigateFromUI(7); setActiveCategory(recommendationCategory(rec));}} advice={advice} setScreen={navigateFromUI} setSelectedRecommendation={setSelectedRecommendation} setSelectedEducation={setSelectedEducation} setEducationReturnScreen={setEducationReturnScreen} activePillar={activePillar} setActivePillar={setActivePillar} streetAddress={streetAddress} catalogProducts={products} setSelectedProduct={setSelectedProduct} onProductClick={handleProductClick} />}
         {screen === 7 && <Products isDemo={!!home.demoScenario} browseAll={browseAll || !propertyAddress} setBrowseAll={setBrowseAll} products={products} recommendedProducts={recommendedProducts} advice={advice} setScreen={navigateFromUI} setSelectedProduct={setSelectedProduct} activePillar={activePillar} setActivePillar={setActivePillar} activeCategory={activeCategory} setActiveCategory={setActiveCategory} onProductClick={handleProductClick} propertyAddress={propertyAddress} />}

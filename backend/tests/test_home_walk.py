@@ -47,7 +47,7 @@ def test_photo_evidence_from_real_provider_contract(client, monkeypatch):
     monkeypatch.setattr(httpx.AsyncClient, 'post', post)
     response = client.post('/api/home-walk/analyze', data={'topic': 'roof_siding'}, files=[('images', ('roof.png', PNG, 'image/png'))])
     assert response.status_code == 200
-    assert response.json()['suggestions'] == [suggestion()]
+    assert response.json()['suggestions'] == [suggestion(evidence_type='homeowner', evidence_reference='upload', source_provider='Homeowner')]
     assert 'score' not in response.json()
 
 
@@ -154,4 +154,4 @@ def test_provider_kitchen_observation_is_preserved(client, monkeypatch):
     monkeypatch.setattr(httpx.AsyncClient, 'post', post)
     response = client.post('/api/home-walk/analyze', data={'topic': 'kitchen'}, files=[('images', ('kitchen.png', PNG, 'image/png'))])
     assert response.status_code == 200
-    assert response.json()['suggestions'] == [item]
+    assert response.json()['suggestions'] == [{**item, 'evidence_type': 'homeowner', 'evidence_reference': 'upload', 'source_provider': 'Homeowner'}]

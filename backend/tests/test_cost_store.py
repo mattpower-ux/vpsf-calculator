@@ -43,6 +43,9 @@ def test_published_versions_are_immutable_and_only_one_is_active(db):
     assert len(records) == 2
     assert sum(record.active for record in records) == 1
     assert load_active_catalog(db).version == "cost-catalog-v2"
+    # Database clock precision can give consecutive publications the same timestamp.
+    records[1].created_at = records[0].created_at
+    db.commit()
     assert [row["version"] for row in catalog_history(db)] == ["cost-catalog-v2", "cost-catalog-v1"]
 
     conflicting = changed.model_copy(deep=True)

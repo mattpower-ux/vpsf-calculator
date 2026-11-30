@@ -7,6 +7,25 @@ import { createServer } from 'vite';
 
 const programs = Array.from({length:8}, (_,index) => ({id:`program-${index + 1}`,name:`Certification ${index + 1}`}));
 
+test('multiple certifications retain independent editions and levels without duplicating claims', async () => {
+  const {homeWithCertificationChoice}=await import('./certificationGateway.js');
+  const home={address:'12 Main Street',certifications:[]};
+  const selections=[{programId:'passive-house',edition:'phi',level:'Plus'},{programId:'watersense-homes',edition:'2.0',level:'Certified'}];
+  const result=homeWithCertificationChoice(home,selections);
+  assert.deepEqual(result.certifications.map(({programId,edition,level})=>({programId,edition,level})),selections);
+  assert.equal(homeWithCertificationChoice(result,selections).certifications.length,2);
+  assert.deepEqual(home.certifications,[]);
+});
+
+test('multiple selection requires all pathways and rejects duplicate programs', async () => {
+  const {certificationChoicesDetails}=await import('./certificationGateway.js');
+  const {fallbackCertificationCatalog:catalog}=await import('./certificationCatalogFallback.js');
+  const water={programId:'watersense-homes',edition:'2.0',level:'Certified'};
+  assert.equal(certificationChoicesDetails([water,{programId:'passive-house'}],catalog).complete,false);
+  assert.equal(certificationChoicesDetails([water,water],catalog).complete,false);
+  assert.equal(certificationChoicesDetails([{programId:'none-known'}],catalog).complete,true);
+});
+
 test('the built-in catalog keeps all recognized programs available when the API is offline', async () => {
   const {fallbackCertificationCatalog} = await import('./certificationCatalogFallback.js');
   assert.equal(fallbackCertificationCatalog.programs.length,8);

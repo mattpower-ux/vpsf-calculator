@@ -14,6 +14,8 @@
   padding: 32px;
   border-radius: 16px;
   background: #fff;
+  max-height: calc(100dvh - 48px);
+  overflow-y: auto;
   box-shadow: 0 22px 60px rgba(9, 33, 59, 0.28);
 }
 
@@ -169,3 +171,8 @@
   .certificationGatewayActions { grid-template-columns: 1fr; }
   .certificationGatewayActions .primaryButton { grid-row: 1; }
 }
+.certificationGatewayChoice { border: 0; padding: 0; margin: 0 0 18px; min-width: 0; }
+.certificationGatewayChoice legend { font-weight: 700; margin-bottom: 10px; }
+.certificationGatewayChoice label + label { margin-top: 14px; }
+.certificationGatewayRemove { margin-top: 10px; }
+.certificationGatewayAdd { margin: 0 0 16px; }

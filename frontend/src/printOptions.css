@@ -1,0 +1,33 @@
+.screenTop:has(.printOptions) { gap: 16px; flex-wrap: wrap; overflow: visible; }
+.printOptions { position: relative; text-align: left; font-size: 16px; letter-spacing: normal; z-index: 20; }
+.printOptions button { font: inherit; cursor: pointer; }
+.printOptionsTrigger { display: inline-flex; align-items: center; gap: 8px; padding: 10px 14px; border: 1px solid #b5cecb; border-radius: 8px; background: #fff; color: #164d43; font-weight: 700 !important; white-space: nowrap; }
+.printOptionsTrigger:hover { background: #edf5f2; }
+.printOptionsPanel { position: absolute; right: 0; top: calc(100% + 10px); width: min(440px, calc(100vw - 40px)); padding: 24px; border-radius: 12px; box-sizing: border-box; background: #fff; color: #183f37; box-shadow: 0 10px 36px #163e3626; max-height: min(780px,80vh); overflow-y: auto; }
+.printOptionsTop { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 18px; }
+.printOptionsTop h3 { margin: 0; font-size: 22px; text-transform: none; letter-spacing: normal; }
+.printClose { display: grid; place-items: center; padding: 8px; border: 0; border-radius: 6px; color: #49636b; background: #f0f5f4; }
+.printChoices { display: grid; gap: 10px; }
+.printChoices button { display: flex; align-items: flex-start; gap: 12px; text-align: left; padding: 14px; border: 1px solid #c4d7d3; border-radius: 8px; background: #fff; color: #183f37; }
+.printChoices button[aria-pressed=true] { border-color: #15768a; background: #edf6f7; }
+.printChoices svg { flex-shrink: 0; margin-top: 3px; }
+.printChoices strong { display: block; font-size: 16px; }
+.printChoices small { display: block; font-size: 14px; color: #49636b; margin-top: 5px; line-height: 1.4; }
+.printOptions form { margin-top: 22px; }
+.printOptions label { display: block; font-size: 15px; font-weight: 700; margin-bottom: 7px; }
+.printOptions label span { font-weight: 400; }
+.printOptions input { width: 100%; box-sizing: border-box; padding: 11px 12px; border: 1px solid #93b2ac; border-radius: 6px; color: #183f37; background: white; font: inherit; caret-color: #15768a; }
+.printOptions p { font-size: 14px; line-height: 1.5; margin: 10px 0 16px; color: #49636b; }
+.printOptions .printSubmit { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 18px; border: 0; border-radius: 7px; background: #176b4c; color: #fff; font-weight: 700; }
+.printOptions form .printSubmit { width: 100%; }
+.printOptions .printSubmit:hover { background: #10553b; }
+.printOptions button:disabled { opacity: .6; cursor: wait; }
+.printOptions :is(button,input,a):focus-visible { outline: 3px solid #15768a; outline-offset: 3px; }
+.printOptions ::selection { background: #cee6dd; color: #143e36; }
+.printOptions .printError { color: #9e3021; }
+.printOptions .printSuccess { color: #176b4c; }
+.printReadyActions { display: flex; align-items: center; flex-wrap: wrap; gap: 15px; }
+.printReadyActions a { color: #126478; font-size: 14px; text-underline-offset: 3px; }
+.printPreview { display: block; width: 100%; height: 360px; margin-top: 18px; border: 1px solid #c4d7d3; }
+@media (max-width: 600px) { .printOptions { position: static; } .printOptionsPanel { position: fixed; top: 100px; left: 20px; right: 20px; max-height: calc(100dvh - 125px); padding: 20px; } }
+@media print { .printOptions { display: none !important; } }

@@ -290,3 +290,9 @@ export async function importListing(payload) {
   if (!response.ok) throw new Error(typeof data.detail === 'string' ? data.detail : 'Listing unavailable. Use the address or a listing sheet instead.');
   return data;
 }
+
+export function emailPrintReport(payload) {
+  return request('/api/reports/email', {
+    method: 'POST', body: JSON.stringify(payload), signal: AbortSignal.timeout(60000)
+  });
+}

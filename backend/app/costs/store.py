@@ -60,7 +60,9 @@ def load_active_catalog(db: Session) -> CostCatalog:
 
 
 def catalog_history(db: Session) -> list[dict]:
-    records = db.scalars(select(CostCatalogRecord).order_by(CostCatalogRecord.created_at.desc())).all()
+    records = db.scalars(select(CostCatalogRecord).order_by(
+        CostCatalogRecord.created_at.desc(), CostCatalogRecord.active.desc(), CostCatalogRecord.version.desc()
+    )).all()
     return [
         {"version": record.version, "active": record.active, "createdAt": record.created_at.isoformat()}
         for record in records

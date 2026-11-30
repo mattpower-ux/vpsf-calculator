@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { ArrowLeft, ArrowRight, X } from 'lucide-react';
 import { importListing } from './api/client.js';
-import { LISTING_PROVIDER_OPTIONS, resolveListingChoice } from './listingGateway.js';
+import { handleListingAnswer, LISTING_PROVIDER_OPTIONS, resolveListingChoice } from './listingGateway.js';
 import './certificationGateway.css';
 
 export default function ListingGateway({onBack,onContinue}) {
@@ -15,6 +15,7 @@ export default function ListingGateway({onBack,onContinue}) {
   const canImport = Boolean(url.trim() || listingId.trim());
 
   const continueWithoutListing = () => onContinue({facts:null,source:null});
+  const chooseAnswer = answer => handleListingAnswer(answer,{setAnswer,setError,onContinue});
   const submit = async event => {
     event.preventDefault();
     setBusy(true);
@@ -36,8 +37,8 @@ export default function ListingGateway({onBack,onContinue}) {
       <h2 id="listing-gateway-title">Is there an existing real estate listing for this property?</h2>
       <p>A public listing can add property details before your analysis begins.</p>
       <div className="listingGatewayChoices" role="group" aria-label="Existing real estate listing">
-        <button type="button" className={answer === 'yes' ? 'selected' : ''} aria-pressed={answer === 'yes'} onClick={()=>{setAnswer('yes');setError('');}}>Yes</button>
-        <button type="button" className={answer === 'no' ? 'selected' : ''} aria-pressed={answer === 'no'} onClick={()=>{setAnswer('no');setError('');}}>No</button>
+        <button type="button" className={answer === 'yes' ? 'selected' : ''} aria-pressed={answer === 'yes'} onClick={()=>chooseAnswer('yes')}>Yes</button>
+        <button type="button" onClick={()=>chooseAnswer('no')}>No</button>
       </div>
       {answer === 'yes' && <form className="listingGatewayForm" onSubmit={submit}>
         <label><span>Listing service</span><select value={source} onChange={event=>setSource(event.target.value)} disabled={busy}>
@@ -53,10 +54,6 @@ export default function ListingGateway({onBack,onContinue}) {
           <button type="submit" className="primaryButton" disabled={busy || !canImport}>{busy ? 'Importing Listing…' : 'Import Listing and Begin Analysis'} <ArrowRight size={18}/></button>
         </div>
       </form>}
-      {answer === 'no' && <div className="certificationGatewayActions">
-        <button type="button" className="secondaryButton" onClick={onBack}><ArrowLeft size={17}/> Back</button>
-        <button type="button" className="primaryButton" onClick={continueWithoutListing}>Begin Analysis <ArrowRight size={18}/></button>
-      </div>}
     </section>
   </div>;
 }

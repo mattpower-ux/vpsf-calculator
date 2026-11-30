@@ -7,6 +7,15 @@ export const LISTING_PROVIDER_OPTIONS = Object.freeze([
 
 export const analysisGatewayInitialState = Object.freeze({stage:'closed',level:null,certification:null,listing:null});
 
+export function handleListingAnswer(answer,{setAnswer,setError,onContinue}) {
+  setError('');
+  if (answer === 'no') {
+    onContinue({facts:null,source:null});
+    return;
+  }
+  setAnswer('yes');
+}
+
 export function analysisGatewayReducer(state, action) {
   if (action?.type === 'choose-analysis') return {stage:'certification',level:action.level,certification:null,listing:null};
   if (action?.type === 'choose-certification' && state.stage === 'certification') {

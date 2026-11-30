@@ -13,6 +13,17 @@ test('No skips listing import and begins with no listing facts', async () => {
   assert.deepEqual(result, {facts:null, source:null});
 });
 
+test('clicking No immediately continues instead of revealing a second confirmation screen', async () => {
+  const { handleListingAnswer } = await import('./listingGateway.js');
+  const calls=[];
+  handleListingAnswer('no', {
+    setAnswer:value=>calls.push(['answer',value]),
+    setError:value=>calls.push(['error',value]),
+    onContinue:value=>calls.push(['continue',value]),
+  });
+  assert.deepEqual(calls,[['error',''],['continue',{facts:null,source:null}]]);
+});
+
 test('Yes sends the selected listing service and returns useful nonblank facts', async () => {
   const { resolveListingChoice } = await import('./listingGateway.js');
   const result = await resolveListingChoice({

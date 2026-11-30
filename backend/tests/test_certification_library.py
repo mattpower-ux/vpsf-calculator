@@ -25,7 +25,7 @@ def test_fixture_inference_is_pure_traceable_and_never_invents_counts_or_age():
     before = deepcopy(raw)
     result = resolve_certifications(raw)
     assert raw == before
-    assert result["libraryVersion"] == "certifications-v2"
+    assert result["libraryVersion"] == "certifications-v3"
     assert {k: result["effectiveInput"][k] for k in ("toilets", "bathroomFaucets", "showerheads", "leak")} == {
         "toilets": "WaterSense", "bathroomFaucets": "WaterSense", "showerheads": "WaterSense",
         "leak": "Verified leak checks at certification"}
@@ -35,7 +35,7 @@ def test_fixture_inference_is_pure_traceable_and_never_invents_counts_or_age():
         assert feature["field"] == feature["target"]
         assert feature["ruleId"] and feature["sourceUrl"].startswith("https://www.epa.gov/")
         assert feature["certificateId"] == "cert-1"
-        assert feature["libraryVersion"] == "certifications-v2"
+        assert feature["libraryVersion"] == "certifications-v3"
         assert feature["clause"] and feature["certificate"]["issuedDate"] == "2025-04-01"
 
 
@@ -75,7 +75,7 @@ def test_duplicates_replacement_and_removal():
 def test_catalog_and_report_only_families():
     library = get_reference_library()
     catalog = catalog_for_library(library)
-    assert catalog["version"] == "certifications-v2"
+    assert catalog["version"] == "certifications-v3"
     assert len(catalog["programs"]) == 8
     passive = next(p for p in catalog["programs"] if p["id"] == "passive-house")
     assert any(e["id"].startswith("phius-") for e in passive["editions"])

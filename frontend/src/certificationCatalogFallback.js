@@ -1,7 +1,7 @@
 const edition = (id, label, levels) => ({ id, label, levels });
 
 export const fallbackCertificationCatalog = {
-  version: 'certifications-v2-bundled',
+  version: 'certifications-v3-bundled',
   programs: [
     { id:'watersense-homes', name:'WaterSense labeled homes', editions:[edition('2.0','2.0 (February 2021)',['Certified'])] },
     { id:'energy-star-homes', name:'ENERGY STAR Certified Homes', editions:[edition('sfnh-3.2-rev14','Single-Family New Homes national 3.2 Rev.14',['Certified'])] },

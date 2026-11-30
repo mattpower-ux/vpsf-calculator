@@ -39,9 +39,28 @@ def test_migration_preserves_pending_draft_payload_and_revision(engine, ambiguou
         migrate_certifications(db)
         assert db.get(ScoringDraftRecord, 1).payload == raw
         assert db.get(ScoringDraftRecord, 1).revision == 7
-        assert load_published(db).certificationLibraryVersion == 'certifications-v2'
+        assert load_published(db).certificationLibraryVersion == 'certifications-v3'
         with pytest.raises(ConflictError, match='rebase.*preview'):
             publish_draft(db, 7, 'test')
+
+
+def test_startup_advances_the_builtin_v2_library_to_v3_without_changing_pending_draft(engine):
+    with Session(engine) as db:
+        active = seed_model_v1()
+        active.certificationLibraryVersion = 'certifications-v2'
+        active.version += '-certifications-v2'
+        db.add(ScoringModelRecord(version=active.version, payload=active.model_dump(mode='json'), active=True))
+        draft = active.model_copy(deep=True)
+        draft.factors[0].options['Code-Minimum'] = 43
+        db.add(ScoringDraftRecord(id=1, revision=11, payload=draft.model_dump(mode='json')))
+        db.commit()
+        before = deepcopy(db.get(ScoringDraftRecord, 1).payload)
+
+        migrate_certifications(db)
+
+        assert load_published(db).certificationLibraryVersion == 'certifications-v3'
+        assert db.get(ScoringDraftRecord, 1).payload == before
+        assert db.get(ScoringDraftRecord, 1).revision == 11
 
 
 def test_library_publication_requires_explicit_draft_rebase(engine):

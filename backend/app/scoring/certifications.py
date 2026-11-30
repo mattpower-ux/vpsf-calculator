@@ -8,8 +8,8 @@ from app.schemas import PropertyInput
 from app.scoring.catalog import Factor, ScoreModel, factor_points
 
 
-CERTIFICATION_LIBRARY_VERSION = "certifications-v2"
-CERTIFICATION_MODEL_SUFFIX = "-certifications-v2"
+CERTIFICATION_LIBRARY_VERSION = "certifications-v3"
+CERTIFICATION_MODEL_SUFFIX = "-certifications-v3"
 _CERTIFICATE_BASELINES = {
     "fortified": "None",
     "healthCert": "None",
@@ -57,7 +57,7 @@ def _fixture_factors() -> list[Factor]:
 
 
 def with_certification_features(model: ScoreModel) -> ScoreModel:
-    """Return an independent, validated model linked to certifications-v2.
+    """Return an independent, validated model linked to certifications-v3.
 
     Dedicated certificate lookups become constant *existing* baseline factors;
     carbon's noncertificate disclosure options retain their current allocations.
@@ -65,7 +65,7 @@ def with_certification_features(model: ScoreModel) -> ScoreModel:
     and fixture collisions stop the migration instead of discarding custom work.
     Applying this function repeatedly produces identical model content.
     """
-    if model.certificationLibraryVersion not in (None, "certifications-v1", CERTIFICATION_LIBRARY_VERSION):
+    if model.certificationLibraryVersion not in (None, "certifications-v1", "certifications-v2", CERTIFICATION_LIBRARY_VERSION):
         raise CertificationMigrationConflict(
             f"Model requires a different certification library: {model.certificationLibraryVersion}"
         )

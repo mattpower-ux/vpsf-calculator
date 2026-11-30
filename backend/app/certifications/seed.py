@@ -1,7 +1,7 @@
 """Reviewed local research seed; no runtime network or dependency on docs paths."""
 from .schema import Library
 
-VERSION = "certifications-v2"
+VERSION = "certifications-v3"
 REVIEWED = "2026-11-15"
 WATER = "https://www.epa.gov/sites/default/files/2021-02/documents/watersense_final_homes_specification_v2.0.pdf"
 AIR = "https://www.epa.gov/system/files/documents/2024-07/iap-v2-verification-requirements_508.pdf"

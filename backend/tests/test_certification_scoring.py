@@ -11,8 +11,8 @@ def test_historical_model_is_unchanged_and_migration_is_idempotent():
     before = original.model_dump()
     migrated = migrate(original)
     assert original.model_dump() == before
-    assert migrated.version == original.version + '-certifications-v2'
-    assert migrated.certificationLibraryVersion == 'certifications-v2'
+    assert migrated.version == original.version + '-certifications-v3'
+    assert migrated.certificationLibraryVersion == 'certifications-v3'
     assert original.certificationLibraryVersion is None
     again = migrate(migrated)
     assert again.model_dump() == migrated.model_dump()

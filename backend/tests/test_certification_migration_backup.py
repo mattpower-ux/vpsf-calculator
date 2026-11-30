@@ -65,7 +65,7 @@ def test_startup_snapshots_old_scores_and_model_before_new_tables_and_never_over
         assert json.loads(saved[3]) == raw
     digest = hashlib.sha256(backup.read_bytes()).hexdigest()
     with Session(bind) as session:
-        assert session.scalar(select(ScoringModelRecord).where(ScoringModelRecord.active.is_(True))).payload['certificationLibraryVersion'] == 'certifications-v2'
+        assert session.scalar(select(ScoringModelRecord).where(ScoringModelRecord.active.is_(True))).payload['certificationLibraryVersion'] == 'certifications-v3'
         session.get(ScoreRunRecord, 1).total = 999
         session.commit()
     database.init_db()

@@ -10,7 +10,7 @@
 
 .certificationGateway {
   position: relative;
-  width: min(560px, 100%);
+  width: min(780px, 100%);
   padding: 32px;
   border-radius: 16px;
   background: #fff;
@@ -18,12 +18,16 @@
 }
 
 .certificationGateway h2 {
-  max-width: 21ch;
   margin: 0 42px 12px 0;
   color: var(--ink);
   font-size: clamp(24px, 3vw, 34px);
   line-height: 1.08;
   text-wrap: balance;
+}
+
+.certificationGatewayTitleSecondLine {
+  display: block;
+  white-space: nowrap;
 }
 
 .certificationGateway > p {

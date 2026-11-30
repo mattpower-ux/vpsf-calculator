@@ -172,6 +172,23 @@ def trusted_provider(url):
     return None
 
 
+def listing_url_conflicts_with_street(page_url, street):
+    """Reject listing URLs that explicitly encode a different house number."""
+    street_words = street.split()
+    if len(street_words) < 2 or not re.fullmatch(r'\d+[a-z]?', street_words[0]):
+        return False
+    try:
+        path = normalized_candidate_text(urlsplit(page_url).path)
+    except (TypeError, ValueError):
+        return False
+    street_name = ' '.join(street_words[1:])
+    match = re.search(
+        rf'(?<![a-z0-9])(\d+[a-z]?)\s+{re.escape(street_name)}(?![a-z0-9])',
+        path,
+    )
+    return bool(match and match.group(1) != street_words[0])
+
+
 def crawl4ai_listing_pages(data, address):
     """Return exact-address pages from known listing sources in fallback order."""
     street, city, state, zip_code = address_identity(address)
@@ -185,6 +202,8 @@ def crawl4ai_listing_pages(data, address):
         page_url = candidate.get('url')
         provider = trusted_provider(page_url)
         if not provider:
+            continue
+        if listing_url_conflicts_with_street(page_url, street):
             continue
         text = normalized_candidate_text(
             f"{candidate.get('title', '')} {candidate.get('snippet', '')} {page_url}")

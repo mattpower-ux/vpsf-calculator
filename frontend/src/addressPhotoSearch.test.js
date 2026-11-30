@@ -66,3 +66,12 @@ test("the entry photo exposes a desktop property caption without replacing mobil
   assert.match(source, /desktopPropertyCaption/);
   assert.match(source, /Property found/);
 });
+
+test("the entry screen renders one reserved exterior-photo status region", () => {
+  const source = readFileSync(new URL("./AddressPhoto.jsx", import.meta.url), "utf8");
+  const css = readFileSync(new URL("./desktopEntry.css", import.meta.url), "utf8");
+  assert.match(source, /const photoStatusMessage =/);
+  assert.match(source, /photoStatusMessage && <p className="photoStatusMessage"/);
+  assert.doesNotMatch(source, /className="photoAvailability"/);
+  assert.match(css,/\.desktopCalculator\[data-stage="1"\] \.addressPhoto \.photoStatusMessage[\s\S]*grid-row:\s*4;/);
+});

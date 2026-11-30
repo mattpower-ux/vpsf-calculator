@@ -29,11 +29,24 @@ test('the pre-analysis prompt offers every certification plus None known', async
     onCancel:()=>{},
     onContinue:()=>{},
   }));
-  assert.match(html,/Before we begin, does this house have any third-party certifications\?/);
+  assert.match(html,/Before we begin, does this house have any /);
+  assert.match(html,/third-party certifications\?/);
   assert.match(html,/None known/);
   for (const program of programs) assert.match(html,new RegExp(program.name));
   assert.match(html,/<option value="none-known" selected="">None known<\/option>/);
   assert.doesNotMatch(html,/<button[^>]+disabled=""[^>]*>Begin analysis/);
+});
+
+test('the certification question keeps third-party together on its second line', async t => {
+  const server = await createServer({root:fileURLToPath(new URL('..',import.meta.url)),server:{middlewareMode:true,hmr:false},logLevel:'error'});
+  t.after(() => server.close());
+  const {default:CertificationGateway} = await server.ssrLoadModule('/src/CertificationGateway.jsx');
+  const html = renderToStaticMarkup(React.createElement(CertificationGateway,{
+    level:'inclusive', catalogState:{data:{programs}}, onCancel:()=>{}, onContinue:()=>{},
+  }));
+  const css = await import('node:fs').then(({readFileSync}) => readFileSync(new URL('./certificationGateway.css',import.meta.url),'utf8'));
+  assert.match(html,/any <span class="certificationGatewayTitleSecondLine">third-party certifications\?<\/span>/);
+  assert.match(css,/\.certificationGatewayTitleSecondLine\s*\{[\s\S]*display:\s*block;[\s\S]*white-space:\s*nowrap;/);
 });
 
 test('an offline catalog still permits immediate analysis and certification selection', async t => {

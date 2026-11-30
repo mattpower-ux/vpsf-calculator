@@ -168,13 +168,11 @@
   box-shadow: 0 10px 24px rgba(8, 124, 142, .18);
 }
 
-.desktopCalculator[data-stage="1"] .addressPhoto .photoSearchStatus,
-.desktopCalculator[data-stage="1"] .addressPhoto .photoAvailability,
+.desktopCalculator[data-stage="1"] .addressPhoto .photoStatusMessage,
 .desktopCalculator[data-stage="1"] .addressScanNote,
 .desktopCalculator[data-stage="1"] .savedAddressAutofill { grid-column: 1; margin-inline: 42px; }
 
-.desktopCalculator[data-stage="1"] .addressPhoto .photoSearchStatus,
-.desktopCalculator[data-stage="1"] .addressPhoto .photoAvailability,
+.desktopCalculator[data-stage="1"] .addressPhoto .photoStatusMessage,
 .desktopCalculator[data-stage="1"] .addressScanNote { grid-row: 4; }
 .desktopCalculator[data-stage="1"] .savedAddressAutofill { grid-row: 6; margin-bottom: 22px; }
 

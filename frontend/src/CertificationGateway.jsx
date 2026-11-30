@@ -29,7 +29,7 @@ export default function CertificationGateway({level,catalogState = {},onCancel,o
   return <div className="certificationGatewayBackdrop">
     <section className="certificationGateway" role="dialog" aria-modal="true" aria-labelledby="certification-gateway-title">
       <button type="button" className="certificationGatewayClose" aria-label="Cancel certification question" onClick={onCancel}><X size={20}/></button>
-      <h2 id="certification-gateway-title">Before we begin, does this house have any third-party certifications?</h2>
+      <h2 id="certification-gateway-title">Before we begin, does this house have any <span className="certificationGatewayTitleSecondLine">third-party certifications?</span></h2>
       <p>If so, which one? A recognized program can fill supported details in the seven pillars. You can review or correct every answer later.</p>
       <label>
         <span>Certification program</span>

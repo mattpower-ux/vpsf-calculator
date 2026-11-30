@@ -32,6 +32,11 @@ export default function AddressPhoto({ address, searchRequest, flow, onFlowActio
   const imported = local?.address === address ? local : null;
   const found = remote?.address === address.trim() ? remote : null;
   const image = imported?.image || (demo ? demoExterior : found?.image);
+  const photoStatusMessage = found?.status === 'loading'
+    ? 'Searching for an exterior photo…'
+    : found && ['unavailable','not_configured'].includes(found.status)
+      ? 'No exterior photo was found. You can upload one below or continue without it.'
+      : !image && !busy ? 'You can continue without an exterior photo.' : '';
   const canSketch = Boolean(imported || demo || found?.derivativesAllowed);
   const options = [['broad',analysisLevelLabel('broad'),'Quick Score from Public Records'],['inclusive',analysisLevelLabel('inclusive'),'Fully Documented Features']];
   const selected = options.find(([level]) => level === flow.expanded);
@@ -61,10 +66,8 @@ export default function AddressPhoto({ address, searchRequest, flow, onFlowActio
           : (found?.attribution || 'Google Street View')}
         {found?.date ? ` · ${found.date}` : ''}
       </p>}
-      {found?.status === 'loading' && <p className="photoSearchStatus" role="status">Searching for an exterior photo…</p>}
-      {found && ['unavailable','not_configured'].includes(found.status) && <p className="photoSearchStatus">No exterior photo was found. You can upload one below or continue without it.</p>}
       <button type="button" className="addressPhotoUpload" disabled={busy} onClick={() => setEditing(true)}>{image ? 'Change exterior photo' : 'Upload exterior photo'}</button>
-      {!image && !busy && <p className="photoAvailability">You can continue without an exterior photo.</p>}
+      {photoStatusMessage && <p className="photoStatusMessage" role="status">{photoStatusMessage}</p>}
       <button type="button" className="primaryButton addressPhotoStart" disabled={busy || address.trim().length < 5} onClick={() => onFlowAction({type:'open-depth'})}>Start the Calculation! <ArrowRight size={18}/></button>
     </> : <>
       <header className="analysisDepthHeader">

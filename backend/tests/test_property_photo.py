@@ -175,6 +175,25 @@ def test_crawl4ai_listing_page_rejects_house_number_prefix():
     assert photo.select_crawl4ai_listing_page(results, '22 Dow St, Portland, ME 04102') is None
 
 
+def test_listing_page_rejects_neighbor_address_hidden_by_matching_title():
+    results = {'rows': [{
+        'title': '310 Gray Rd, Falmouth, ME 04105',
+        'snippet': 'Property details for 310 Gray Road',
+        'url': 'https://www.zillow.com/homedetails/305-Gray-Rd-Falmouth-ME-04105/91838408_zpid/',
+    }]}
+    assert photo.select_crawl4ai_listing_page(results, '310 Gray Rd, Falmouth, ME 04105') is None
+
+
+def test_listing_page_accepts_matching_yankeetown_zillow_address():
+    results = {'rows': [{
+        'title': '30 60th St, Yankeetown, FL 34498',
+        'url': 'https://www.zillow.com/homedetails/30-60th-St-Yankeetown-FL-34498/45636233_zpid/',
+    }]}
+    selected = photo.select_crawl4ai_listing_page(results, '30 60th St, Yankeetown, FL 34498')
+    assert selected is not None
+    assert selected['provider'] == 'Zillow'
+
+
 def test_listing_image_dimensions_are_read_without_decoding_pixels():
     jpeg = b'\xff\xd8\xff\xc0\x00\x08\x08\x02\x58\x03\x84\x01\xff\xd9'
     png = b'\x89PNG\r\n\x1a\n' + b'\x00' * 8 + (900).to_bytes(4, 'big') + (600).to_bytes(4, 'big')

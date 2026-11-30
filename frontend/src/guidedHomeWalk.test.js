@@ -1,6 +1,30 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { frameTimes, confirmedFacts, validateVideo } from './guidedHomeWalk.js';
+import { readFileSync } from 'node:fs';
+import { frameTimes, confirmedFacts, validateVideo, createLocalPhotoItems } from './guidedHomeWalk.js';
+
+test('selected photos become local preview items before optional storage succeeds', () => {
+  const files = [
+    new File(['one'], 'faucet.jpg', { type: 'image/jpeg' }),
+    new File(['two'], 'toilet.png', { type: 'image/png' }),
+  ];
+  let nextId = 0;
+  const items = createLocalPhotoItems(files, 'bath', {
+    idFactory: () => `photo-${++nextId}`,
+    urlFactory: file => `blob:${file.name}`,
+  });
+
+  assert.deepEqual(items.map(({ id, topic, url, file }) => ({ id, topic, url, name: file.name })), [
+    { id: 'photo-1', topic: 'bath', url: 'blob:faucet.jpg', name: 'faucet.jpg' },
+    { id: 'photo-2', topic: 'bath', url: 'blob:toilet.png', name: 'toilet.png' },
+  ]);
+});
+
+test('the photo workflow exposes an explicit selected-photo analysis action', () => {
+  const source = readFileSync(new URL('./GuidedHomeWalk.jsx', import.meta.url), 'utf8');
+  assert.match(source, /Analyze selected photos/);
+  assert.doesNotMatch(source, />PROCESS<\/button>/);
+});
 
 test('video sampling covers the clip and stays bounded', () => {
   const times = frameTimes(60, 6);

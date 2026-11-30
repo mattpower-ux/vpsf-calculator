@@ -22,6 +22,7 @@
 .guidedWalk button:disabled { opacity: .5; cursor: default; }
 .guidedWalk button:focus-visible, .guidedWalk input:focus-visible, .guidedWalk select:focus-visible { outline: 3px solid #458456; outline-offset: 3px; }
 .walkError { color: #932f26; }
+.walkStorageWarning { color:#536b78; background:#eef5f6; border-radius:10px; padding:10px 12px; line-height:1.45; }
 .walkDisclosure { padding: 16px; background: #f5f4ed; border-radius: 10px; line-height: 1.5; }
 .walkNavigation { display: flex; justify-content: space-between; gap: 12px; margin-top: 24px; }
 .walkReview { margin-top: 24px; }

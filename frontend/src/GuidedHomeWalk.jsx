@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { STEPS, MAX_PHOTOS, MAX_IMAGE_BYTES, extractVideoFrames, analyzeWalkImages, imageBatches } from './guidedHomeWalk.js';
+import { STEPS, MAX_PHOTOS, MAX_IMAGE_BYTES, createLocalPhotoItems, extractVideoFrames, analyzeWalkImages, imageBatches } from './guidedHomeWalk.js';
 import './GuidedHomeWalk.css';
 import { Camera, X, RotateCcw } from 'lucide-react';
 import cognitionIcon from './assets/cognition-icon.png';
@@ -29,6 +29,7 @@ export default function GuidedHomeWalk({ onApply, demo = false, home = {} }) {
   const [rows, setRows] = useState(null);
   const [busy, setBusy] = useState('');
   const [error, setError] = useState('');
+  const [storageWarning, setStorageWarning] = useState('');
   const [processing, setProcessing] = useState(false);
   const [automatic, setAutomatic] = useState([]);
   const photoInput = useRef(null);
@@ -86,6 +87,7 @@ export default function GuidedHomeWalk({ onApply, demo = false, home = {} }) {
     const replaceId = retake.current;
     retake.current = null;
     setError('');
+    setStorageWarning('');
     setBusy(video ? 'Extracting video frames locally…' : 'Preparing photos…');
     const controller = new AbortController();
     operation.current = controller;
@@ -99,14 +101,20 @@ export default function GuidedHomeWalk({ onApply, demo = false, home = {} }) {
       }
       if (!mounted.current || controller.signal.aborted) return;
       const previous = images.find(item => item.id === replaceId);
-      const additions=[];
-      for(const file of selected){
-        const item={ id: crypto.randomUUID(), file, topic: previous?.topic || topic, url: URL.createObjectURL(file) };
-        if(home.address) item.asset=await uploadHomeownerPhoto(file,[home.address,home.city,home.state,home.zip].filter(Boolean).join(', '),item.topic,controller.signal);
-        additions.push(item);
-      }
+      const additions=createLocalPhotoItems(selected, previous?.topic || topic);
       if (previous) URL.revokeObjectURL(previous.url);
       updateImages([...images.filter(item => item.id !== replaceId), ...additions]);
+      if(home.address) {
+        const identity=[home.address,home.city,home.state,home.zip].filter(Boolean).join(', ');
+        void Promise.all(additions.map(async item => {
+          try {
+            const asset=await uploadHomeownerPhoto(item.file,identity,item.topic,controller.signal);
+            if(mounted.current && !controller.signal.aborted) updateImages(imageRef.current.map(row=>row.id===item.id?{...row,asset}:row));
+          } catch (uploadError) {
+            if(mounted.current && uploadError.name !== 'AbortError') setStorageWarning('Your photos are ready to analyze here, but could not be saved to the server. You can continue with this analysis.');
+          }
+        }));
+      }
     } catch (err) {
       if (mounted.current && err.name !== 'AbortError') setError(err.message);
     } finally { if (mounted.current) setBusy(''); }
@@ -162,9 +170,10 @@ export default function GuidedHomeWalk({ onApply, demo = false, home = {} }) {
     {!!visible.length && <h3 className="walkYourPhotos">Your photos</h3>}
     <div className="walkThumbnails">{visible.map(item => <figure key={item.id}><img src={item.url} alt={`${STEPS.find(s => s[0] === item.topic)[1]}: ${item.file.name}`} /><figcaption>{STEPS.find(s => s[0] === item.topic)[1]}</figcaption><div><button type="button" aria-label={`Remove ${STEPS.find(s => s[0] === item.topic)[1]} photo`} title="Remove photo" disabled={!!busy} onClick={() => remove(item.id)}><X size={16}/></button><button type="button" aria-label={`Retake ${STEPS.find(s => s[0] === item.topic)[1]} photo`} title="Retake photo" disabled={!!busy} onClick={() => { retake.current = item.id; photoInput.current.click(); }}><RotateCcw size={16}/></button></div></figure>)}</div>
     {error && <p role="alert" className="walkError">{error}</p>}
+    {storageWarning && <p role="status" className="walkStorageWarning">{storageWarning}</p>}
     {busy && <p role="status">{busy} <button type="button" onClick={() => operation.current?.abort()}>Cancel</button></p>}
-    <p className="walkDisclosure">PROCESS reviews your selected images with Mistral and opens your home details to check and correct the findings. The original video stays on your device.</p>
-    <button type="button" className="primaryButton walkProcessButton" disabled={!!busy || !(images.length+automatic.length)} onClick={analyze}>PROCESS</button>
+    <p className="walkDisclosure">Analyze selected photos reviews your images and opens your home details so you can check and correct the findings. The original video stays on your device.</p>
+    <button type="button" className="primaryButton walkProcessButton" disabled={!!busy || !(images.length+automatic.length)} onClick={analyze}>Analyze selected photos ({images.length+automatic.length})</button>
 
   </section>;
 }

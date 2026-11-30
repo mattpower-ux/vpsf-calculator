@@ -1,5 +1,16 @@
 export const MAX_PHOTOS = 12;
 export const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
+export function createLocalPhotoItems(files, topic, {
+  idFactory = () => crypto.randomUUID(),
+  urlFactory = file => URL.createObjectURL(file),
+} = {}) {
+  return Array.from(files || [], file => ({
+    id: idFactory(),
+    file,
+    topic,
+    url: urlFactory(file),
+  }));
+}
 export const STEPS = [
   ['kitchen', 'Kitchen appliances', 'Capture appliance fronts and readable model labels. Visible details are saved as review notes; efficiency requires readable labels.'],
   ['roof', 'Exterior roof', 'From the ground, capture roof covering and any solar panels. Never climb onto the roof.'],

@@ -43,8 +43,8 @@ export function pillarActionSummary(pillar,home={}) {
   break;
  case 'financial':
   add('maintenance',/^none$|basic/i,'Create a maintenance and replacement budget for this home’s roof, HVAC, and water heater.');
-  add('warranty',/standard/i,'Review the current equipment warranties and budget for repairs that are not covered.');
-  add('insurance',/likely/i,'Ask the insurer to confirm which installed protections qualify for discounts.');
+  add('warranty',/no active|unknown|standard/i,'Review warranties for major systems, confirm remaining buyer-transferable coverage, and budget for repairs that are not covered.');
+  add('insurance',/potential|inspection/i,'Send the wind-mitigation documentation to the insurer and confirm which installed protections qualify for discounts.');
   break;
  case 'community':
   add('transit',/^none$/i,'Identify nearby essential services and practical shared-ride options before planning daily trips.');

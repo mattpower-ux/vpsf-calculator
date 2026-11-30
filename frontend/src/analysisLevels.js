@@ -26,7 +26,7 @@ const FACT_FIELDS = `squareFeet yearBuilt homeType unitCount stories bedrooms ba
   moisture backup healthCert ventilation materials iaq daylighting carbonStrategy carbonConcrete structure
   waterStandard toilets bathroomFaucets showerheads leak reuse irrigation landscape pietim insurance warranty maintenance walkscore transit
   greenspace amenities bike`.split(/\s+/);
-const ADDITIONAL_FIELDS = ['extraInputs', 'photoObservations', 'photoReview', 'sourceNote', 'certifications'];
+const ADDITIONAL_FIELDS = ['extraInputs', 'warrantyRecords', 'photoObservations', 'photoReview', 'sourceNote', 'certifications'];
 const PUBLIC_SOURCES = /^(?:property record|public records?|rentcast|attom|county assessor|assessor|permit records?)(?:$|[\s:;/()-])/i;
 // Geographic evidence is field-specific: it must not qualify private equipment.
 const GEOGRAPHIC_SOURCES = /^(?:geographic risk|location risk|public geographic risk)(?:$|[\s:;/()-])/i;

@@ -3,6 +3,7 @@ import { ArrowRight } from 'lucide-react';
 import { AnalysisEvidence } from './AnalysisFlow.jsx';
 import { AnalysisDraft } from './AnalysisDraft.jsx';
 import { assessmentCompleteness, evidenceGroups } from './analysisCompleteness.js';
+import { InsuranceDetail, WarrantyDetail } from './FinancialRiskDetails.jsx';
 
 const factText = value => value && typeof value === 'object' ? (value.level || (value.value != null ? `${value.value} / 20` : 'Not available')) : value;
 const isRegional = key => ['wildfire','epaWalkability'].includes(key);
@@ -35,7 +36,7 @@ export function InclusiveEvidence({home,update,Field,options,onEvidence,onListin
         <p><strong>Helpful evidence:</strong> {group.description}</p>
         {unanswered.length>0 && <p><strong>Next:</strong> Find or confirm {unanswered.slice(0,3).map(f=>f.label.toLowerCase()).join(', ')}.</p>}
         {review.length>0 && <p>Check {review.map(f=>f.label.toLowerCase()).join(', ')} against labels, records, or your knowledge of the home.</p>}
-        <div className="evidenceFieldGrid">{group.fields.map(f=><React.Fragment key={f.key}>{isRegional(f.key) ? <p><strong>{f.label}:</strong> {factText(home[f.key]) || "Unavailable"} (location data)</p> : <Field label={f.label} help={f.help} value={home[f.key] ?? ''} onChange={value=>update(f.key,value)} options={options[f.key]}/>}</React.Fragment>)}</div>
+        <div className="evidenceFieldGrid">{group.fields.map(f=><React.Fragment key={f.key}>{group.id==='financial' && f.key==='insurance' ? <InsuranceDetail home={home} update={update} Field={Field} options={options}/> : group.id==='financial' && f.key==='warranty' ? <WarrantyDetail home={home} update={update}/> : isRegional(f.key) ? <p><strong>{f.label}:</strong> {factText(home[f.key]) || "Unavailable"} (location data)</p> : <Field label={f.label} help={f.help} value={home[f.key] ?? ''} onChange={value=>update(f.key,value)} options={options[f.key]}/>}</React.Fragment>)}</div>
         {group.id==='carbon' && <details className="documentationNote"><summary>What documentation counts?</summary><p>Environmental Product Declarations (EPDs), material specifications, invoices, and builder records can document lower-carbon choices. A whole-building carbon comparison may also use a recognized benchmark, such as one from the Carbon Leadership Forum (CLF).</p></details>}
       </details>;
     })}</div>

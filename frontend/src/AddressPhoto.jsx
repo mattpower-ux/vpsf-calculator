@@ -5,6 +5,8 @@ import demoExterior from './assets/demo-california-exterior.png';
 import './addressPhoto.css';
 import ExteriorPhotoDialog from './ExteriorPhotoDialog.jsx';
 import CertificationGateway from './CertificationGateway.jsx';
+import ListingGateway from './ListingGateway.jsx';
+import { analysisGatewayInitialState, analysisGatewayReducer } from './listingGateway.js';
 import { analysisLevelLabel } from './analysisLevels.js';
 import { analysisEntryReducer, analysisLevelDetails } from './analysisEntryFlow.js';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
@@ -12,7 +14,7 @@ import { ArrowLeft, ArrowRight } from 'lucide-react';
 export default function AddressPhoto({ address, searchRequest, flow, onFlowAction, onChooseLevel, certificationCatalog, busy = false }) {
   const filterId = useId().replace(/:/g, "");
   const [editing,setEditing] = useState(false);
-  const [pendingLevel,setPendingLevel] = useState(null);
+  const [gateway,dispatchGateway] = React.useReducer(analysisGatewayReducer,analysisGatewayInitialState);
   const [remote, setRemote] = useState(null), [local, setLocal] = useState(null);
   const [error, setError] = useState('');
   const demo = isPresentationAddress(address);
@@ -43,7 +45,7 @@ export default function AddressPhoto({ address, searchRequest, flow, onFlowActio
   const imageFailed = () => { setRemote(null); setLocal(null); setError('This photo could not be displayed. Please choose another.'); };
   const confirmLevel = level => {
     const next = analysisEntryReducer(flow, {type:'confirm-level', level});
-    if (next.confirmed === level) setPendingLevel(level);
+    if (next.confirmed === level) dispatchGateway({type:'choose-analysis',level});
   };
   return <section className="addressPhoto analysisChoices" aria-label={flow.page === 'depth' ? 'Depth of Scoring Desired' : 'Start the Calculation'} aria-busy={busy}>
     <svg width="0" height="0" aria-hidden="true" className="sketchFilters"><defs>
@@ -105,14 +107,21 @@ export default function AddressPhoto({ address, searchRequest, flow, onFlowActio
               <section><h4>Pros</h4><ul>{analysisLevelDetails[level].pros.map(result => <li key={result}>{result}</li>)}</ul></section>
               <section><h4>Cons</h4><ul>{analysisLevelDetails[level].cons.map(result => <li key={result}>{result}</li>)}</ul></section>
             </div>
-            <button type="button" className="primaryButton" disabled={busy} onClick={() => setPendingLevel(level)}>{busy ? 'Loading…' : `Start ${label.replace(/^\d+\.\s*/, "")} Analysis`} <ArrowRight size={18}/></button>
+            <button type="button" className="primaryButton" disabled={busy} onClick={() => dispatchGateway({type:'choose-analysis',level})}>{busy ? 'Loading…' : `Start ${label.replace(/^\d+\.\s*/, "")} Analysis`} <ArrowRight size={18}/></button>
           </div>
         </article>)}
       </div>
       {busy && <p role="status">Loading the available property information…</p>}
     </>}
     {editing && <ExteriorPhotoDialog onClose={()=>setEditing(false)} onUse={image=>{setError('');setLocal({address,image});setEditing(false);}}/>}
-    {pendingLevel && <CertificationGateway level={pendingLevel} catalogState={certificationCatalog} onCancel={()=>setPendingLevel(null)} onContinue={selection => onChooseLevel(pendingLevel,selection)}/>}
+    {gateway.stage === 'certification' && <CertificationGateway level={gateway.level} catalogState={certificationCatalog} onCancel={()=>dispatchGateway({type:'reset'})} onContinue={selection => dispatchGateway({type:'choose-certification',selection})}/>}
+    {gateway.stage === 'listing' && (
+      <ListingGateway onBack={()=>dispatchGateway({type:'back-to-certification'})} onContinue={listing => {
+        const ready = analysisGatewayReducer(gateway,{type:'finish-listing',listing});
+        dispatchGateway({type:'finish-listing',listing});
+        onChooseLevel(ready.level,ready.certification,ready.listing?.facts || null);
+      }}/>
+    )}
     {error && <p role="alert">{error}</p>}
   </section>;
 }

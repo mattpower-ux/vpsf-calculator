@@ -1,4 +1,5 @@
 from app.schemas import PropertyInput
+from app.scoring.financial_risk import insurance_points, warranty_points
 from app.scoring.wildfire import wildfire_adjustment, wildfire_explanation
 
 PILLAR_MAX = {
@@ -121,9 +122,10 @@ def score_home(home: PropertyInput) -> dict[str, int]:
         "35–40%": 25,
         "> 40%": 10,
     }.get(home.pietim, 40)
-    if _contains(home.insurance, "Verified"):
-        financial += 15
-    if _contains(home.warranty, "Long"):
+    financial += insurance_points(home.insurance)
+    if home.warrantyRecords:
+        financial += warranty_points([record.model_dump() for record in home.warrantyRecords])
+    elif _contains(home.warranty, "Long"):
         financial += 15
     if _contains(home.maintenance, "Model"):
         financial += 10

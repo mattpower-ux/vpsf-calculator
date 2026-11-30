@@ -1,6 +1,7 @@
 import React from "react";
 import { ArrowRight, Check } from "lucide-react";
 import { assessmentCompleteness, evidenceGroups } from "./analysisCompleteness.js";
+import { InsuranceDetail, WarrantyDetail } from './FinancialRiskDetails.jsx';
 
 const REGIONAL_FIELDS = new Set(["epaWalkability"]);
 
@@ -27,7 +28,11 @@ export default function DesktopPillarWizard({ home, update, Field, options, acti
     </header>
 
     <div className="desktopPillarFields">
-      {group.fields.filter(field => field.key !== "wildfire").map(field => REGIONAL_FIELDS.has(field.key)
+      {group.fields.filter(field => field.key !== "wildfire").map(field => group.id === 'financial' && field.key === 'insurance'
+        ? <InsuranceDetail key={field.key} home={home} update={update} Field={Field} options={options}/>
+        : group.id === 'financial' && field.key === 'warranty'
+        ? <WarrantyDetail key={field.key} home={home} update={update}/>
+        : REGIONAL_FIELDS.has(field.key)
         ? <div className="desktopRegionalField" key={field.key}><strong>{field.label}</strong><span>{regionalValue(home[field.key])}</span><small>Location data</small></div>
         : <Field key={field.key} label={field.label} help={field.help} value={home[field.key] ?? ""} onChange={value => update(field.key, value)} options={options[field.key]}/>
       )}

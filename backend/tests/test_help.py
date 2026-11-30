@@ -97,7 +97,7 @@ def test_program_catalog_search_covers_all_eight_families_without_promising_scor
 
 def test_help_archive_search_explains_local_history_and_existing_navigation():
     guide = get_help_response("/api/help/guide").json()
-    assert len([entry for entry in guide["topics"] if not entry.get("faq")]) == 23
+    assert len([entry for entry in guide["topics"] if not entry.get("faq")]) >= 27
     for query in ["ARCHIVE", "saved evaluations", "download PDF", "product recommendations", "unsaved searches"]:
         response = get_help_response("/api/help/search", params={"q": query})
         assert response.status_code == 200
@@ -119,3 +119,38 @@ def test_help_restart_search_explains_demo_default_and_explicit_archive_reopenin
     content = " ".join(section["text"] for section in entry["sections"]).lower()
     for term in ["opening", "restart", "california demo", "explicitly reopen"]:
         assert term in content
+
+
+def test_help_covers_the_current_entry_import_and_results_workflow():
+    entries = {entry["id"]: entry for entry in guide_entries()}
+    faqs = {entry["id"] for entry in faq_entries()}
+    for faq_id in ["listing-imports", "assessment-completeness", "saving-results"]:
+        assert faq_id in faqs
+
+    workflow = str(entries["calculator-workflow"])
+    for term in ["certification", "real estate listing", "Basic", "Superior"]:
+        assert term.lower() in workflow.lower()
+
+    results = str(entries["results-next-steps"])
+    for term in ["Help Me Improve this Score", "Future Cost Liability", "Learn More About These Metrics"]:
+        assert term in results
+
+
+def test_help_climate_and_device_guidance_matches_current_calculator():
+    entries = {entry["id"]: entry for entry in guide_entries()}
+    climate = str(entries["climate-and-risk"])
+    for term in ["wildfire", "flooding", "superstorms", "seismic"]:
+        assert term in climate.lower()
+    devices = str(entries["device-views"])
+    for term in ["desktop", "phone", "PWA", "install"]:
+        assert term.lower() in devices.lower()
+
+
+def test_help_uses_current_names_and_does_not_promise_unbuilt_cloud_saves():
+    content = str(guide_entries())
+    assert "Future Cost Exposure" not in content
+    assert "homeâ€™s" not in content
+    assert "Future Cost Liability" in content
+    saving = next(entry for entry in guide_entries() if entry["id"] == "saving-results")
+    assert "this browser" in str(saving).lower()
+    assert "cloud" not in str(saving).lower()

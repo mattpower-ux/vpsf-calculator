@@ -24,10 +24,14 @@ test("desktop shell collapses rails and honors reduced motion", () => {
   assert.match(styles, /prefers-reduced-motion:reduce/);
 });
 
-test("score review and improvement path remain connected to existing screens", () => {
+test("score review actions remain connected to recommendations, costs, and metrics", () => {
   const source = app();
-  assert.match(source, /How Can I Improve this Score\?/);
+  assert.match(source, /Help Me Improve this Score/);
+  assert.match(source, /Future Cost Liability/);
+  assert.match(source, /Learn More About These Metrics/);
   assert.match(source, /setScreen\(6\)/);
+  assert.match(source, /setScreen\(18\)/);
+  assert.match(source, /setScreen\(5\)/);
   assert.match(source, /setScreen\(13\)/);
   assert.match(source, /Return to Products/);
 });

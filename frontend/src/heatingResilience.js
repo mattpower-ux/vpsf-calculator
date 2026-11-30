@@ -9,7 +9,7 @@ export const heatingResilienceOptions = {
   hydronicSource: ["Unknown", "Heating Oil", "Natural Gas", "Propane", "Electric Resistance", "Air-to-Water Heat Pump", "Ground-Source Heat Pump"],
   wildfireMitigation: ["Unknown", "None", "Defensible Space", "Ember-Resistant Vents", "Ember Hardening + Defensible Space"],
   temperatureProtection: ["Unknown", "None", "Air Sealing", "Insulation Upgrade", "Air Sealing + Insulation"],
-  windProtection: ["Unknown", "None", "Rated Opening Protection", "Engineered Continuous Load Path", "FEMA / ICC Safe Room"]
+  windProtection: ["Unknown", "None", "Third nail roof-to-wall connection", "Roof clips / straps / wraps", "Rated Opening Protection", "Engineered Continuous Load Path", "FEMA / ICC Safe Room"]
 };
 
 export function assessmentImprovements(result) {

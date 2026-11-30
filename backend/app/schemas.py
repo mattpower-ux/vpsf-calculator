@@ -33,6 +33,16 @@ class WalkabilityEvidence(BaseModel):
     retrievedAt: str | None = None
 
 
+class WarrantyRecord(BaseModel):
+    system: str = Field(min_length=1,max_length=80)
+    status: Literal["active","expired","unknown"] = "unknown"
+    remainingYears: float = Field(default=0,ge=0,le=100)
+    coverage: Literal["parts-labor","workmanship","product","parts","performance","unknown"] = "unknown"
+    transferability: Literal["verified","unknown","no"] = "unknown"
+    proration: Literal["nonprorated","prorated","unknown"] = "unknown"
+    documented: bool = False
+
+
 class FieldProvenance(BaseModel):
     origin: Literal["user-confirmed", "imported", "inferred", "unknown", "demo-assumption"] = "unknown"
     source: str = Field(default="", max_length=300)
@@ -110,6 +120,7 @@ class PropertyInput(BaseModel):
     pietim: str = "30-35%"
     insurance: str = "None / Unknown"
     warranty: str = "Unknown"
+    warrantyRecords: list[WarrantyRecord] = Field(default_factory=list,max_length=20)
     maintenance: str = "None"
     walkscore: str = "Unknown"
     transit: str = "None / Unknown"

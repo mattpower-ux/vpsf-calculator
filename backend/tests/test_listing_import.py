@@ -71,6 +71,63 @@ def test_endpoint_returns_review_facts(client, monkeypatch):
     assert response.headers['cache-control'] == 'no-store'
 
 
+def test_zillow_tool_rows_are_reduced_to_supported_review_facts():
+    payload = {'rows': [{
+        'streetAddress': '30 60th St', 'city': 'Yankeetown', 'state': 'FL', 'zipcode': '34498',
+        'livingArea': 1724, 'yearBuilt': 1968, 'bedrooms': 3, 'bathrooms': 2,
+        'zestimate': 999999, 'photos': ['https://example.test/private.jpg'],
+    }]}
+    assert listing.parse_zillow_tool(payload) == {
+        'address': '30 60th St', 'city': 'Yankeetown', 'state': 'FL', 'zip': '34498',
+        'squareFeet': '1724', 'yearBuilt': '1968', 'bedrooms': '3', 'bathrooms': '2',
+    }
+
+
+def test_zillow_url_extracts_an_address_only_fallback():
+    url = 'https://www.zillow.com/homedetails/30-60th-St-Yankeetown-FL-34498/45636233_zpid/'
+    assert listing.address_from_zillow_url(url) == '30 60th St, Yankeetown, FL 34498'
+
+
+def test_redfin_url_extracts_the_same_property_address():
+    url = 'https://www.redfin.com/FL/Yankeetown/30-60th-St-34498/home/139457073'
+    assert listing.address_from_listing_url('redfin', url) == '30 60th St, Yankeetown, FL 34498'
+
+
+def test_realtor_url_extracts_a_standard_property_address():
+    url = 'https://www.realtor.com/realestateandhomes-detail/30-60th-St_Yankeetown_FL_34498_M12345-67890'
+    assert listing.address_from_listing_url('realtor', url) == '30 60th St, Yankeetown, FL 34498'
+
+
+def test_crawl4ai_scrape_payload_exposes_only_bounded_html():
+    assert listing.crawl4ai_html({'data': {'html': page()}}).startswith('<html>')
+    assert listing.crawl4ai_html({'data': {'html': 'x' * (listing.MAX_BYTES + 1)}}) == ''
+
+
+def test_other_listing_fallback_rejects_a_nearby_property():
+    url = 'https://www.redfin.com/FL/Yankeetown/30-60th-St-34498/home/139457073'
+    payload = listing.listing_fallback_payload(
+        {'address': '32 60th St', 'city': 'Yankeetown', 'state': 'FL', 'zip': '34498'},
+        'redfin', url,
+    )
+    assert payload['facts'] == {}
+    assert payload['suggestedAddress'] == '30 60th St, Yankeetown, FL 34498'
+
+
+def test_blocked_zillow_page_uses_configured_tool_facts():
+    url = 'https://www.zillow.com/homedetails/30-60th-St-Yankeetown-FL-34498/45636233_zpid/'
+    data = listing.zillow_fallback_payload(
+        {'address': '30 60th St', 'city': 'Yankeetown', 'state': 'FL', 'zip': '34498'}, url)
+    assert data['facts']['address'] == '30 60th St'
+    assert 'crawl4ai' not in data['sourceNote'].lower()
+
+
+def test_blocked_zillow_page_returns_reviewable_address_when_tool_has_no_facts():
+    url = 'https://www.zillow.com/homedetails/30-60th-St-Yankeetown-FL-34498/45636233_zpid/'
+    data = listing.zillow_fallback_payload({}, url)
+    assert data['facts'] == {}
+    assert data['suggestedAddress'] == '30 60th St, Yankeetown, FL 34498'
+
+
 def mocked_download(monkeypatch, responses):
     calls = []
     monkeypatch.setattr(listing, 'public_destination', lambda url: ('www.zillow.com', '93.184.216.34', '/home'))

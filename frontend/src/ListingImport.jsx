@@ -24,7 +24,13 @@ export default function ListingImport({source='mls',onApply}) {
     try {
       const result=await importListing({source,url:url.trim(),listingId:listingId.trim(),market:market.trim()});
       const found=Object.fromEntries(Object.entries(result.facts || {}).filter(([key,value])=>labels[key] && value !== null && String(value).trim()).map(([key,value])=>[key,String(value)]));
-      if (!Object.keys(found).length) throw new Error('No home details were available. Enter the address below or upload a listing sheet.');
+      if (result.suggestedAddress) setAddress(result.suggestedAddress);
+      if (!Object.keys(found).length) {
+        setError(result.suggestedAddress
+          ? 'The listing details are temporarily unavailable, but we recovered the property address below so you can continue.'
+          : 'No home details were available. Enter the address below or upload a listing sheet.');
+        return;
+      }
       setFacts(found);
     } catch(err) {setError(err.message || 'The listing could not be imported.');}
     finally {setBusy(false);}

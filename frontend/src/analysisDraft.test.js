@@ -57,6 +57,13 @@ test('custom scoring scalars survive save and resume without coercion', () => {
   assert.deepEqual(input.extraInputs, extraInputs);
 });
 
+test('system warranty records survive draft save as bounded records', () => {
+  const store=storage();
+  const warrantyRecords=Array.from({length:8},(_,index)=>({system:`System ${index}`,status:'active',remainingYears:10,coverage:'parts-labor',transferability:'verified',proration:'nonprorated',documented:true}));
+  saveAnalysisDraft({...home(),warrantyRecords},store);
+  assert.deepEqual(loadAnalysisDraft(store).home.warrantyRecords,warrantyRecords);
+});
+
 test('custom scoring dictionary drops unsafe keys, nested data and invalid scalars', () => {
   const store = storage();
   const extraInputs = Object.fromEntries([

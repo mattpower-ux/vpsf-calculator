@@ -32,7 +32,8 @@ export const evidenceGroups = Object.freeze([
   ]),
   group('financial', 'Financial Risk', 'Household costs, insurance documents, warranties, and maintenance plans help show how manageable and predictable this home may be to own.', [
     ['pietim','How much of your household income goes toward owning this home?','Include mortgage payments, energy bills, property taxes, home insurance, and maintenance. Estimate the percentage of your gross monthly household income.'],
-    ['insurance','Insurance'], ['warranty','Warranty'], ['maintenance','Maintenance plan']
+    ['insurance','Insurance discount status','Use policy documents or a qualified mitigation inspection. Features may indicate eligibility but do not confirm a discount.'],
+    ['warranty','System warranties','Record active warranties by system, including remaining term, transferability, coverage, proration, and documentation.'], ['maintenance','Maintenance plan']
   ]),
   group('community', 'Community and Mobility', 'Official accessibility data, transit information, neighborhood records, and documented amenities help describe community access.', [
     ['epaWalkability','EPA walkability evidence'], ['walkscore','Walk Score'], ['transit','Transit and services'],

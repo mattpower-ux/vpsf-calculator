@@ -4,6 +4,7 @@ from pydantic import BaseModel, Field, field_validator, model_validator
 
 from app.schemas import PropertyInput
 from app.scoring.wildfire import wildfire_adjustment
+from app.scoring.financial_risk import insurance_points, warranty_points
 
 
 PILLARS = ("energy", "water", "health", "resilience", "carbon", "financial", "community")
@@ -145,6 +146,16 @@ def factor_points(home: PropertyInput, factor: Factor) -> int:
 
 def evaluate_model(home: PropertyInput, model: ScoreModel) -> dict[str, int]:
     scores = {pillar: 0 for pillar in PILLARS}
+    matched_insurance_factor = False
     for factor in model.factors:
-        scores[factor.pillar] += factor_points(home, factor)
+        points = factor_points(home, factor)
+        scores[factor.pillar] += points
+        if factor.field == "insurance" and points:
+            matched_insurance_factor = True
+    # Existing published models predate the inspection-level option. Keep those
+    # models useful without overriding an explicit insurance rule in newer ones.
+    if not matched_insurance_factor and insurance_points(home.insurance) == 8:
+        scores["financial"] += 8
+    if home.warrantyRecords:
+        scores["financial"] += warranty_points([record.model_dump() for record in home.warrantyRecords])
     return {pillar: max(0, min(model.pillars[pillar], points)) for pillar, points in scores.items()}

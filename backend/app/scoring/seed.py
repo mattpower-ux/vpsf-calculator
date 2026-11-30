@@ -62,6 +62,7 @@ def seed_model_v1() -> ScoreModel:
         "35-40%": 25, "35–40%": 25, "> 40%": 10,
     }, 40)
     add("insurance", "Verified insurance", "financial", "insurance", "contains", 15, "Verified")
+    add("insurance_inspection", "Documented wind-mitigation inspection", "financial", "insurance", "contains", 8, "inspection")
     add("warranty", "Long warranty", "financial", "warranty", "contains", 15, "Long")
     add("maintenance", "Maintenance model", "financial", "maintenance", "contains", 10, "Model")
     add("leak_financial", "Automatic leak protection", "financial", "leak", "contains", 10, "Auto")

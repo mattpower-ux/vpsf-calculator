@@ -89,3 +89,12 @@ test("Help answers, search results, and manual chapters render the same structur
   assert.match(source, /<GuideEntryBody entry=\{results\[0\]\}/);
   assert.match(source, /<GuideEntryBody entry=\{chapter\}/);
 });
+
+test("the field guide includes current workflow, risk, saving, and device chapters", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const topics = JSON.parse(await readFile(new URL("../../backend/app/data/help_guide.json", import.meta.url), "utf8"));
+  const ids = new Set(manualChapters({ topics }).map(({ id }) => id));
+  for (const id of ["listing-import-workflow", "assessment-completeness-guide", "results-next-steps", "historical-reports", "device-views"]) {
+    assert.ok(ids.has(id), `${id} must be reachable in the Full Guide`);
+  }
+});

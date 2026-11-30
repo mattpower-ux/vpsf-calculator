@@ -7,19 +7,21 @@ import asyncio
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 import http.client
+import httpx
 import json
 import re
 import socket
 from threading import BoundedSemaphore, Timer, Event
 import time
 from typing import Literal
-from urllib.parse import urljoin, urlsplit
+from urllib.parse import unquote, urljoin, urlsplit
 
 from bs4 import BeautifulSoup
 from fastapi import APIRouter, HTTPException
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field
 
+from app.config import get_settings
 from app.ocr.document_urls import public_destination, PinnedHTTPSConnection
 
 router = APIRouter(tags=['listing-import'])
@@ -28,6 +30,8 @@ DEADLINE = 20
 DOMAINS = {'zillow': 'zillow.com', 'realtor': 'realtor.com', 'redfin': 'redfin.com'}
 HOME_TYPES = {'SingleFamilyResidence', 'House', 'Apartment', 'Residence', 'Accommodation'}
 FALLBACK = 'This public listing could not be read. Enter the address manually or upload listing documents. Login and CAPTCHA pages are not supported.'
+CRAWL4AI_ZILLOW_URL = 'https://api.crawl4ai.com/tools/zillow-property'
+CRAWL4AI_SCRAPE_URL = 'https://api.crawl4ai.com/tools/scrape'
 _pool = ThreadPoolExecutor(max_workers=4, thread_name_prefix='listing-import')
 _slots = BoundedSemaphore(4)
 
@@ -229,6 +233,136 @@ def parse_listing(html):
     return merged
 
 
+def parse_zillow_tool(payload):
+    if not isinstance(payload, dict):
+        return {}
+    rows = payload.get('rows')
+    if not isinstance(rows, list) and isinstance(payload.get('data'), dict):
+        rows = payload['data'].get('rows')
+    if not isinstance(rows, list) or not rows or not isinstance(rows[0], dict):
+        return {}
+    row = rows[0]
+    address = row.get('address') if isinstance(row.get('address'), dict) else row
+    facts = {}
+    for source, target in [('streetAddress', 'address'), ('city', 'city'), ('state', 'state'), ('zipcode', 'zip')]:
+        value = text_value(address.get(source))
+        if value:
+            facts[target] = value
+    if 'address' not in facts:
+        return {}
+    for source, target, minimum, maximum, integer in [
+        ('livingArea', 'squareFeet', 100, 1000000, False),
+        ('yearBuilt', 'yearBuilt', 1600, datetime.now(timezone.utc).year + 5, True),
+        ('bedrooms', 'bedrooms', 0, 100, True),
+        ('bathrooms', 'bathrooms', 0, 100, False),
+    ]:
+        value = number(row.get(source), minimum, maximum, integer)
+        if value is not None:
+            facts[target] = value
+    return facts
+
+
+def address_from_zillow_url(url):
+    try:
+        parsed = urlsplit(url)
+        parts = [unquote(part) for part in parsed.path.split('/') if part]
+        index = parts.index('homedetails')
+        tokens = [token for token in parts[index + 1].split('-') if token]
+    except (ValueError, IndexError):
+        return ''
+    if len(tokens) < 5 or not re.fullmatch(r'[A-Za-z]{2}', tokens[-2]) or not re.fullmatch(r'\d{5}(?:\d{4})?', tokens[-1]):
+        return ''
+    suffixes = {'st', 'street', 'rd', 'road', 'ave', 'avenue', 'dr', 'drive', 'ln', 'lane', 'ct', 'court', 'blvd', 'boulevard', 'way', 'pl', 'place', 'trl', 'trail', 'pkwy', 'parkway', 'cir', 'circle', 'hwy', 'highway'}
+    street_end = next((position for position, token in enumerate(tokens[:-2]) if token.casefold() in suffixes), None)
+    if street_end is None or street_end + 1 >= len(tokens) - 2:
+        return ''
+    street = ' '.join(tokens[:street_end + 1])
+    city = ' '.join(tokens[street_end + 1:-2])
+    return f'{street}, {city}, {tokens[-2].upper()} {tokens[-1]}' if street and city else ''
+
+
+def address_from_listing_url(source, url):
+    if source == 'zillow':
+        return address_from_zillow_url(url)
+    try:
+        parts = [unquote(part) for part in urlsplit(url).path.split('/') if part]
+        if source == 'redfin':
+            state, city, slug = parts[0], parts[1], parts[2]
+            tokens = [token for token in slug.split('-') if token]
+            if not re.fullmatch(r'[A-Za-z]{2}', state) or not re.fullmatch(r'\d{5}', tokens[-1]):
+                return ''
+            return f"{' '.join(tokens[:-1])}, {city.replace('-', ' ')}, {state.upper()} {tokens[-1]}"
+        if source == 'realtor':
+            index = parts.index('realestateandhomes-detail')
+            tokens = parts[index + 1].split('_')
+            if len(tokens) < 4 or not re.fullmatch(r'[A-Za-z]{2}', tokens[-3]) or not re.fullmatch(r'\d{5}', tokens[-2]):
+                return ''
+            return f"{tokens[0].replace('-', ' ')}, {tokens[-4].replace('-', ' ')}, {tokens[-3].upper()} {tokens[-2]}"
+    except (ValueError, IndexError):
+        return ''
+    return ''
+
+
+async def crawl4ai_zillow_facts(url):
+    key = str(getattr(get_settings(), 'crawl4ai_api_key', '') or '').strip()
+    if not key:
+        return {}
+    headers = {'Accept': 'application/json', 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + key}
+    try:
+        async with httpx.AsyncClient(timeout=httpx.Timeout(10, connect=4), follow_redirects=False, trust_env=False) as client:
+            response = await client.post(CRAWL4AI_ZILLOW_URL, headers=headers, json={'home': url})
+            response.raise_for_status()
+            if len(response.content) > 512 * 1024:
+                return {}
+            return parse_zillow_tool(response.json())
+    except (httpx.HTTPError, ValueError, json.JSONDecodeError):
+        return {}
+
+
+def crawl4ai_html(payload):
+    if not isinstance(payload, dict):
+        return ''
+    value = payload.get('data') if isinstance(payload.get('data'), dict) else payload
+    html = value.get('html') if isinstance(value, dict) else None
+    return html if isinstance(html, str) and len(html.encode('utf-8')) <= MAX_BYTES else ''
+
+
+async def crawl4ai_listing_facts(url):
+    key = str(getattr(get_settings(), 'crawl4ai_api_key', '') or '').strip()
+    if not key:
+        return {}
+    headers = {'Accept': 'application/json', 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + key}
+    try:
+        async with httpx.AsyncClient(timeout=httpx.Timeout(30, connect=5), follow_redirects=False, trust_env=False) as client:
+            response = await client.post(CRAWL4AI_SCRAPE_URL, headers=headers, json={
+                'url': url, 'format': 'html', 'parse': ['metadata'], 'timeout': 30,
+            })
+            response.raise_for_status()
+            if len(response.content) > MAX_BYTES:
+                return {}
+            html = crawl4ai_html(response.json())
+            return parse_listing(html) if html else {}
+    except (httpx.HTTPError, ValueError, json.JSONDecodeError, HTTPException):
+        return {}
+
+
+def listing_fallback_payload(facts, source, url):
+    suggested = address_from_listing_url(source, url)
+    if facts:
+        found = ', '.join(filter(None, [facts.get('address'), facts.get('city'), facts.get('state'), facts.get('zip')]))
+        if suggested and re.sub(r'[^a-z0-9]', '', found.casefold()) != re.sub(r'[^a-z0-9]', '', suggested.casefold()):
+            facts = {}
+    return {
+        'facts': facts,
+        'sourceNote': 'Extracted from a public listing data service. Review every field; no score has changed.',
+        **({'suggestedAddress': suggested} if not facts and suggested else {}),
+    }
+
+
+def zillow_fallback_payload(facts, url):
+    return listing_fallback_payload(facts, 'zillow', url)
+
+
 @router.post('/api/listing-import')
 async def listing_import(payload: ListingRequest):
     url = payload.url.strip()
@@ -247,8 +381,15 @@ async def listing_import(payload: ListingRequest):
     # Keep the slot until the worker actually ends, even after timeout/disconnect.
     future.add_done_callback(lambda _: _slots.release())
     try:
-        html = await asyncio.wait_for(asyncio.wrap_future(future), timeout=DEADLINE + 1)
+        try:
+            html = await asyncio.wait_for(asyncio.wrap_future(future), timeout=DEADLINE + 1)
+            facts = parse_listing(html)
+            note = 'Extracted from public listing JSON-LD. Review every field; bathroom totals follow the listing data. No score has changed.'
+        except (TimeoutError, HTTPException):
+            if payload.source not in DOMAINS:
+                raise unavailable() from None
+            facts = await (crawl4ai_zillow_facts(url) if payload.source == 'zillow' else crawl4ai_listing_facts(url))
+            return JSONResponse(listing_fallback_payload(facts, payload.source, url), headers={'Cache-Control': 'no-store'})
+        return JSONResponse({'facts': facts, 'sourceNote': note}, headers={'Cache-Control': 'no-store'})
     except TimeoutError:
         raise unavailable() from None
-    facts = parse_listing(html)
-    return JSONResponse({'facts': facts, 'sourceNote': 'Extracted from public listing JSON-LD. Review every field; bathroom totals follow the listing data. No score has changed.'}, headers={'Cache-Control': 'no-store'})

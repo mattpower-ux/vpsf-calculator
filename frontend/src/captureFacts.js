@@ -75,12 +75,13 @@ export function applyCapturedFacts(current, facts, fresh = false, photoReview) {
   let home = fresh ? Object.fromEntries(Object.entries(current).map(([key, value]) => [key, typeof value === 'string' ? 'Unknown' : null])) : { ...current };
   if (fresh) {
     for (const key of ['address', 'city', 'state', 'zip', 'squareFeet', 'yearBuilt', 'bedrooms', 'bathrooms', 'lotSize', 'climateZone']) home[key] = '';
-    home.provenance = {}; home.extraInputs = {}; home.photoObservations = {};
+    home.provenance = {}; home.extraInputs = {}; home.warrantyRecords = []; home.photoObservations = {};
     home.homeType = 'Single Family Detached'; home.occupancy = 'Owner Occupied'; home.stories = '1';
   }
   const moved = facts.address && facts.address !== current.address;
   if (moved || fresh) {
     home.certifications = [];
+    home.warrantyRecords = [];
     home.latitude = null; home.longitude = null; home.wildfire = null; home.epaWalkability = null;
     home.city = ''; home.state = ''; home.zip = ''; home.climateZone = '';
     home.sourceNote = 'Review the address and home details before scoring.';

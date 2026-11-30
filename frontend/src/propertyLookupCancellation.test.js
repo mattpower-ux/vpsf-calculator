@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
+import { mergeListingFacts } from './listingGateway.js';
 
 const source = readFileSync(new URL('./App.jsx', import.meta.url), 'utf8');
 const deferred = () => {
@@ -23,6 +24,7 @@ function mount(overrides = {}, propOverrides = {}) {
     presentationAddress:'Demo address', isPresentationAddress: address => address === 'Demo address',
     savedMatchForAddress:()=>null, parseAddressParts:address=>({address}),
     demoProperties:[{}], prepareAnalysisHome:home=>home, importedHome:home=>home,
+    mergeListingFacts,
     homeWithCertificationChoice:(home,programId)=>programId ? {...home,certifications:[{programId}]} : home,
     analysisRoute:()=>1, homeFromExistingScan:address=>({address}),
     savedPropertyToHomeForEnteredAddress:home=>home, formatSavedAddress:home=>home.address,

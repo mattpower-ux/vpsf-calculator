@@ -31,19 +31,19 @@
     "title": "How the calculator works",
     "question": "How does the VPSF calculator work?",
     "category": "Getting Started",
-    "body": "Enter an address, choose an analysis level, then review the available home details.",
+    "body": "Enter an address, choose Basic or Superior, then answer the optional certification and real estate listing questions.",
     "sections": [
       {
         "heading": "Choose depth",
         "text": "Basic uses available records. Superior supports a fuller review with documents, photos, and homeowner-confirmed details."
       },
       {
-        "heading": "Confirm",
-        "text": "Correct facts, review supporting evidence, and generate your score. More detail can raise or lower it."
+        "heading": "Add known evidence",
+        "text": "A recognized certification or public listing can fill supported details. Review every imported or inferred answer before scoring."
       },
       {
-        "heading": "Explore",
-        "text": "My Scores opens results. Menu links to recommendations, learning, products, and sharing."
+        "heading": "Review and explore",
+        "text": "Correct facts, generate the score, then choose improvements, future cost liability, or explanations of the metrics."
       }
     ],
     "keywords": [
@@ -149,6 +149,66 @@
     "faq": true
   },
   {
+    "id": "listing-imports",
+    "title": "Using an existing real estate listing",
+    "question": "Can the calculator use an existing real estate listing?",
+    "category": "Property Data",
+    "body": "Yes. After the certification question, choose Yes and identify the public listing before analysis begins.",
+    "sections": [
+      {
+        "heading": "Supported services",
+        "text": "Choose MLS, Zillow, Realtor.com, or Redfin, then enter a public URL or listing number. Public URLs work best."
+      },
+      {
+        "heading": "Review and fallback",
+        "text": "Imported facts still require review. Login, CAPTCHA, blocked, or unavailable listings can be skipped without stopping the assessment."
+      }
+    ],
+    "keywords": ["listing", "MLS", "Zillow", "Realtor.com", "Redfin", "URL", "listing number", "CAPTCHA"],
+    "screen": 0,
+    "faq": true
+  },
+  {
+    "id": "assessment-completeness",
+    "title": "Score versus assessment completeness",
+    "question": "Why can I generate a score when some home details are unanswered?",
+    "category": "Results",
+    "body": "Completeness measures how much evidence is available. It is separate from the home's VPSF performance score.",
+    "sections": [
+      {
+        "heading": "Unanswered details",
+        "text": "Unknown fields remain visible and do not block scoring. They may reduce confidence or leave upgrade opportunities unconfirmed."
+      },
+      {
+        "heading": "Better evidence",
+        "text": "Records, certifications, listings, documents, photos, and homeowner answers can raise or lower the score by changing supported facts."
+      }
+    ],
+    "keywords": ["completeness", "unanswered", "documented", "needs review", "confidence", "score"],
+    "screen": 3,
+    "faq": true
+  },
+  {
+    "id": "saving-results",
+    "title": "Saving an analysis",
+    "question": "How do I save my VPSF analysis?",
+    "category": "Results",
+    "body": "Save Draft keeps an unfinished assessment on this device. Completed scores are added to My Scores → Archive in this browser.",
+    "sections": [
+      {
+        "heading": "Reopen",
+        "text": "Open Archive to review, edit, or remove a completed evaluation. Generate a new score after changing details."
+      },
+      {
+        "heading": "Keep or share",
+        "text": "Download the Report Card PDF for a portable copy. Clearing browser data can remove locally saved drafts and evaluations."
+      }
+    ],
+    "keywords": ["save", "draft", "archive", "My Scores", "browser", "device", "PDF", "reopen"],
+    "screen": 31,
+    "faq": true
+  },
+  {
     "id": "address-and-records",
     "title": "Address and public records",
     "category": "Property Data",
@@ -222,15 +282,15 @@
     "id": "evidence-and-documents",
     "title": "What counts as evidence",
     "category": "Property Data",
-    "body": "Documents and photos suggest details for your review.",
+    "body": "Documents and photos provide reviewable suggestions.",
     "sections": [
       {
         "heading": "Photo PROCESS",
-        "text": "Exact-address public photos are reviewed transiently and not saved. Remove unwanted results before PROCESS."
+        "text": "Photos appear as thumbnails before PROCESS. Remove unwanted images; public photos are not saved."
       },
       {
         "heading": "Your photos",
-        "text": "Added photos are sanitized, privately archived, and expire 365 days after authorized access. Capabilities are credentials, not share links."
+        "text": "Added photos are sanitized and expire 365 days after authorized access. A capability is a credential, not a share link."
       },
       {
         "heading": "Documents",
@@ -334,18 +394,40 @@
     "screen": 23
   },
   {
+    "id": "insurance-and-warranties",
+    "title": "How insurance discounts and warranties are evaluated",
+    "category": "Scoring",
+    "body": "Financial Risk distinguishes possible protection from documented buyer-usable coverage.",
+    "sections": [
+      {
+        "heading": "Insurance evidence",
+        "text": "Mitigation can suggest eligibility. An insurer confirms discounts; a qualified inspection can earn partial credit."
+      },
+      {
+        "heading": "Warranty value",
+        "text": "Record major systems separately. Remaining term, transferability, labor, proration, registration, and documentation matter more than a lifetime label."
+      },
+      {
+        "heading": "Buyer value",
+        "text": "Expired or nontransferable coverage earns no buyer-value credit. Active documented coverage is weighted by system importance."
+      }
+    ],
+    "keywords": ["insurance", "discount", "wind mitigation", "warranty", "transferable", "roof", "HVAC", "financial risk"],
+    "screen": 23
+  },
+  {
     "id": "climate-and-risk",
     "title": "How location affects the report",
     "category": "Results",
-    "body": "Location sets climate and hazard context for the report.",
+    "body": "Location sets climate and hazard context for the Resilience pillar.",
     "sections": [
       {
-        "heading": "Sources",
-        "text": "When coordinates are available, public flood and wildfire layers may be used."
+        "heading": "Four regional signals",
+        "text": "Climate Risks compares relative regional exposure for wildfire, flooding, superstorms, and seismic hazards when source data is available."
       },
       {
-        "heading": "Limits",
-        "text": "These area-level signals can be missing or imprecise; they do not replace a site inspection. After correcting an address, review its risk context again."
+        "heading": "Sources and limits",
+        "text": "Public sources can include FEMA and other hazard layers. Regional signals can be missing and do not replace site-specific investigation."
       },
       {
         "heading": "Planning",
@@ -358,6 +440,9 @@
       "flood",
       "fire",
       "wildfire",
+      "flooding",
+      "superstorms",
+      "seismic",
       "risk",
       "FEMA"
     ],
@@ -466,13 +551,13 @@
   },
   {
     "id": "cost-exposure",
-    "title": "Understanding future cost exposure",
+    "title": "Understanding Future Cost Liability",
     "category": "Results",
-    "body": "Future Cost Exposure compares ownership risks such as aging systems, utilities, maintenance, and insurance.",
+    "body": "Future Cost Liability estimates planning ranges for aging systems, utilities, maintenance, resilience work, and other likely projects.",
     "sections": [
       {
         "heading": "Use it",
-        "text": "Check equipment condition, local prices, and climate hazards before deciding what to replace."
+        "text": "Review estimated scope, quantities, regional adjustments, timing, and sources before deciding what to repair or replace."
       },
       {
         "heading": "Limits",
@@ -549,7 +634,7 @@
       },
       {
         "heading": "Private photo storage",
-        "text": "Added photos are sanitized, privately archived, and expire 365 days after authorized access. Capabilities are credentials, not share links."
+        "text": "Added photos are sanitized and expire 365 days after authorized access. A capability is a credential, not a share link."
       },
       {
         "heading": "Your choice",
@@ -574,7 +659,7 @@
     "id": "analysis-levels",
     "title": "Basic and Superior",
     "category": "Getting Started",
-    "body": "Analysis labels describe how much information you review, not the homeâ€™s performance rating.",
+    "body": "Analysis labels describe how much information you review, not the home's performance rating.",
     "sections": [
       {
         "heading": "Basic",
@@ -582,7 +667,7 @@
       },
       {
         "heading": "Superior",
-        "text": "Superior supports fuller details, documents, and a guided photo walk."
+        "text": "Superior supports fuller details, documents, listing imports, and a guided photo walk."
       },
       {
         "heading": "Points",
@@ -631,19 +716,19 @@
     "id": "certification-workflow",
     "title": "Adding and reviewing a certification",
     "category": "Property Data",
-    "body": "Open the optional Certifications section in home details.",
+    "body": "The certification question appears after you choose Basic or Superior and before the listing question.",
     "sections": [
       {
-        "heading": "Add",
-        "text": "Select Add certification, then the program, exact edition, and level. Unknown editions remain recognition only."
+        "heading": "Select",
+        "text": "Choose None known or a program, then select the exact edition, pathway, and level when the program requires them."
       },
       {
         "heading": "Review",
-        "text": "Check Filled from certification. Use Edit to replace an assumption with your answer; resolve any review notices before scoring."
+        "text": "Check Filled from certification. Your explicit correction replaces a derived assumption; resolve review notices before scoring."
       },
       {
         "heading": "Keep current",
-        "text": "Remove incorrect claims. Changing the property address clears claims; add only certificates for the new property."
+        "text": "Remove incorrect claims in home details. Changing the property address clears claims; add only certificates for the new property."
       }
     ],
     "keywords": [
@@ -741,19 +826,23 @@
     "id": "certification-mappings",
     "title": "Limited automatic feature mappings",
     "category": "Property Data",
-    "body": "Automatic discovery requires a matching published rule; catalog inclusion alone does not fill features.",
+    "body": "Mappings require published rules; catalog inclusion fills nothing.",
     "sections": [
       {
         "heading": "WaterSense v2",
-        "text": "Eligible homes can supply missing labeled toilets, bathroom sink faucets, and showerheads. No fixture counts, dishwasher, irrigation, or shutoff are implied."
+        "text": "Eligible homes can fill labeled toilets, bathroom faucets, showerheads, and certification-time leak checks. Counts and irrigation are not implied."
       },
       {
         "heading": "Indoor AirPlus v2 Gold",
-        "text": "Can support balanced ventilation; Certified tier alone cannot. Balanced does not establish an ERV."
+        "text": "Gold can support balanced ventilation; Certified cannot. Balanced does not establish an ERV."
+      },
+      {
+        "heading": "ENERGY STAR homes",
+        "text": "Mappings can fill verified ERI-target, enclosure, windows, HVAC-installation, ventilation, and moisture facts without inventing equipment details."
       },
       {
         "heading": "Other programs",
-        "text": "Obtain project evidence; do not assume equipment, materials, or optional credits from a label."
+        "text": "Only mandatory requirements fill gaps. Optional credits, equipment, and measurements require project evidence."
       }
     ],
     "keywords": [
@@ -826,6 +915,94 @@
       "HERS"
     ],
     "screen": 3
+  },
+  {
+    "id": "listing-import-workflow",
+    "title": "Importing a public real estate listing",
+    "category": "Property Data",
+    "body": "The listing question follows certification selection and can add facts before Basic or Superior analysis begins.",
+    "sections": [
+      {
+        "heading": "Choose Yes or No",
+        "text": "No continues immediately. Yes opens the service, public URL, listing number, and MLS-market fields."
+      },
+      {
+        "heading": "Import",
+        "text": "Choose MLS, Zillow, Realtor.com, or Redfin. Imported nonblank facts merge with the entered property and remain reviewable."
+      },
+      {
+        "heading": "If blocked",
+        "text": "Login and CAPTCHA pages are unsupported. Continue without the listing, enter facts manually, or upload a listing document."
+      }
+    ],
+    "keywords": ["listing import", "listing question", "MLS", "Zillow", "Realtor.com", "Redfin", "URL", "CAPTCHA"],
+    "screen": 0
+  },
+  {
+    "id": "assessment-completeness-guide",
+    "title": "Understanding assessment completeness",
+    "category": "Results",
+    "body": "Completeness reports how many supported details are documented, homeowner-reported, awaiting review, or unanswered.",
+    "sections": [
+      {
+        "heading": "Separate from performance",
+        "text": "Choosing Superior adds no points. An incomplete assessment can still score, but missing evidence limits confidence and detail."
+      },
+      {
+        "heading": "How it changes",
+        "text": "Certifications, listings, records, documents, photos, and confirmed answers update completeness when they support recognized fields."
+      },
+      {
+        "heading": "Review",
+        "text": "Resolve conflicts and correct assumptions. Better information can raise or lower pillar scores; it does not automatically improve them."
+      }
+    ],
+    "keywords": ["assessment completeness", "documented", "homeowner-reported", "needs review", "unanswered", "Superior"],
+    "screen": 3
+  },
+  {
+    "id": "results-next-steps",
+    "title": "Choosing what to do after scoring",
+    "category": "Results",
+    "body": "The score overview offers three paths after you review the total and seven pillar results.",
+    "sections": [
+      {
+        "heading": "Help Me Improve this Score",
+        "text": "Open prioritized recommendations tied to recorded weaknesses, missing protections, and remaining pillar capacity."
+      },
+      {
+        "heading": "Future Cost Liability",
+        "text": "Review rough project-planning ranges, timing, assumptions, and sources. These estimates are not contractor bids."
+      },
+      {
+        "heading": "Learn More About These Metrics",
+        "text": "Open the existing Key Takeaway and building-science explanations for the score and pillars."
+      }
+    ],
+    "keywords": ["Help Me Improve this Score", "Future Cost Liability", "Learn More About These Metrics", "results", "next steps"],
+    "screen": 24
+  },
+  {
+    "id": "device-views",
+    "title": "Using desktop, mobile, and the installable app",
+    "category": "Getting Started",
+    "body": "The calculator opens in desktop view on larger screens and mobile view when it detects a phone.",
+    "sections": [
+      {
+        "heading": "Switch views",
+        "text": "Use Desktop view or Return to mobile view from the calculator. Embedded pages keep the calculator on the VPSF domain."
+      },
+      {
+        "heading": "Install the PWA",
+        "text": "A supported phone or desktop browser can install the PWA for an app-like launcher and full-screen experience."
+      },
+      {
+        "heading": "Same calculator",
+        "text": "Desktop, mobile, and installed views use the same assessment data and scoring system."
+      }
+    ],
+    "keywords": ["desktop", "mobile", "phone", "PWA", "install", "app", "embedded", "iframe"],
+    "screen": 0
   },
   {
     "id": "historical-reports",

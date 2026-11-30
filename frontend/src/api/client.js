@@ -285,7 +285,7 @@ export async function getPropertyPhoto(address, signal) {
 }
 
 export async function importListing(payload) {
-  const response = await fetch(`${API_BASE_URL}/api/listing-import`, {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),signal:AbortSignal.timeout(40000)});
+  const response = await fetch(`${API_BASE_URL}/api/listing-import`, {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),signal:AbortSignal.timeout(60000)});
   const data = await response.json();
   if (!response.ok) throw new Error(typeof data.detail === 'string' ? data.detail : 'Listing unavailable. Use the address or a listing sheet instead.');
   return data;

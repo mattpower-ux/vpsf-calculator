@@ -4,6 +4,7 @@ import { pillarActionSummary } from './pillarActionSummary.js';
 import Certifications, { CertificationFindings } from './Certifications.jsx';
 import { fixtureFields, fixtureOptions, presentationInput } from './certifications.js';
 import { homeWithCertificationChoice } from './certificationGateway.js';
+import { mergeListingFacts } from './listingGateway.js';
 import { useCertificationCatalog, useCertificationPreview } from './useCertificationPreview.js';
 import PermitHistory from './PermitHistory.jsx';
 import EvidenceSummary from './EvidenceSummary.jsx';
@@ -63,6 +64,7 @@ import { createScoreRequestSession, resultForCurrentAssessment, requiresAssessme
 import knowHowCatalog from "./data/knowHowArticles.json";
 import { recordedPillarFeatures } from "./recordedFeatures";
 import { heatingResilienceDefaults, heatingResilienceOptions, assessmentImprovements, heatingSelectionPatch } from "./heatingResilience";
+import { insurancePoints, parseWarrantyRecords, warrantyPoints } from './financialRiskDetails.js';
 import vpsfBanner from "./assets/vpsf-banner.jpg";
 import brandPreviewLogo from "./assets/brand-preview/VPSF_Logo_Primary_Color.svg";
 import demoOrlandoHome from "./assets/demo-orlando-home.jpg";
@@ -406,8 +408,8 @@ const selectOptions = {
   reuse: ["Rainwater Harvesting", "Greywater", "None"],
   landscape: ["Drought-Tolerant Landscaping", "Standard Landscaping", "High-Water Landscaping"],
   pietim: ["< 25%", "25–30%", "30–35%", "35–40%", "> 40%", {value:"Unknown",label:"Not sure"}],
-  insurance: ["Verified Insurance Discount", "Likely Discount", "None / Unknown"],
-  warranty: ["Long-Term Warranties", "Standard Warranties", "Unknown"],
+  insurance: ["Verified insurer discount", "Wind-mitigation inspection documents qualifying features", "Potential discount eligibility", "No known discount", "Unknown"],
+  warranty: ["Unknown"],
   maintenance: ["Maintenance Cost Model Provided", "Basic Maintenance Guidance", "None"],
   walkscore: ["70+", "50–69", "Below 50", "Unknown"],
   transit: ["Nearby Transit / Services", "Limited Access", "None / Unknown"],
@@ -499,8 +501,10 @@ function scoreHome(home) {
     "35–40%": 25,
     "> 40%": 10
   }[home.pietim] || 40;
-  if (home.insurance.includes("Verified")) financial += 15;
-  if (home.warranty.includes("Long")) financial += 15;
+  financial += insurancePoints(home.insurance);
+  const warrantyRecords=parseWarrantyRecords(home.warrantyRecords);
+  if (Array.isArray(home.warrantyRecords)) financial += warrantyPoints(warrantyRecords);
+  else if (home.warranty.includes("Long")) financial += 15;
   if (home.maintenance.includes("Model")) financial += 10;
   if (home.leak.includes("Auto")) financial += 10;
   financial = Math.min(100, financial);
@@ -1058,7 +1062,7 @@ function StartScreen({ setScreen, setSelectedProperty, setResultMode, setHome, o
     setIsScanningAddress(false);
   };
 
-  const startExistingHomeScan = async (level, certificationProgramId) => {
+  const startExistingHomeScan = async (level, certificationProgramId, listingFacts = null) => {
     if (isScanningAddress) return;
     if (address.trim().length < 5) { setScanNote("Enter a property address first."); return; }
     const generation = ++lookupGeneration.current;
@@ -1071,7 +1075,7 @@ function StartScreen({ setScreen, setSelectedProperty, setResultMode, setHome, o
       try {
         const {home: profile} = await getHardieDemo();
         if (!isCurrent()) return;
-        const prepared = homeWithCertificationChoice(prepareAnalysisHome(profile, level),certificationProgramId,certificationCatalog?.data);
+        const prepared = homeWithCertificationChoice(prepareAnalysisHome(mergeListingFacts(profile,listingFacts), level),certificationProgramId,certificationCatalog?.data);
         setHome(prepared);
         setSelectedProperty(null);
         setResultMode("manual");
@@ -1081,7 +1085,7 @@ function StartScreen({ setScreen, setSelectedProperty, setResultMode, setHome, o
       } catch {
         if (!isCurrent()) return;
         const fallbackHome = homeWithCertificationChoice(
-          prepareAnalysisHome(homeFromExistingScan(address), level),
+          prepareAnalysisHome(mergeListingFacts(homeFromExistingScan(address),listingFacts), level),
           certificationProgramId,
           certificationCatalog?.data,
         );
@@ -1138,7 +1142,7 @@ function StartScreen({ setScreen, setSelectedProperty, setResultMode, setHome, o
         if (!isCurrent()) return;
         savedHome.provenance = {...savedHome.provenance};
         for (const key of ['address','city','state','zip']) if (savedHome[key] && savedHome[key] !== 'Unknown') savedHome.provenance[key] = {origin:'imported',source:'Address lookup'};
-        savedHome = homeWithCertificationChoice(prepareAnalysisHome(savedHome, level),certificationProgramId,certificationCatalog?.data);
+        savedHome = homeWithCertificationChoice(prepareAnalysisHome(mergeListingFacts(savedHome,listingFacts), level),certificationProgramId,certificationCatalog?.data);
         setHome(savedHome);
         onPermitLookup(savedHome);
         setScanNote("Saved property details loaded from the VPSF archive. No new property-data API pull was used.");
@@ -1178,7 +1182,7 @@ function StartScreen({ setScreen, setSelectedProperty, setResultMode, setHome, o
       }
       if (!isCurrent()) return;
       const scannedHome = homeFromExistingScan(address, geocode, rentcastProperty, discoveredProperty, riskEnrichment);
-      const prepared = homeWithCertificationChoice(prepareAnalysisHome(importedHome(scannedHome), level),certificationProgramId,certificationCatalog?.data);
+      const prepared = homeWithCertificationChoice(prepareAnalysisHome(mergeListingFacts(importedHome(scannedHome),listingFacts), level),certificationProgramId,certificationCatalog?.data);
       setHome(prepared);
       onPermitLookup(prepared);
       const publicFactsLoaded = Boolean(rentcastProperty || discoveredProperty);
@@ -1186,7 +1190,7 @@ function StartScreen({ setScreen, setSelectedProperty, setResultMode, setHome, o
       await onQueryStarted(prepared, rentcastProperty && discoveredProperty ? "rentcast+public-web" : rentcastProperty ? "rentcast" : discoveredProperty ? "public-web" : "mapbox", isCurrent);
     } catch (error) {
       if (!isCurrent()) return;
-      const fallbackHome = homeWithCertificationChoice(prepareAnalysisHome(homeFromExistingScan(address), level),certificationProgramId,certificationCatalog?.data);
+      const fallbackHome = homeWithCertificationChoice(prepareAnalysisHome(mergeListingFacts(homeFromExistingScan(address),listingFacts), level),certificationProgramId,certificationCatalog?.data);
       setHome(fallbackHome);
       onPermitLookup(fallbackHome);
       setScanNote("Address lookup is unavailable. Continue with manual confirmation.");
@@ -1639,11 +1643,14 @@ function Dashboard({ result, setScreen, setSelectedPillar, streetAddress, home, 
 
       {showCompleteness && home?.analysisLevel && home.analysisLevel !== "broad" && <CompletenessSummary home={home} expanded={home.analysisLevel === "inclusive"}/>}
       <CertificationFindings data={result.certificationEvidence} catalog={certificationCatalog?.data}/>
-      <button className="primaryButton diveButton" onClick={() => setScreen(5)}>
-        Next — Learn More <ArrowRight size={18} />
+      <button className="primaryButton diveButton" onClick={() => setScreen(6)}>
+        Help Me Improve this Score <ArrowRight size={18} />
       </button>
-      <button className="secondaryButton improveScoreButton" onClick={() => setScreen(6)}>
-        How Can I Improve this Score? <ArrowRight size={18} />
+      <button className="secondaryButton improveScoreButton" onClick={() => setScreen(18)}>
+        Future Cost Liability <ArrowRight size={18} />
+      </button>
+      <button className="secondaryButton" onClick={() => setScreen(5)}>
+        Learn More About These Metrics <ArrowRight size={18} />
       </button>
       <BottomNav active="Pillars" setScreen={setScreen} />
     </div>

@@ -30,6 +30,14 @@ function customInputs(value) {
   ));
 }
 
+function warrantyRecords(value) {
+  if (!Array.isArray(value)) return [];
+  return value.slice(0,20).filter(object).map(record=>({
+    system:text(record.system,80), status:text(record.status,20), remainingYears:Number.isFinite(Number(record.remainingYears)) ? Math.max(0,Math.min(100,Number(record.remainingYears))) : 0,
+    coverage:text(record.coverage,30), transferability:text(record.transferability,20), proration:text(record.proration,20), documented:record.documented === true
+  })).filter(record=>record.system);
+}
+
 /** Allowlist before preparation: never clone or serialize arbitrary input objects. */
 export function prepareDraftHome(input) {
   if (!object(input) || !['moderate', 'inclusive'].includes(input.analysisLevel)
@@ -50,6 +58,7 @@ export function prepareDraftHome(input) {
     'blockGroup', 'latitude', 'longitude', 'retrievedAt']);
   home.sourceNote = text(input.sourceNote, 2000);
   home.extraInputs = customInputs(input.extraInputs);
+  home.warrantyRecords = warrantyRecords(input.warrantyRecords);
   home.certifications = draftCertifications(input.certifications);
   const permits = permitEvidenceForHome(input);
   if (permits) home.permitEvidence = permits;

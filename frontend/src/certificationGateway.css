@@ -61,6 +61,51 @@
   font-size: 16px;
 }
 
+.certificationGateway input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 50px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--ink);
+  font-size: 16px;
+}
+
+.listingGatewayChoices {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.listingGatewayChoices button {
+  min-height: 54px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--ink);
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.listingGatewayChoices button.selected {
+  border-color: var(--blue);
+  background: #eef7f8;
+  color: var(--blue);
+  box-shadow: 0 0 0 2px rgba(24, 115, 134, 0.16);
+}
+
+.listingGatewayForm {
+  display: grid;
+  gap: 14px;
+  margin-top: 18px;
+}
+
+.listingGatewayForm label + label { margin-top: 0; }
+.listingGatewayHint, .listingGatewayError { margin: 0; font-size: 14px; line-height: 1.45; }
+.listingGatewayError { color: #8b2f25; }
+
 .certificationGateway select:focus-visible,
 .certificationGateway button:focus-visible {
   outline: 3px solid rgba(24, 115, 134, 0.35);

@@ -2,9 +2,8 @@ import React, { useEffect, useRef, useState } from 'react';
 import './editor.css';
 import './certificationLibrary.css';
 
-const API_BASE = (import.meta.env?.VITE_API_BASE_URL ||
-  (typeof window !== 'undefined' && window.location.hostname.endsWith('.onrender.com')
-    ? 'https://vpsf-api.onrender.com' : 'http://localhost:8000')).replace(/\/$/, '');
+import { resolveApiBaseUrl } from '../api/client';
+const API_BASE = resolveApiBaseUrl().replace(/\/$/, '');
 
 async function request(token, path = '', method = 'GET', body, signal) {
   const response = await fetch(`${API_BASE}/api/admin/certifications${path}`, {
@@ -54,7 +53,7 @@ function Fields({ value, path = [], onEdit, disabled }) {
   return <p>{String(value ?? 'Not specified')}</p>;
 }
 
-export default function CertificationLibrary({ token, onDirtyChange }) {
+export default function CertificationLibrary({ token, onDirtyChange, onPublished }) {
   const [library, setLibrary] = useState(null);
   const [revision, setRevision] = useState(null);
   const [selected, setSelected] = useState(0);
@@ -117,6 +116,7 @@ export default function CertificationLibrary({ token, onDirtyChange }) {
         : await request(token, action === 'publish' ? '/publish' : '', action === 'publish' ? 'POST' : 'PUT',
           action === 'publish' ? { revision } : { library, revision });
       accept(result);
+      if (action === 'publish') onPublished?.();
       setStatus(action === 'publish' ? 'Draft published.' : action === 'save' ? 'Draft saved. Publish when ready.' : 'Latest draft loaded.');
       if (action !== 'save') await loadHistory();
     } catch (e) { setError(e.message); }
@@ -129,6 +129,7 @@ export default function CertificationLibrary({ token, onDirtyChange }) {
 
   return <section className="contentEditor certificationLibrary" aria-busy={busy}>
     <h2>Certification reference library</h2>
+    <p>Homeowners can select multiple certifications with independent editions and levels. The same supported feature is credited once, even when several certificates support it. This library supplies the calculator catalog and scoring evidence.</p>
     <p>Review program coverage, mandatory requirements, report-only facts and official sources. Edit descriptions and enable or disable feature rules. Field/value mappings remain read-only; the server validates changes.</p>
     {library && <p>Library {library.version} · Revision {revision} · {dirty ? 'Unsaved changes' : 'Saved draft'}</p>}
     <div className="editorActions">

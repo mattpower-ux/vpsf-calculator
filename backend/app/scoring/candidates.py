@@ -25,3 +25,14 @@ CANDIDATES = [
     {"pillar": "carbon", "name": "Material-specific certification", "field": None, "status": "Evidence input needed"},
     {"pillar": "financial", "name": "Pearl asset documentation", "field": None, "status": "Certification input needed"},
 ]
+
+
+def candidates_for_library(library):
+    """Do not propose duplicate inputs for programs in the current catalog."""
+    programs = {program.id for program in library.programs}
+    certification_inputs = {
+        "ENERGY STAR Certified Home": "energy-star-homes",
+        "LEED Residential": "leed-residential",
+    }
+    return [dict(item) for item in CANDIDATES
+            if certification_inputs.get(item["name"]) not in programs]

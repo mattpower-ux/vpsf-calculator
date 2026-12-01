@@ -297,7 +297,7 @@ function Sidebar({ active, setActive }) {
   );
 }
 
-function Header({ active }) {
+function Header({ active, onRefresh, loading }) {
   return (
     <header className="adminHeader">
       <div>
@@ -310,9 +310,8 @@ function Header({ active }) {
             : active === "Reports" ? "Review inquiries and build reports from saved product requests." : "VPSF administration"}
         </p>
       </div>
-      {!["Scores and Weighting", "Reports", "Certifications"].includes(active) && <div className="headerActions">
-        <button><Download size={17} /> Export</button>
-        <button className="primary">Save Changes</button>
+      {["Properties", "Products", "Brand Weighting"].includes(active) && <div className="headerActions">
+        <button onClick={onRefresh} disabled={loading}>{loading ? 'Refreshing...' : 'Refresh data'}</button>
       </div>}
     </header>
   );
@@ -723,11 +722,13 @@ export default function AdminDemo() {
   const isUnlocked = Boolean(adminToken);
   const [passcodeError, setPasscodeError] = useState("");
   const [active, setActive] = useState("Properties");
-  const [certificationsDirty, setCertificationsDirty] = useState(false);
+  const [visited, setVisited] = useState(["Properties"]);
+  const [certificationRevision, setCertificationRevision] = useState(0);
   const [products, setProducts] = useState(initialProducts);
   const [queries, setQueries] = useState([]);
   const [productClicks, setProductClicks] = useState([]);
   const [isLoadingAdmin, setIsLoadingAdmin] = useState(false);
+  const [refresh, setRefresh] = useState(0);
 
   useEffect(() => {
     if (!isUnlocked) return;
@@ -766,7 +767,7 @@ export default function AdminDemo() {
     return () => {
       isMounted = false;
     };
-  }, [adminToken, isUnlocked]);
+  }, [adminToken, isUnlocked, refresh]);
 
   const unlockAdmin = async (event) => {
     event.preventDefault();
@@ -781,18 +782,18 @@ export default function AdminDemo() {
     }
   };
 
-  const content = {
+  const sections = {
     Dashboard: <Dashboard />,
     Properties: <Properties queries={queries} productClicks={productClicks} isLoading={isLoadingAdmin} />,
-    "Scores and Weighting": <ScoresAndWeighting token={adminToken} />,
+    "Scores and Weighting": <ScoresAndWeighting token={adminToken} certificationRevision={certificationRevision} />,
     Products: <><BrandWeighting products={products} setProducts={setProducts} passcode={adminToken} /><ProductMetadataEditor products={products} setProducts={setProducts} token={adminToken}/></>,
     "Eco-Tips": <EcoTips token={adminToken}/>,
-    Certifications: <CertificationLibrary token={adminToken} onDirtyChange={setCertificationsDirty}/>,
+    Certifications: <CertificationLibrary token={adminToken} onPublished={() => setCertificationRevision(v => v + 1)}/>,
     "Brand Weighting": <BrandWeighting products={products} setProducts={setProducts} passcode={adminToken} />,
     Users: <UsersPage />,
     Reports: <LeadReports products={products} token={adminToken} />,
     Settings: <GenericPage title="Settings" />
-  }[active];
+  };
 
   if (!isUnlocked) {
     return (
@@ -830,13 +831,15 @@ export default function AdminDemo() {
   return (
     <div className="adminApp">
       <Sidebar active={active} setActive={next => {
-        if (next !== active && active === 'Certifications' && certificationsDirty &&
-          !window.confirm('Leave certifications? Unsaved edits will be lost; a pending request may still complete.')) return;
+        setVisited(current => current.includes(next) ? current : [...current, next]);
         setActive(next);
       }} />
       <main className="adminMain">
-        <Header active={active} />
-        <div className="adminContent">{content}</div>
+        <Header active={active} onRefresh={() => setRefresh(v => v + 1)} loading={isLoadingAdmin} />
+        <div className="adminContent">
+          <p className="adminCacheNote">Loaded sections stay available during this session. Use Reload or Refresh for updates from other sessions. Unsaved edits are retained when switching sections.</p>
+          {visited.map(name => <div key={`${adminToken}:${name}`} hidden={name !== active}>{sections[name]}</div>)}
+        </div>
       </main>
 
       <style>{`

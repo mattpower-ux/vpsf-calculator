@@ -1,5 +1,5 @@
 import WhyWeighting from "./WhyWeighting.jsx";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AlertTriangle, Check, ChevronRight, GitBranch, Plus, RotateCcw, Save, Search, Trash2 } from "lucide-react";
 import { getAdminScoredProperties, getScoringAvailableFields, getScoringCandidates, getScoringDraft, getScoringHistory, getScoringModel, previewScoringDraft, publishScoringDraft, rebaseScoringDraft, saveScoringDraft, validateScoringDraft } from "../api/client";
 import { addFactor, retireFactor, splitFactor, totalBudget } from "./scoringModel";
@@ -7,7 +7,7 @@ import { addFactor, retireFactor, splitFactor, totalBudget } from "./scoringMode
 const NAMES = { energy: "Energy", water: "Water", health: "Health", resilience: "Resilience", carbon: "Carbon & Materials", financial: "Financial Risk", community: "Community & Mobility" };
 const idFor = (name) => name.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "").slice(0, 60);
 
-export default function ScoresAndWeighting({ token }) {
+export default function ScoresAndWeighting({ token, certificationRevision = 0 }) {
   const [published, setPublished] = useState(null);
   const [model, setModel] = useState(null);
   const [revision, setRevision] = useState(null);
@@ -28,10 +28,14 @@ export default function ScoresAndWeighting({ token }) {
   const [newFactor, setNewFactor] = useState({ label: "", field: "", mode: "equals", points: 5, match: "" });
   const [newField, setNewField] = useState({ label: "", kind: "select", choices: "", minimum: 0, maximum: 100 });
 
+  const seenCertificationRevision = useRef(certificationRevision);
+  const [certificationStale, setCertificationStale] = useState(false);
   const load = useCallback(async () => {
+    setError("");
     const [live, draft, inputFields, homes, versions, possible] = await Promise.all([
       getScoringModel(token), getScoringDraft(token), getScoringAvailableFields(token), getAdminScoredProperties(token), getScoringHistory(token), getScoringCandidates(token)
     ]);
+    setCertificationStale(false);
     setPublished(live);
     setModel(draft.model);
     setRevision(draft.revision);
@@ -46,6 +50,24 @@ export default function ScoresAndWeighting({ token }) {
   }, [token]);
 
   useEffect(() => { load().catch(() => setError("Scoring model unavailable. Refresh to try again.")); }, [load]);
+  useEffect(() => {
+    if (seenCertificationRevision.current === certificationRevision) return;
+    seenCertificationRevision.current = certificationRevision;
+    if (dirty) { setCertificationStale(true); setNotice("The certification library changed. Save or discard your edits, then reload and rebase before publishing."); }
+    else load().catch(() => { setCertificationStale(true); setError("Certification rules changed. Reload scoring rules to continue."); });
+  }, [certificationRevision, dirty, load]);
+  useEffect(() => {
+    if (!dirty) return;
+    const warn = event => { event.preventDefault(); event.returnValue = ''; };
+    window.addEventListener('beforeunload', warn);
+    return () => window.removeEventListener('beforeunload', warn);
+  }, [dirty]);
+  async function reload() {
+    if (dirty && !window.confirm('Discard unsaved scoring edits and reload?')) return;
+    setBusy(true);
+    try { await load(); } catch (cause) { setError(`Scoring rules could not be loaded: ${cause.message}`); }
+    finally { setBusy(false); }
+  }
   const factors = useMemo(() => (model?.factors || []).filter((factor) => factor.pillar === pillar && `${factor.label} ${factor.field} ${factor.id}`.toLowerCase().includes(query.toLowerCase())), [model, pillar, query]);
   const total = model ? totalBudget(model) : 0;
   const updateModel = (next) => { setModel(next); setDirty(true); setNotice(""); setPreview(null); };
@@ -62,7 +84,7 @@ export default function ScoresAndWeighting({ token }) {
   }
 
   async function publish() {
-    if (busy || dirty || rebaseNeedsPreview) return;
+    if (busy || dirty || certificationStale || model.certificationLibraryVersion !== published.certificationLibraryVersion || rebaseNeedsPreview) return;
     setBusy(true); setError("");
     try {
       const checked = await validateScoringDraft(token, model);
@@ -115,14 +137,16 @@ export default function ScoresAndWeighting({ token }) {
     setNewField({ label: "", kind: "select", choices: "", minimum: 0, maximum: 100 });
   }
 
-  if (!model || !published) return <div className="scoreEditorLoad" role="status">{error || "Loading scoring rules..."}</div>;
+  if (!model || !published) return <div className="scoreEditorLoad" role="status">{error || "Loading scoring rules..."}{error && <button onClick={reload} disabled={busy}>Retry loading scoring rules</button>}</div>;
+  const draftNeedsRebase = model.certificationLibraryVersion !== published.certificationLibraryVersion;
   const availableFields = [...fields, ...model.customFields.filter((field) => field.active).map((field) => field.id)];
   return (
     <div className="scoreEditor">
       <div className="scoreEditorTop">
         <div><strong>Published {published.version}</strong><span>Draft revision {revision}{dirty ? " · Unsaved changes" : " · Saved"}</span></div>
-        <div className="scoreEditorActions"><button onClick={() => load().catch(() => setError("Reload failed."))} disabled={busy}><RotateCcw size={16} /> Reload</button><button onClick={save} disabled={!dirty || busy}><Save size={16} /> Save draft</button><button onClick={rebase} disabled={dirty || busy}>Rebase certification rules</button><button className="primary" onClick={() => setConfirmPublish(true)} disabled={dirty || busy || rebaseNeedsPreview || total !== 1000}><Check size={16} /> Publish</button></div>
+        <div className="scoreEditorActions"><button onClick={reload} disabled={busy}><RotateCcw size={16} /> Reload</button><button onClick={save} disabled={!dirty || busy}><Save size={16} /> Save draft</button><button onClick={rebase} disabled={dirty || busy}>Rebase certification rules</button><button className="primary" onClick={() => setConfirmPublish(true)} disabled={dirty || busy || certificationStale || draftNeedsRebase || rebaseNeedsPreview || total !== 1000}><Check size={16} /> Publish</button></div>
       </div>
+      {draftNeedsRebase && <p role="alert">This saved scoring draft predates the published certification rules ({published.certificationLibraryVersion || "none"}). Rebase certification rules, then preview a saved property before publishing. Custom weights will be preserved.</p>}
       <p className="scoreEditorMessage">Rebase updates the saved draft to the current certification library while preserving custom weights. Save local edits first, then rebase and preview a saved property before publishing.</p>
       {rebaseNeedsPreview && <p role="status">Preview required after rebase.{!properties.length ? " No scored properties are available; score a property before publishing." : ""}</p>}
       {error && <p className="scoreEditorMessage error" role="alert">{error}</p>}
@@ -152,7 +176,7 @@ export default function ScoresAndWeighting({ token }) {
       </div>
       <section className="scorePreview"><h2>Compare a saved property</h2><select aria-label="Saved property" value={propertyId} disabled={busy} onChange={(event) => { setPropertyId(event.target.value); setPreview(null); }}><option value="">Select a scored property</option>{properties.map((home) => <option key={home.id} value={home.id}>{home.address}, {home.city} {home.state}</option>)}</select><button onClick={runPreview} disabled={!propertyId || dirty || busy}>Preview draft <ChevronRight size={16} /></button>{preview && <div><strong>Published: {Object.values(preview.published).reduce((a, b) => a + b, 0)}</strong><strong>Draft: {Object.values(preview.draft).reduce((a, b) => a + b, 0)}</strong><span>No score run saved.</span></div>}</section>
       <section className="scoreHistory"><h2>Published history</h2>{history.map((item) => <p key={item.version}>{item.version}{item.active ? " · Current" : ""} <time>{new Date(item.createdAt).toLocaleDateString()}</time></p>)}</section>
-      {confirmPublish && <div className="scoreModalBackdrop" role="presentation"><div className="scoreModal" role="dialog" aria-modal="true" aria-labelledby="scorePublishTitle"><h2 id="scorePublishTitle">Publish scoring model?</h2><p>This will become the scoring model for new evaluations. Existing score runs stay unchanged.</p><strong>{total} / 1,000 points</strong><div><button onClick={() => setConfirmPublish(false)}>Cancel</button><button className="primary" onClick={publish} disabled={busy || dirty || rebaseNeedsPreview || total !== 1000}>Publish new version</button></div></div></div>}
+      {confirmPublish && <div className="scoreModalBackdrop" role="presentation"><div className="scoreModal" role="dialog" aria-modal="true" aria-labelledby="scorePublishTitle"><h2 id="scorePublishTitle">Publish scoring model?</h2><p>This will become the scoring model for new evaluations. Existing score runs stay unchanged.</p><strong>{total} / 1,000 points</strong><div><button onClick={() => setConfirmPublish(false)}>Cancel</button><button className="primary" onClick={publish} disabled={busy || dirty || certificationStale || draftNeedsRebase || rebaseNeedsPreview || total !== 1000}>Publish new version</button></div></div></div>}
       <style>{`
         .scoreEditor { color:#102842; display:grid; grid-template-columns:minmax(0,1fr); gap:24px; max-width:1400px; min-width:0; }
         .scoreEditor button { display:inline-flex; align-items:center; justify-content:center; gap:7px; cursor:pointer; border:1px solid #cbd8e4; background:#fff; color:#174770; border-radius:6px; padding:9px 12px; font-weight:700; }

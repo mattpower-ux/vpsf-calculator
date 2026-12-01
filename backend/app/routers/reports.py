@@ -1,4 +1,5 @@
 """Bounded, opt-in delivery of the PDF the visitor has chosen to print."""
+import logging
 import base64
 from collections import deque
 import hashlib
@@ -15,6 +16,18 @@ from app.config import get_settings
 from app.lead_schemas import LeadRequest
 from app.notifications import send_email
 from app.report_pdf import PrintModel, create_report_pdf
+
+def record_delivery(kind, status):
+    # Telemetry must never turn a successfully accepted email into a retry.
+    from app.db import SessionLocal
+    from app.models import ReportDeliveryRecord
+    from sqlalchemy.exc import SQLAlchemyError
+    try:
+        with SessionLocal() as db:
+            db.add(ReportDeliveryRecord(kind=kind, status=status))
+            db.commit()
+    except SQLAlchemyError:
+        logging.getLogger(__name__).warning('Report delivery activity could not be recorded')
 
 MAX_BODY = 250_000
 _lock = Lock()
@@ -77,6 +90,7 @@ def email_report(payload: ReportDelivery, request: Request, response: Response):
     rate_limit(request, 'recipient:' + digest, 5, 3600)
     settings = get_settings()
     if not settings.smtp_host or not settings.alert_email_from:
+        record_delivery(payload.kind, 'unavailable')
         raise HTTPException(503, 'Report email is temporarily unavailable. Please try again later.')
     attachment = create_report_pdf(payload.model, payload.kind)
     label = 'full report' if payload.kind == 'full' else 'scorecard'
@@ -85,7 +99,10 @@ def email_report(payload: ReportDelivery, request: Request, response: Response):
             body=f'Attached is the VPSF {label} requested through the calculator. You can save or print this PDF.\n\nThis assessment is based on supplied property details and is not a certification.\n\nVPSF - Value Per Square Foot',
             attachment=attachment, filename=f'vpsf-{payload.kind if payload.kind == "scorecard" else "full-report"}.pdf')
     except (OSError, smtplib.SMTPException):
+        record_delivery(payload.kind, 'failed')
         raise HTTPException(502, 'We could not email your report. Please retry.') from None
     if not sent:
+        record_delivery(payload.kind, 'failed')
         raise HTTPException(502, 'We could not email your report. Please retry.')
+    record_delivery(payload.kind, 'accepted')
     return {'status':'sent', 'pdfBase64':base64.b64encode(attachment).decode('ascii')}

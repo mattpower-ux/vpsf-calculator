@@ -161,6 +161,8 @@ const SCREEN_LABELS = {
   26: "Pillar Definition",
   27: "VPSF Field Guide",
   28: "Product Categories",
+  29: "Superior analysis",
+  30: "Analysis depth",
   31: "Archive"
 };
 

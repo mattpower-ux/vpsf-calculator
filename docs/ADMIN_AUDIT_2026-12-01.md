@@ -1,6 +1,22 @@
 # VPSF admin audit — December 1, 2026
 
-## Verified behavior
+## Follow-up repairs — December 1
+
+Completed after Matt authorized fixing the remaining issues:
+
+- Replaced fabricated dashboard metrics with database aggregates. Counts explicitly cover all stored records, including demo/test activity; average is per score run, not per unique home.
+- Replaced demo Users with recorded anonymous-session activity and CSV export. Settings now shows live model/library/email configuration status and supports real session revocation through Sign out.
+- Product search now filters text and pillar. Weight changes are serialized per product and displayed only after server confirmation; failures preserve the previous value. Hide/Restore persists and replaces local-only deletion. Add Product creates a Hidden record for metadata review before availability. Removed duplicated Brand Weighting navigation and invented visibility percentages.
+- Wired property CSV export, including safe formula escaping, zero scores and historical analysis-screen labels. The view/export explicitly cover the latest 250 searches. Added labels for future screen 29/30 tracking.
+- Transient admin errors retain login, loaded records and drafts. Partial shared reads preserve successful results. Scoring remains available if optional history, candidates or saved-property lists fail. Unsaved scoring, certification, product metadata and eco-tip edits survive section navigation; editor guards warn on browser exit.
+- Report email activity now records kind, accepted/failed/unavailable status and time, without storing recipients or report contents. Latest 100 entries are available in Reports with CSV export. Tracking begins with this deployment; provider acceptance is not an inbox-delivery confirmation. Logging failure cannot turn an accepted email into a retry.
+- Backed up production scoring draft revision 3 locally, rebased to certifications-v3 as revision 4, and previewed a saved property. Pillar budgets were unchanged; preview totals matched (362). The published scoring model was not changed, and no score run was created.
+
+Verification: 372 frontend tests and 707 backend tests passed, plus browser checks for request reuse, retained dirty edits, load retry, stale-draft protection, CSV export, zero-score display, partial outages, product search, failed weighting saves, Hide/Restore, hidden creation and system status. The controls also passed at a 390px viewport. Production build succeeds; the existing bundle-size advisory remains.
+
+Remaining boundaries: no historic email activity can be reconstructed from unrecorded events; dashboard data includes demo/test records as labeled; authentication still uses the existing shared admin passcode; this patch does not invent registered users or grant new account privileges. Publishing a scoring draft remains an explicit editorial action.
+
+## Original audit evidence
 
 Live admin is at `https://app.valuepersquarefoot.com/?admin=true` (not `/admin`). A fresh sign-in loaded Scores and Weighting with all seven pillar budgets and published history. All six scoring read endpoints returned HTTP 200. The original intermittent scoring load failure was not reproduced; the all-or-nothing loader and generic error conceal which request failed.
 
@@ -20,7 +36,7 @@ Admin reads use stored database records, not new AI generation. The certificatio
 - Explain multiple certifications and nonduplicated feature credit in the admin library. Filter supported ENERGY STAR/LEED programs from obsolete missing-input suggestions using the current published library.
 - Remove inert header Export/Save Changes buttons; use working page-specific actions.
 
-## Remaining audit findings
+## Findings identified before follow-up
 
 | Priority | Area | Evidence and required follow-up |
 |---|---|---|

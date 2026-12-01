@@ -1,4 +1,4 @@
-import React,{useState} from 'react';
+import React,{useState,useEffect} from 'react';
 import {saveProductMetadata} from '../api/client';
 import './editor.css';
 const tags=['heating','water-heating','irrigation','leaks','fixtures','rainwater','ventilation','roofing','fire-resistant-siding','insulation','air-sealing','windows','solar','battery','energy-management','lighting','appliances','water-treatment','graywater','low-carbon-materials','smart-thermostat','ember-protection','storm-protection','moisture-control','ev-charging','toilets','faucets','showerheads','dishwasher'];
@@ -6,6 +6,7 @@ const requirements=['hydronic','gas','irrigation','space-and-electrical','ventil
 const pillars=['energy','water','health','resilience','carbon','financial','community'];
 export default function ProductMetadataEditor({products,setProducts,token}){
  const [id,setId]=useState(''),[draft,setDraft]=useState(null),[revision,setRevision]=useState(0),[status,setStatus]=useState(''),[busy,setBusy]=useState(false),[dirty,setDirty]=useState(false);
+ useEffect(()=>{if(!dirty)return;const warn=e=>{e.preventDefault();e.returnValue='';};window.addEventListener('beforeunload',warn);return()=>window.removeEventListener('beforeunload',warn);},[dirty]);
  function choose(id){if(dirty&&!window.confirm('Discard unsaved product edits?'))return;const p=products.find(x=>x.id===id);setId(id);setDraft(p?{needTags:p.needTags||[],requirements:p.requirements||[],pillars:p.pillars||[],verificationNotes:p.verificationNotes||'',sourceUrl:p.sourceUrl||'',reviewedAt:p.reviewedAt||'',isSponsored:!!p.isSponsored,sponsorName:p.sponsorName||''}:null);setRevision(p?.metadataRevision||0);setDirty(false);setStatus('');}
  const edit=(key,value)=>{setDraft(d=>({...d,[key]:value}));setDirty(true);};
  async function save(e){e.preventDefault();setBusy(true);setStatus('');try{const p=await saveProductMetadata(token,id,draft,revision);setProducts(current=>current.map(x=>x.id===p.id?{...x,...p}:x));setRevision(p.metadataRevision);setDirty(false);setStatus('Matching metadata saved. New advice requests use these settings.');}catch(e){setStatus(e.message);}finally{setBusy(false);}}

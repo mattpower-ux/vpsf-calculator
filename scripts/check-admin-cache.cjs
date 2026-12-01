@@ -13,6 +13,7 @@ const model = {version:'audit-test',certificationLibraryVersion:'certifications-
    const request = route.request(), url = new URL(request.url()), path = url.pathname;
    reads.push({path,origin:url.origin,method:request.method()});
    if (path.endsWith('/scoring/model') && failModel) { failModel = false; return route.fulfill({status:503,json:{detail:'Temporary outage'}}); }
+   if(path.endsWith('/scoring/candidates')) return route.fulfill({status:503,json:{detail:'Candidate suggestions unavailable'}});
    let data = [];
    if(path.endsWith('/session')) data={token:'test-session'};
    if(path.endsWith('/scoring/model')) data=model;

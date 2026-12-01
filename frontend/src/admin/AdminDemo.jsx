@@ -1,3 +1,6 @@
+import {Dashboard, SystemSettings, ReportDeliveryActivity} from './AdminOverview';
+import {filterProducts,downloadCsv,screenLabel,settleAdminReads} from './adminData';
+import {createAdminProduct,logoutAdmin} from '../api/client';
 import LeadReports from "./LeadReports.jsx";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { getAdminProductClicks, getAdminProducts, getAdminPropertyQueries, loginAdmin, updateProductWeighting } from "../api/client";
@@ -28,207 +31,17 @@ import {
   Zap
 } from "lucide-react";
 
-const PILLARS = ["Energy", "Water", "Health", "Resilience", "Carbon", "Community", "Ownership"];
-const factorLevels = ["Low", "Average", "High", "Extreme"];
-
-const weightingFactors = [
-  ["Energy", "Utility Cost Multiplier", "Grid Reliability", "Solar Opportunity"],
-  ["Water", "Drought Severity", "Water Rates", "Flood Risk"],
-  ["Health", "Air Quality Risk", "Healthcare Access", "Extreme Heat Exposure"],
-  ["Resilience", "Hurricane Risk", "Wildfire Risk", "Power Failure Risk"],
-  ["Carbon", "Grid Carbon Intensity", "Transit Availability", "EV Infrastructure"],
-  ["Community", "Broadband Access", "Walkability", "Public Transportation"],
-  ["Ownership", "Insurance Cost Pressure", "Property Tax Burden", "Maintenance Burden"]
-];
-
-const regionalWeightingProfiles = {
-  "Florida Coastal 2026": {
-    note: "Insurance pressure, hurricane exposure, flood risk, high cooling loads, and strong solar economics move resilience, water, and ownership risk upward.",
-    weights: { Energy: 18, Water: 17, Health: 12, Resilience: 26, Carbon: 7, Community: 7, Ownership: 13 },
-    factors: {
-      Energy: ["High", "Average", "High"],
-      Water: ["Average", "High", "Extreme"],
-      Health: ["Average", "Average", "Extreme"],
-      Resilience: ["Extreme", "Low", "High"],
-      Carbon: ["Average", "Low", "Average"],
-      Community: ["Average", "Average", "Low"],
-      Ownership: ["Extreme", "Average", "High"]
-    }
-  },
-  "Mountain West": {
-    note: "Drought, wildfire, water rates, large temperature swings, and outage risk increase the value of water, resilience, energy, and ownership planning.",
-    weights: { Energy: 19, Water: 20, Health: 10, Resilience: 18, Carbon: 8, Community: 10, Ownership: 15 },
-    factors: {
-      Energy: ["Average", "Average", "High"],
-      Water: ["Extreme", "High", "Low"],
-      Health: ["High", "Average", "Average"],
-      Resilience: ["Low", "Extreme", "High"],
-      Carbon: ["Average", "Low", "Average"],
-      Community: ["Average", "Low", "Low"],
-      Ownership: ["High", "Average", "Average"]
-    }
-  },
-  "Texas Heat Belt": {
-    note: "Extreme heat, grid stress, high cooling demand, solar opportunity, and water volatility make energy, health, resilience, and ownership costs more important.",
-    weights: { Energy: 24, Water: 13, Health: 15, Resilience: 18, Carbon: 8, Community: 8, Ownership: 14 },
-    factors: {
-      Energy: ["High", "High", "Extreme"],
-      Water: ["High", "Average", "Average"],
-      Health: ["Average", "Average", "Extreme"],
-      Resilience: ["High", "Low", "Extreme"],
-      Carbon: ["Average", "Low", "High"],
-      Community: ["Average", "Low", "Low"],
-      Ownership: ["High", "High", "Average"]
-    }
-  },
-  "Midwest Rural": {
-    note: "Lower water scarcity but higher grid reliability concerns, storm exposure, broadband gaps, maintenance burden, and older housing stock raise community and ownership weighting.",
-    weights: { Energy: 20, Water: 9, Health: 11, Resilience: 18, Carbon: 7, Community: 17, Ownership: 18 },
-    factors: {
-      Energy: ["Average", "High", "Average"],
-      Water: ["Low", "Low", "Average"],
-      Health: ["Average", "High", "Average"],
-      Resilience: ["Low", "Low", "High"],
-      Carbon: ["Average", "Low", "Low"],
-      Community: ["High", "Low", "Low"],
-      Ownership: ["Average", "Average", "High"]
-    }
-  },
-  "California Wildfire": {
-    note: "Wildfire, insurance availability, drought, heat, electricity costs, and carbon policy make resilience, energy, water, health, and ownership risk more prominent.",
-    weights: { Energy: 18, Water: 15, Health: 14, Resilience: 23, Carbon: 9, Community: 8, Ownership: 13 },
-    factors: {
-      Energy: ["High", "High", "High"],
-      Water: ["High", "High", "Average"],
-      Health: ["Extreme", "Average", "High"],
-      Resilience: ["Low", "Extreme", "High"],
-      Carbon: ["High", "Average", "High"],
-      Community: ["Average", "Average", "Average"],
-      Ownership: ["Extreme", "High", "Average"]
-    }
-  },
-  Custom: {
-    note: "Custom weights are recalculated from the selected regional cost and risk factors.",
-    weights: { Energy: 15, Water: 14, Health: 13, Resilience: 16, Carbon: 12, Community: 15, Ownership: 15 },
-    factors: {
-      Energy: ["Average", "Average", "Average"],
-      Water: ["Average", "Average", "Average"],
-      Health: ["Average", "Average", "Average"],
-      Resilience: ["Average", "Average", "Average"],
-      Carbon: ["Average", "Average", "Average"],
-      Community: ["Average", "Average", "Average"],
-      Ownership: ["Average", "Average", "Average"]
-    }
-  }
-};
-
-const baseWeightScores = { Energy: 15, Water: 14, Health: 13, Resilience: 16, Carbon: 12, Community: 15, Ownership: 15 };
-const levelWeightScores = { Low: -2, Average: 0, High: 3, Extreme: 6 };
-
-function cloneFactors(factors) {
-  return Object.fromEntries(Object.entries(factors).map(([pillar, values]) => [pillar, [...values]]));
-}
-
-function normalizeWeights(rawWeights) {
-  const total = Object.values(rawWeights).reduce((sum, value) => sum + value, 0);
-  let running = 0;
-  const normalized = {};
-  PILLARS.forEach((pillar, index) => {
-    if (index === PILLARS.length - 1) {
-      normalized[pillar] = 100 - running;
-      return;
-    }
-    const value = Math.max(5, Math.round((rawWeights[pillar] / total) * 100));
-    normalized[pillar] = value;
-    running += value;
-  });
-  return normalized;
-}
-
-function calculateWeightsFromFactors(factors) {
-  const rawWeights = Object.fromEntries(
-    PILLARS.map((pillar) => [
-      pillar,
-      baseWeightScores[pillar] + (factors[pillar] || []).reduce((sum, level) => sum + (levelWeightScores[level] || 0), 0)
-    ])
-  );
-  return normalizeWeights(rawWeights);
-}
-
-const initialProducts = [
-  { brand: "ATAS", product: "Solar-Ready Metal Roofing", pillar: "Resilience", category: "Roofing", weight: "Priority" },
-  { brand: "CertainTeed", product: "Solaris Cool Roof Shingles", pillar: "Resilience", category: "Roofing", weight: "Priority" },
-  { brand: "Euroshield", product: "Recycled Rubber Roofing", pillar: "Resilience", category: "Roofing", weight: "Priority" },
-  { brand: "GAF", product: "Timberline HDZ Shingles", pillar: "Resilience", category: "Roofing", weight: "Downgrade" },
-  { brand: "Kohler", product: "WaterSense Bathroom Faucet", pillar: "Water", category: "Fixtures", weight: "Standard" },
-  { brand: "Moen", product: "Eco-Performance Showerhead", pillar: "Water", category: "Fixtures", weight: "Priority" },
-  { brand: "Niagara", product: "High-Efficiency Toilet", pillar: "Water", category: "Fixtures", weight: "Priority" },
-  { brand: "Rachio", product: "Smart Irrigation Controller", pillar: "Water", category: "Irrigation", weight: "Priority" },
-  { brand: "RenewAire", product: "Energy Recovery Ventilator", pillar: "Health", category: "Ventilation", weight: "Priority" },
-  { brand: "Rheem", product: "ProTerra Heat Pump Water Heater", pillar: "Energy", category: "Water Heating", weight: "Priority" }
-].sort((a, b) => a.brand.localeCompare(b.brand));
-
-const properties = [
-  { address: "1313 Cognition Drive", city: "Orlando", zip: "32101", score: 520, status: "Demo", lastRun: "Today" },
-  { address: "44 Harbor View Dr.", city: "Jacksonville", zip: "32202", score: 742, status: "Complete", lastRun: "Yesterday" },
-  { address: "17 Net Zero Lane", city: "Austin", zip: "78704", score: 875, status: "Complete", lastRun: "May 29" },
-  { address: "902 Palm Ridge Ct.", city: "Gainesville", zip: "32601", score: 488, status: "Needs Review", lastRun: "May 27" }
-];
-
-const users = [
-  {
-    user: "m.power@greenbuildermedia.com",
-    role: "Admin",
-    sessions: 18,
-    propertiesQueried: 42,
-    productsViewed: 31,
-    mostViewedProduct: "CertainTeed Solaris",
-    ip: "172.59.67.154",
-    zip: "32101",
-    lastSeen: "Today 11:42 AM"
-  },
-  {
-    user: "builder.demo@company.com",
-    role: "Manufacturer",
-    sessions: 7,
-    propertiesQueried: 13,
-    productsViewed: 24,
-    mostViewedProduct: "Rheem ProTerra",
-    ip: "172.68.12.50",
-    zip: "32801",
-    lastSeen: "Today 9:17 AM"
-  },
-  {
-    user: "realtor.demo@brokerage.com",
-    role: "Realtor",
-    sessions: 5,
-    propertiesQueried: 19,
-    productsViewed: 11,
-    mostViewedProduct: "Moen Showerhead",
-    ip: "104.28.78.12",
-    zip: "32202",
-    lastSeen: "Yesterday"
-  },
-  {
-    user: "anonymous-demo",
-    role: "Guest",
-    sessions: 2,
-    propertiesQueried: 4,
-    productsViewed: 7,
-    mostViewedProduct: "Rachio Controller",
-    ip: "172.70.174.88",
-    zip: "34498",
-    lastSeen: "May 30"
-  }
-];
+const PILLARS = ["Energy", "Water", "Health", "Resilience", "Carbon", "Financial", "Community"];
 
 function Badge({ children, tone }) {
   return <span className={`badge ${tone || ""}`}>{children}</span>;
 }
 
-function WeightSelect({ value, onChange }) {
+function WeightSelect({ value, onChange, disabled }) {
   return (
     <select
+      disabled={disabled}
+      aria-label="Recommendation weighting"
       className={`weightSelect ${value.toLowerCase()}`}
       value={value}
       onChange={(event) => onChange(event.target.value)}
@@ -256,8 +69,7 @@ function Sidebar({ active, setActive }) {
     ["Products", Package],
     ["Eco-Tips", BookOpen],
     ["Certifications", Shield],
-    ["Brand Weighting", Layers],
-    ["Users", Users],
+    ["Activity", Users],
     ["Reports", BarChart3],
     ["Settings", Settings]
   ];
@@ -290,7 +102,7 @@ function Sidebar({ active, setActive }) {
         <div>AD</div>
         <span>
           <strong>Admin User</strong>
-          admin@vpsf.com
+          Authenticated session
         </span>
       </div>
     </aside>
@@ -317,45 +129,6 @@ function Header({ active, onRefresh, loading }) {
   );
 }
 
-function Dashboard() {
-  return (
-    <div className="gridPage">
-      <Metric title="Properties Scored" value="129" note="+22% this month" icon={Home} />
-      <Metric title="Product Views" value="416" note="+34% this month" icon={Package} />
-      <Metric title="Lead Requests" value="82" note="+18% this month" icon={Users} />
-      <Metric title="Avg. VPSF Score" value="564" note="Existing homes only" icon={Gauge} />
-
-      <section className="panel wide">
-        <h2>Recent Admin Signals</h2>
-        <div className="activityList">
-          <p><strong>Water products</strong> are the highest-opportunity recommendation group this week.</p>
-          <p><strong>CertainTeed Solaris</strong> is receiving priority placement in roofing-related recommendations.</p>
-          <p><strong>Older Orlando homes</strong> are clustering in the 480–560 VPSF range.</p>
-        </div>
-      </section>
-
-      <section className="panel">
-        <h2>Top Product Categories</h2>
-        <MiniBar label="Water Fixtures" value={86} />
-        <MiniBar label="Roofing" value={72} />
-        <MiniBar label="Ventilation" value={54} />
-        <MiniBar label="Water Heating" value={48} />
-      </section>
-    </div>
-  );
-}
-
-function Metric({ title, value, note, icon: Icon }) {
-  return (
-    <section className="metric">
-      <Icon size={20} />
-      <span>{title}</span>
-      <strong>{value}</strong>
-      <em>{note}</em>
-    </section>
-  );
-}
-
 function formatDate(value) {
   if (!value) return "Never";
   return new Intl.DateTimeFormat("en-US", {
@@ -367,7 +140,7 @@ function formatDate(value) {
 }
 
 function scoreTone(score) {
-  if (!score) return "gray";
+  if (score == null) return "gray";
   if (score >= 700) return "green";
   if (score >= 500) return "gold";
   return "red";
@@ -380,32 +153,25 @@ function contactSummary(query) {
 
 function BrandWeighting({ products, setProducts, passcode }) {
   const [pillar, setPillar] = useState("All");
-
-  const filtered = useMemo(
-    () => pillar === "All" ? products : products.filter((item) => item.pillar === pillar),
-    [pillar, products]
-  );
-
-  const updateWeight = (target, weight) => {
-    setProducts((current) =>
-      current.map((item) =>
-        item.brand === target.brand && item.product === target.product
-          ? { ...item, weight }
-          : item
-      )
-    );
-    if (target.id) {
-      updateProductWeighting(target.id, weight, passcode).catch((error) => {
-        console.warn("Product weighting update stayed local because the API was unavailable.", error);
-      });
-    }
-  };
-
-  const deleteProduct = (target) => {
-    setProducts((current) =>
-      current.filter((item) => !(item.brand === target.brand && item.product === target.product))
-    );
-  };
+  const [query,setQuery]=useState(''),[status,setStatus]=useState(''),[error,setError]=useState(''),[adding,setAdding]=useState(false),[creating,setCreating]=useState(false);
+  const pending=useRef(new Set());
+  const [pendingIds,setPendingIds]=useState([]);
+  const [newProduct,setNewProduct]=useState({brand:'',product:'',pillar:'Energy',category:'',summary:''});
+  const filtered=useMemo(()=>filterProducts(products,pillar,query),[pillar,products,query]);
+  async function updateWeight(target,weight){
+    if (!target.id || pending.current.has(target.id)) return;
+    pending.current.add(target.id);setPendingIds([...pending.current]);setError('');setStatus('');
+    try { const saved=await updateProductWeighting(target.id,weight,passcode);
+      setProducts(current=>current.map(item=>item.id===target.id?{...item,weight:saved.weight}:item));
+      setStatus(`${target.product}: ${saved.weight} saved.`);
+    } catch(e){setError(`Could not save ${target.product}: ${e.message}. The previous weighting is unchanged.`);}
+    finally{pending.current.delete(target.id);setPendingIds([...pending.current]);}
+  }
+  async function addProduct(event){
+    event.preventDefault();if(creating)return;setCreating(true);setError('');
+    try{const saved=await createAdminProduct(passcode,newProduct);setProducts(current=>[...current,saved]);setAdding(false);setNewProduct({brand:'',product:'',pillar:'Energy',category:'',summary:''});setStatus('Product added as Hidden. Configure its matching metadata before making it available.');}
+    catch(e){setError(e.message);}finally{setCreating(false);}
+  }
 
   const counts = products.reduce(
     (acc, item) => {
@@ -418,8 +184,10 @@ function BrandWeighting({ products, setProducts, passcode }) {
   return (
     <div className="managerLayout">
       <main>
+        {error&&<p role="alert">{error}</p>}{status&&<p role="status">{status}</p>}
+        {adding&&<form className="panel contentEditor" onSubmit={addProduct} style={{padding:20}}><h2>Add product</h2>{['brand','product','category','summary'].map(key=><label key={key} style={{display:'block'}}>{key}<input required={key!=='summary'} maxLength={key==='summary'?4000:key==='brand'?160:key==='category'?120:255} value={newProduct[key]} onChange={e=>setNewProduct(p=>({...p,[key]:e.target.value}))}/></label>)}<label>Pillar<select value={newProduct.pillar} onChange={e=>setNewProduct(p=>({...p,pillar:e.target.value}))}>{PILLARS.map(p=><option key={p}>{p}</option>)}</select></label><button disabled={creating} type="submit">{creating?'Adding...':'Create hidden product'}</button></form>}
         <div className="toolbar">
-          <label><Search size={16} /><input placeholder="Search brand or product..." /></label>
+          <label><Search size={16} /><input placeholder="Search brand or product..." value={query} onChange={event=>setQuery(event.target.value)}/></label>
           <div className="pillarFilters">
             {["All", ...PILLARS].map((item) => (
               <button key={item} className={pillar === item ? "active" : ""} onClick={() => setPillar(item)}>
@@ -435,10 +203,10 @@ function BrandWeighting({ products, setProducts, passcode }) {
               <Building2 size={34} />
               <span>
                 <h2>{pillar === "All" ? "All Recommendation Products" : `${pillar} Products`}</h2>
-                <p>Priority products appear first. Downgraded products appear last. Hidden products are excluded.</p>
+                <p>Priority breaks ties between relevant matches. Hidden products are excluded. Changes save immediately.</p>
               </span>
             </div>
-            <button><Plus size={16} /> Add Product</button>
+            <button onClick={()=>setAdding(v=>!v)}><Plus size={16} /> {adding?"Cancel new product":"Add Product"}</button>
           </div>
 
           <table>
@@ -449,18 +217,19 @@ function BrandWeighting({ products, setProducts, passcode }) {
                 <th>Pillar</th>
                 <th>Category</th>
                 <th>Weighting</th>
-                <th>Delete</th>
+                <th>Availability</th>
               </tr>
             </thead>
             <tbody>
+              {!filtered.length&&<tr><td colSpan="6">No products match these filters.</td></tr>}
               {filtered.map((item) => (
                 <tr key={`${item.brand}-${item.product}`} className={item.weight === "Hidden" ? "mutedRow" : ""}>
                   <td><strong>{item.brand}</strong></td>
                   <td>{item.product}</td>
                   <td>{item.pillar}</td>
                   <td>{item.category}</td>
-                  <td><WeightSelect value={item.weight} onChange={(weight) => updateWeight(item, weight)} /></td>
-                  <td><button className="deleteButton" onClick={() => deleteProduct(item)}>Delete</button></td>
+                  <td><WeightSelect value={item.weight} disabled={pendingIds.includes(item.id)} onChange={(weight) => updateWeight(item, weight)} /></td>
+                  <td><button disabled={pendingIds.includes(item.id)} onClick={() => updateWeight(item,item.weight === "Hidden"?"Standard":"Hidden")}>{pendingIds.includes(item.id)?"Saving...":item.weight === "Hidden"?"Restore":"Hide"}</button></td>
                 </tr>
               ))}
             </tbody>
@@ -482,13 +251,8 @@ function BrandWeighting({ products, setProducts, passcode }) {
           ))}
         </Panel>
 
-        <Panel title="Manufacturer Visibility Estimate">
-          <MiniBar label="CertainTeed" value={34} />
-          <MiniBar label="ATAS" value={18} />
-          <MiniBar label="Rheem" value={16} />
-          <MiniBar label="RenewAire" value={11} />
-          <MiniBar label="Moen" value={7} />
-          <p className="finePrint">Estimates reflect current weighting and product counts across all pillars.</p>
+        <Panel title="Catalog coverage">
+          <p>{products.filter(p=>p.weight!=='Hidden').length} available products across {new Set(products.filter(p=>p.weight!=='Hidden').map(p=>p.brand)).size} brands. Counts describe the catalog, not impressions or placement share.</p>
         </Panel>
       </aside>
     </div>
@@ -503,8 +267,8 @@ function Properties({ queries, productClicks, isLoading }) {
   return (
     <section className="tablePanel fullPanel">
       <div className="tablePanelHeader">
-        <div><Home size={30} /><span><h2>Property Queries</h2><p>Live searches, funnel depth, scores, product clicks, and product-info requests.</p></span></div>
-        <button><Download size={16} /> Export CSV</button>
+        <div><Home size={30} /><span><h2>Property Queries</h2><p>Latest 250 stored searches, funnel depth, scores, product clicks, and product-info requests. Export includes the displayed rows.</p></span></div>
+        <button onClick={()=>downloadCsv('vpsf-property-queries.csv',['Address','City','State','ZIP','Score','Screen','Product clicks','Lead contact','Lead product','Updated'],queries.map(q=>[q.address,q.city,q.state,q.zip,q.vpsfScore,screenLabel(q.maxScreen,q.maxScreenLabel),q.productClicks,contactSummary(q),q.leadProductId,q.updatedAt]))}><Download size={16} /> Export CSV</button>
       </div>
       <table className="spreadsheetTable">
         <thead>
@@ -526,8 +290,8 @@ function Properties({ queries, productClicks, isLoading }) {
               <td><strong>{item.address || "Unknown"}</strong><small>{item.source}</small></td>
               <td>{[item.city, item.state].filter(Boolean).join(", ") || "Unknown"}</td>
               <td>{item.zip || "Unknown"}</td>
-              <td><Badge tone={scoreTone(item.vpsfScore)}>{item.vpsfScore || "Not scored"}</Badge></td>
-              <td>{item.maxScreenLabel} <small>Screen {item.maxScreen}</small></td>
+              <td><Badge tone={scoreTone(item.vpsfScore)}>{item.vpsfScore ?? "Not scored"}</Badge></td>
+              <td>{screenLabel(item.maxScreen,item.maxScreenLabel)} <small>Screen {item.maxScreen}</small></td>
               <td>{item.productClicks}</td>
               <td>{contactSummary(item)}</td>
               <td>{item.leadProductId || "None"}</td>
@@ -567,137 +331,6 @@ function Properties({ queries, productClicks, isLoading }) {
   );
 }
 
-function UsersPage() {
-  return (
-    <section className="tablePanel fullPanel">
-      <div className="tablePanelHeader">
-        <div><Users size={30} /><span><h2>Users</h2><p>Demo traffic, property query behavior, product interest, IP address, and ZIP code.</p></span></div>
-        <button><Download size={16} /> Export CSV</button>
-      </div>
-      <table className="spreadsheetTable">
-        <thead>
-          <tr>
-            <th>User / Email</th>
-            <th>Role</th>
-            <th>Sessions</th>
-            <th>Properties Queried</th>
-            <th>Products Viewed</th>
-            <th>Top Product</th>
-            <th>IP Address</th>
-            <th>ZIP Code</th>
-            <th>Last Seen</th>
-          </tr>
-        </thead>
-        <tbody>
-          {users.map((item) => (
-            <tr key={item.user}>
-              <td><strong>{item.user}</strong></td>
-              <td>{item.role}</td>
-              <td>{item.sessions}</td>
-              <td>{item.propertiesQueried}</td>
-              <td>{item.productsViewed}</td>
-              <td>{item.mostViewedProduct}</td>
-              <td>{item.ip}</td>
-              <td>{item.zip}</td>
-              <td>{item.lastSeen}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </section>
-  );
-}
-
-
-function ScoringControlsPage() {
-  const [activeProfile, setActiveProfile] = useState("Midwest Rural");
-  const [factorValues, setFactorValues] = useState(() => cloneFactors(regionalWeightingProfiles["Midwest Rural"].factors));
-  const [weights, setWeights] = useState(regionalWeightingProfiles["Midwest Rural"].weights);
-  const profile = regionalWeightingProfiles[activeProfile] || regionalWeightingProfiles.Custom;
-
-  const handleProfileChange = (profileName) => {
-    const nextProfile = regionalWeightingProfiles[profileName] || regionalWeightingProfiles.Custom;
-    setActiveProfile(profileName);
-    setFactorValues(cloneFactors(nextProfile.factors));
-    setWeights(nextProfile.weights);
-  };
-
-  const handleFactorChange = (pillar, index, value) => {
-    setActiveProfile("Custom");
-    setFactorValues((current) => {
-      const updated = cloneFactors(current);
-      updated[pillar][index] = value;
-      setWeights(calculateWeightsFromFactors(updated));
-      return updated;
-    });
-  };
-
-  return (
-    <div className="scoringControlsPage">
-      <section className="weightingProfile">
-        <div>
-          <h2>Active Weighting Profile</h2>
-          <p>Select a regional scoring profile or create a custom model.</p>
-          <span className="profileNote">{profile.note}</span>
-        </div>
-        <select value={activeProfile} onChange={(event) => handleProfileChange(event.target.value)}>
-          {Object.keys(regionalWeightingProfiles).map((profileName) => (
-            <option key={profileName}>{profileName}</option>
-          ))}
-        </select>
-      </section>
-
-      <section className="impactPreview">
-        <h2>Weighting Impact Preview</h2>
-        <div className="impactGrid">
-          {PILLARS.map((pillar) => (
-            <div key={pillar}>{pillar} <strong>{weights[pillar]}%</strong></div>
-          ))}
-        </div>
-      </section>
-
-      <div className="pillarControlGrid">
-        {weightingFactors.map(([pillar, ...factors]) => (
-          <article className="pillarControlCard" key={pillar}>
-            <h3>{pillar}</h3>
-            {factors.map((factor, index) => (
-              <label key={factor}>
-                {factor}
-                <select
-                  value={factorValues[pillar][index]}
-                  onChange={(event) => handleFactorChange(pillar, index, event.target.value)}
-                >
-                  {factorLevels.map((level) => <option key={level}>{level}</option>)}
-                </select>
-              </label>
-            ))}
-          </article>
-        ))}
-      </div>
-
-      <section className="overridePanel">
-        <h2>Scoring Overrides</h2>
-        <label><input type="checkbox" defaultChecked /> Roof age over 15 years reduces Resilience score</label>
-        <label><input type="checkbox" defaultChecked /> Utility rates above national average increase Energy weighting</label>
-        <label><input type="checkbox" defaultChecked /> Flood Zone AE increases Water weighting</label>
-        <label><input type="checkbox" defaultChecked /> Broadband unavailable reduces Community score</label>
-        <label><input type="checkbox" defaultChecked /> Healthcare desert reduces Health score</label>
-        <label><input type="checkbox" /> HOA restrictions reduce upgrade flexibility</label>
-      </section>
-    </div>
-  );
-}
-
-function GenericPage({ title }) {
-  return (
-    <section className="emptyPanel">
-      <Layers size={42} />
-      <h2>{title}</h2>
-      <p>This is a demo placeholder screen.</p>
-    </section>
-  );
-}
-
 function Panel({ title, children }) {
   return <section className="sidePanel"><h3>{title}</h3>{children}</section>;
 }
@@ -724,46 +357,25 @@ export default function AdminDemo() {
   const [active, setActive] = useState("Properties");
   const [visited, setVisited] = useState(["Properties"]);
   const [certificationRevision, setCertificationRevision] = useState(0);
-  const [products, setProducts] = useState(initialProducts);
+  const [products, setProducts] = useState([]);
   const [queries, setQueries] = useState([]);
   const [productClicks, setProductClicks] = useState([]);
   const [isLoadingAdmin, setIsLoadingAdmin] = useState(false);
   const [refresh, setRefresh] = useState(0);
+  const [dataErrors,setDataErrors]=useState([]);
 
   useEffect(() => {
     if (!isUnlocked) return;
     let isMounted = true;
     setIsLoadingAdmin(true);
-    Promise.all([
-      getAdminProducts(adminToken),
-      getAdminPropertyQueries(adminToken),
-      getAdminProductClicks(adminToken)
-    ])
-      .then(([apiProducts, apiQueries, apiClicks]) => {
-        if (!isMounted) return;
-        if (apiProducts.length) {
-          setProducts(apiProducts.map((item) => ({
-            ...item,
-            id: item.id,
-            brand: item.brand,
-            product: item.product,
-            pillar: item.pillar,
-            category: item.category,
-            weight: item.weight
-          })));
-        }
-        setQueries(apiQueries || []);
-        setProductClicks(apiClicks || []);
-      })
-      .catch((error) => {
-        setPasscodeError("Admin session expired or API unavailable. Sign in again.");
-        window.sessionStorage.removeItem("vpsf_admin_session");
-        setAdminToken("");
-        console.warn("Admin data unavailable.", error);
-      })
-      .finally(() => {
-        if (isMounted) setIsLoadingAdmin(false);
-      });
+    settleAdminReads({products:()=>getAdminProducts(adminToken),queries:()=>getAdminPropertyQueries(adminToken),clicks:()=>getAdminProductClicks(adminToken)}).then(({data,errors,unauthorized})=>{
+      if(!isMounted)return;
+      if(unauthorized){setDataErrors(['Your session expired. Sign out and sign in again; unsaved edits are retained until you leave.']);return;}
+      if(data.products)setProducts(data.products);
+      if(data.queries)setQueries(data.queries);
+      if(data.clicks)setProductClicks(data.clicks);
+      setDataErrors(errors);
+    }).finally(()=>{if(isMounted)setIsLoadingAdmin(false);});
     return () => {
       isMounted = false;
     };
@@ -777,22 +389,26 @@ export default function AdminDemo() {
       setAdminToken(token);
       setPasscode("");
       setPasscodeError("");
-    } catch {
-      setPasscodeError("Invalid credentials or too many attempts. Please try again later.");
+    } catch (error) {
+      setPasscodeError(error.message);
     }
   };
 
+  async function signOut(){
+    if(!window.confirm('Sign out? Any unsaved admin edits will be discarded.'))return;
+    try{await logoutAdmin(adminToken);}catch(e){if(e.status!==401){setDataErrors([`Sign out failed: ${e.message}`]);return;}}
+    window.sessionStorage.removeItem('vpsf_admin_session');setAdminToken('');setProducts([]);setQueries([]);setProductClicks([]);setVisited(['Properties']);setActive('Properties');setDataErrors([]);
+  }
   const sections = {
-    Dashboard: <Dashboard />,
+    Dashboard: <Dashboard token={adminToken}/>,
     Properties: <Properties queries={queries} productClicks={productClicks} isLoading={isLoadingAdmin} />,
     "Scores and Weighting": <ScoresAndWeighting token={adminToken} certificationRevision={certificationRevision} />,
     Products: <><BrandWeighting products={products} setProducts={setProducts} passcode={adminToken} /><ProductMetadataEditor products={products} setProducts={setProducts} token={adminToken}/></>,
     "Eco-Tips": <EcoTips token={adminToken}/>,
     Certifications: <CertificationLibrary token={adminToken} onPublished={() => setCertificationRevision(v => v + 1)}/>,
-    "Brand Weighting": <BrandWeighting products={products} setProducts={setProducts} passcode={adminToken} />,
-    Users: <UsersPage />,
-    Reports: <LeadReports products={products} token={adminToken} />,
-    Settings: <GenericPage title="Settings" />
+    Activity: <Dashboard token={adminToken} activity/>,
+    Reports: <><LeadReports products={products} token={adminToken}/><ReportDeliveryActivity token={adminToken}/></>,
+    Settings: <SystemSettings token={adminToken} onLogout={signOut}/>
   };
 
   if (!isUnlocked) {
@@ -835,8 +451,10 @@ export default function AdminDemo() {
         setActive(next);
       }} />
       <main className="adminMain">
+        <div style={{textAlign:"right",padding:"8px 24px"}}><button onClick={signOut}>Sign out</button></div>
         <Header active={active} onRefresh={() => setRefresh(v => v + 1)} loading={isLoadingAdmin} />
         <div className="adminContent">
+          {dataErrors.length>0&&<div role="alert"><p>Some data could not be refreshed. Previously loaded records are retained.</p>{dataErrors.map(e=><p key={e}>{e}</p>)}<button onClick={()=>setRefresh(v=>v+1)} disabled={isLoadingAdmin}>Retry data load</button></div>}
           <p className="adminCacheNote">Loaded sections stay available during this session. Use Reload or Refresh for updates from other sessions. Unsaved edits are retained when switching sections.</p>
           {visited.map(name => <div key={`${adminToken}:${name}`} hidden={name !== active}>{sections[name]}</div>)}
         </div>
@@ -873,6 +491,14 @@ export default function AdminDemo() {
         .adminUser span { display: grid; font-size: 12px; color: #c9d8e6; }
         .adminUser strong { color: #fff; font-size: 14px; }
         .adminMain { min-width: 0; }
+        .adminMain button { min-height:40px; border:1px solid #ccd9e8; border-radius:7px; padding:8px 14px; background:#fff; color:#126fd2; font-weight:700; cursor:pointer; }
+        .adminMain button:disabled { opacity:.55; cursor:wait; }
+        .adminMain button:focus-visible { outline:3px solid #29aef5; outline-offset:2px; }
+        .adminMain .panel dt { margin-top:14px; color:#607089; font-size:13px; }
+        .adminMain .panel dd { margin:4px 0 0; overflow-wrap:anywhere; font-weight:600; }
+        .adminCacheNote { color:#607089; font-size:13px; line-height:1.5; }
+        .adminMain [role="alert"] { border-left:3px solid #d8262f; padding:10px 14px; background:#fff4f4; margin-bottom:16px; }
+
         .adminHeader { height: 112px; padding: 28px 32px; display: flex; align-items: start; justify-content: space-between; gap: 24px; border-bottom: 1px solid var(--line); background: #fff; }
         .adminHeader h1 { margin: 0 0 6px; font-size: 30px; letter-spacing: -.03em; }
         .adminHeader p { margin: 0; color: #40506a; }

@@ -259,3 +259,6 @@ async def product_metadata(product_id: str, payload: MetadataUpdate, _: None = D
 # Shared authenticated report/export/lifecycle routes.
 from app.routers.admin_leads import router as lead_reports_router
 router.include_router(lead_reports_router)
+
+from app.admin_operations import router as operations_router
+router.include_router(operations_router)

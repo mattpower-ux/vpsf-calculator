@@ -391,3 +391,11 @@ class ProductCatalogSourceRecord(Base):
     version: Mapped[str] = mapped_column(String(120), unique=True)
     payload: Mapped[dict] = mapped_column(JSON)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now)
+
+
+class ReportDeliveryRecord(Base):
+    __tablename__ = "report_deliveries"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    kind: Mapped[str] = mapped_column(String(20))
+    status: Mapped[str] = mapped_column(String(40))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now)

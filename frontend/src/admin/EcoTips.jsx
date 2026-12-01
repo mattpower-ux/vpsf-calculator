@@ -9,6 +9,7 @@ export default function EcoTips({token}){
  const [records,setRecords]=useState([]),[selected,setSelected]=useState(null),[draft,setDraft]=useState(blank),[revision,setRevision]=useState(0),[status,setStatus]=useState(''),[busy,setBusy]=useState(false),[phone,setPhone]=useState(true),[dirty,setDirty]=useState(false);
  const load=()=>getAdminEcoTips(token).then(setRecords).catch(e=>setStatus(e.message));
  useEffect(()=>{load();},[token]);
+ useEffect(()=>{if(!dirty)return;const warn=e=>{e.preventDefault();e.returnValue='';};window.addEventListener('beforeunload',warn);return()=>window.removeEventListener('beforeunload',warn);},[dirty]);
  function choose(r){if(dirty&&!window.confirm('Discard unsaved tip edits?'))return;setSelected(r);setClimateText((r?.draft.climateTags||[]).join(","));setDraft(r?r.draft:blank());setRevision(r?.revision||0);setDirty(false);setStatus('');}
  const edit=(key,value)=>{setDraft(d=>({...d,[key]:value}));setDirty(true);};
  async function save(){setBusy(true);setStatus('');try{const r=await saveAdminEcoTip(token,draft.id,draft,revision);setSelected(r);setRevision(r.revision);setDirty(false);await load();setStatus('Draft saved. Publish when ready.');}catch(e){setStatus(e.message);}finally{setBusy(false);}}

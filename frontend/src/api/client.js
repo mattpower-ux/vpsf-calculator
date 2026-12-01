@@ -39,10 +39,12 @@ async function request(path, options = {}) {
 
   if (!response.ok) {
     const body = typeof response.json === "function" ? await response.json().catch(() => ({})) : {};
-    throw new Error(typeof body.detail === "string" ? body.detail : `API request failed: ${response.status}. Check the form fields or retry.`);
+    const error = new Error(typeof body.detail === "string" ? body.detail : `API request failed: ${response.status}. Check the form fields or retry.`);
+    error.status = response.status;
+    throw error;
   }
 
-  return response.json();
+  return response.status === 204 ? null : response.json();
 }
 
 function adminOptions(token, options = {}) {
@@ -296,3 +298,9 @@ export function emailPrintReport(payload) {
     method: 'POST', body: JSON.stringify(payload), signal: AbortSignal.timeout(60000)
   });
 }
+
+export const getAdminOverview=token=>request('/api/admin/overview',adminOptions(token));
+export const getAdminSystemStatus=token=>request('/api/admin/system-status',adminOptions(token));
+export const getAdminDeliveries=token=>request('/api/admin/report-deliveries',adminOptions(token));
+export const createAdminProduct=(token,payload)=>request('/api/admin/products',adminOptions(token,{method:'POST',body:JSON.stringify(payload)}));
+export const logoutAdmin=token=>request('/api/admin/session',adminOptions(token,{method:'DELETE'}));

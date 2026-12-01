@@ -1,3 +1,4 @@
+import {settleAdminReads} from './adminData';
 import WhyWeighting from "./WhyWeighting.jsx";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AlertTriangle, Check, ChevronRight, GitBranch, Plus, RotateCcw, Save, Search, Trash2 } from "lucide-react";
@@ -32,9 +33,10 @@ export default function ScoresAndWeighting({ token, certificationRevision = 0 })
   const [certificationStale, setCertificationStale] = useState(false);
   const load = useCallback(async () => {
     setError("");
-    const [live, draft, inputFields, homes, versions, possible] = await Promise.all([
-      getScoringModel(token), getScoringDraft(token), getScoringAvailableFields(token), getAdminScoredProperties(token), getScoringHistory(token), getScoringCandidates(token)
-    ]);
+    const {data,errors,unauthorized}=await settleAdminReads({live:()=>getScoringModel(token),draft:()=>getScoringDraft(token),inputFields:()=>getScoringAvailableFields(token),homes:()=>getAdminScoredProperties(token),versions:()=>getScoringHistory(token),possible:()=>getScoringCandidates(token)});
+    if(unauthorized||!data.live||!data.draft)throw new Error(unauthorized?'Your admin session expired. Sign out and sign in again.':errors.join(' '));
+    const {live,draft,inputFields=[],homes=[],versions=[],possible=[]}=data;
+    if(errors.length)setNotice(`Some supporting data is unavailable: ${errors.join(' ')}. Reload to retry.`);
     setCertificationStale(false);
     setPublished(live);
     setModel(draft.model);
@@ -49,7 +51,7 @@ export default function ScoresAndWeighting({ token, certificationRevision = 0 })
     setConfirmPublish(false);
   }, [token]);
 
-  useEffect(() => { load().catch(() => setError("Scoring model unavailable. Refresh to try again.")); }, [load]);
+  useEffect(() => { load().catch(cause => setError(`Scoring model unavailable: ${cause.message}`)); }, [load]);
   useEffect(() => {
     if (seenCertificationRevision.current === certificationRevision) return;
     seenCertificationRevision.current = certificationRevision;

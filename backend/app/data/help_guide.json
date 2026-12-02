@@ -335,7 +335,8 @@
     ],
     "screen": 29,
     "faq": true,
-    "question": "How do I upload documents or analyze home photos?"
+    "question": "How do I upload documents or analyze home photos?",
+    "includeInGuide": true
   },
   {
     "id": "score-interpretation",
@@ -984,8 +985,8 @@
     "body": "Completeness reports how many supported details are documented, homeowner-reported, awaiting review, or unanswered.",
     "sections": [
       {
-        "heading": "Separate from performance",
-        "text": "An incomplete assessment can still score, but missing evidence limits confidence and detail. The analysis pathway itself adds no points."
+        "heading": "Data Confidence",
+        "text": "The score overview bar moves from red toward green as documented or homeowner-reported details increase. It measures evidence coverage, not guaranteed accuracy."
       },
       {
         "heading": "How it changes",
@@ -1167,6 +1168,8 @@
       "full report",
       "print options"
     ],
-    "screen": 4
+    "screen": 4,
+    "includeInGuide": true,
+    "category": "Results"
   }
 ]

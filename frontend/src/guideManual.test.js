@@ -109,4 +109,5 @@ test("Help and Guide describe one analysis and the consolidated evidence tools",
   assert.match(JSON.stringify(entries.find(e=>e.id==='evidence-and-documents')),/Upload Documents\/Photos/);
   assert.match(JSON.stringify(entries.find(e=>e.id==='listing-import-workflow')),/Import\/Replace a Listing/);
   assert.ok(entries.some(e=>e.faq && e.id==='print-reports'));
+  for(const id of ['evidence-and-documents','print-reports']) assert.ok(manualChapters({topics:entries}).some(e=>e.id===id));
 });

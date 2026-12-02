@@ -290,6 +290,7 @@
 }
 
 .dashboardReportPanel {
+  flex-shrink: 0;
   position: relative;
   isolation: isolate;
   overflow: hidden;

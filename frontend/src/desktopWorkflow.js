@@ -23,8 +23,8 @@ const TITLES = {
   15: "Improvement detail",
   16: "Matched products",
   24: "My scores",
-  29: "Superior analysis",
-  30: "Analysis depth",
+  29: "Home analysis",
+  30: "Analysis overview",
   31: "Score overview"
 };
 

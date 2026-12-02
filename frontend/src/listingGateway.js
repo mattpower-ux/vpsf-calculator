@@ -17,7 +17,7 @@ export function handleListingAnswer(answer,{setAnswer,setError,onContinue}) {
 }
 
 export function analysisGatewayReducer(state, action) {
-  if (action?.type === 'choose-analysis') return {stage:'certification',level:action.level,certification:null,listing:null};
+  if (action?.type === 'choose-analysis') return {stage:'certification',level:'inclusive',certification:null,listing:null};
   if (action?.type === 'choose-certification' && state.stage === 'certification') {
     return {...state,stage:'listing',certification:action.selection,listing:null};
   }

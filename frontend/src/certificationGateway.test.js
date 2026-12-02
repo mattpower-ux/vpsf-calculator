@@ -165,7 +165,7 @@ test('a multi-path Passive House selection keeps the chosen edition and level', 
 
 test('analysis buttons enter the certification stage before the listing stage', async () => {
   const addressPhoto = await import('node:fs').then(({readFileSync}) => readFileSync(new URL('./AddressPhoto.jsx',import.meta.url),'utf8'));
-  assert.match(addressPhoto,/dispatchGateway\(\{type:'choose-analysis',level\}\)/);
+  assert.match(addressPhoto,/dispatchGateway\(\{type:'choose-analysis',level:'inclusive'\}\)/);
   assert.match(addressPhoto,/<CertificationGateway/);
   assert.match(addressPhoto,/onContinue=\{selection => dispatchGateway\(\{type:'choose-certification',selection\}\)\}/);
   assert.match(addressPhoto,/<ListingGateway/);

@@ -98,3 +98,15 @@ test("the field guide includes current workflow, risk, saving, and device chapte
     assert.ok(ids.has(id), `${id} must be reachable in the Full Guide`);
   }
 });
+
+
+test("Help and Guide describe one analysis and the consolidated evidence tools", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const entries = JSON.parse(await readFile(new URL("../../backend/app/data/help_guide.json", import.meta.url), "utf8"));
+  const visible=entries.map(e=>[e.title,e.question,e.body,...e.sections.map(s=>s.heading+' '+s.text)].join(' ')).join(' ');
+  assert.doesNotMatch(visible, /\bBasic or Superior\b|Choosing Superior|Choose depth|Photo PROCESS|Analyze my Photos/);
+  assert.match(entries.find(e=>e.id==='calculator-workflow').body,/Start Analysis/);
+  assert.match(JSON.stringify(entries.find(e=>e.id==='evidence-and-documents')),/Upload Documents\/Photos/);
+  assert.match(JSON.stringify(entries.find(e=>e.id==='listing-import-workflow')),/Import\/Replace a Listing/);
+  assert.ok(entries.some(e=>e.faq && e.id==='print-reports'));
+});

@@ -4,7 +4,7 @@ import { normalizeAnalysisLevel, analysisLevelLabel, routeAfterLookup, prepareHo
 import { importedHome } from './homeAdvice.js';
 
 test('levels normalize safely and route independently of saved home state', () => {
-  for (const [input, level, label, route] of [[' BROAD ', 'broad', '1. Basic', 3], ['Moderate', 'inclusive', '2. Superior', 29], ['inclusive', 'inclusive', '2. Superior', 29]]) {
+  for (const [input, level, label, route] of [[' BROAD ', 'broad', 'Analysis', 29], ['Moderate', 'inclusive', 'Analysis', 29], ['inclusive', 'inclusive', 'Analysis', 29]]) {
     assert.equal(normalizeAnalysisLevel(input), level);
     assert.equal(analysisLevelLabel(input), label);
     assert.equal(routeAfterLookup(input), route);
@@ -74,10 +74,10 @@ test('preparation is detached, idempotent, and cannot inherit a saved analysis l
 test('parent-facing aliases preserve contracts and provide full analysis labels', () => {
   assert.equal(prepareAnalysisHome, prepareHomeForLevel);
   assert.equal(analysisRoute, routeAfterLookup);
-  assert.equal(analysisLabel('broad'), '1. Basic');
-  assert.equal(analysisLabel('moderate'), '2. Superior');
-  assert.equal(analysisLabel('inclusive'), '2. Superior');
-  assert.equal(analysisLabel(undefined), '2. Superior');
+  assert.equal(analysisLabel('broad'), 'Analysis');
+  assert.equal(analysisLabel('moderate'), 'Analysis');
+  assert.equal(analysisLabel('inclusive'), 'Analysis');
+  assert.equal(analysisLabel(undefined), 'Analysis');
   assert.equal(analysisRoute('inclusive'), 29);
 });
 

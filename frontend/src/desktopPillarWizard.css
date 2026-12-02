@@ -11,7 +11,7 @@
 .desktopGuidance .regionalWildfireSummary small{display:block;margin-top:5px;color:#657c84;font-size:11px}
 .desktopGuidance .analysisEvidence>p,.desktopGuidance .completenessSummary>p{font-size:12px}
 .desktopGuidance .analysisEvidence>div{display:grid;grid-template-columns:1fr;gap:7px;margin-top:12px}
-.desktopGuidance .analysisEvidence button,.desktopGuidance .analysisEvidence summary{width:100%;min-height:40px;padding:8px 10px;display:flex;align-items:center;justify-content:flex-start;gap:7px;border:1px solid #c9dfe2;border-radius:9px;background:#f7fbfb;color:var(--blue);font-weight:800;font-size:12px;text-align:left}
+.desktopGuidance .analysisEvidence>div>button,.desktopGuidance .analysisEvidence>.supportingListingImport>summary,.desktopGuidance .analysisEvidence>.supportingListingImport button{width:100%;min-height:40px;padding:8px 10px;display:flex;align-items:center;justify-content:flex-start;gap:7px;border:1px solid #c9dfe2;border-radius:9px;background:#f7fbfb;color:var(--blue);font-weight:800;font-size:12px;text-align:left}
 .desktopGuidance .analysisEvidence details{margin-top:7px}
 .desktopGuidance .analysisEvidence details>div{grid-template-columns:1fr;margin-top:7px}
 .desktopGuidance .completenessCounts{grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}

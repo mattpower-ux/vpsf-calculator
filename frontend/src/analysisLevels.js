@@ -3,8 +3,8 @@ import { permitEvidenceForHome } from './permitEvidence.js';
 import { boundedCertificationFields } from './certifications.js';
 
 const LEVELS = {
-  broad: {label: '1. Basic', route: 3},
-  inclusive: {label: '2. Superior', route: 29}
+  broad: {label: 'Analysis', route: 29},
+  inclusive: {label: 'Analysis', route: 29}
 };
 
 /** Legacy Informed analyses migrate to the full Superior workflow. */

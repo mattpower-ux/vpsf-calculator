@@ -86,7 +86,7 @@ export default function DesktopCalculatorChrome({
           <div className="desktopPropertyCard">
             {propertyImage ? <img src={propertyImage} alt={`Exterior of ${propertyAddress(home)}`} /> : <div className="desktopPropertyFallback"><Home size={38}/><span>Exterior photo unavailable</span></div>}
             <strong>{home?.address || "Current property"}</strong>
-            <small>{[home?.city, home?.state].filter(Boolean).join(", ")} · {home?.analysisLevel === "inclusive" ? "Superior analysis" : "Basic analysis"}</small>
+            <small>{[home?.city, home?.state].filter(Boolean).join(", ")} · Home analysis</small>
           </div>
           <ol className="desktopAuditSteps">
             {DESKTOP_STAGES.map(stage => <li key={stage.id} className={context.stage === stage.id ? "active" : context.stage > stage.id ? "complete" : ""}>

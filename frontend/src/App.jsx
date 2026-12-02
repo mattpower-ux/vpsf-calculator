@@ -21,6 +21,7 @@ import { calculatorViewModeFromSearch, requestCalculatorViewMode } from './calcu
 import { productsForRecommendation } from './desktopImprovementPath.js';
 import './desktopImprovementPath.css';
 import "./reportCard.css";
+import DataConfidence from "./DataConfidence.jsx";
 import { AnalysisEvidence, BroadReview } from './AnalysisFlow.jsx';
 import { prepareAnalysisHome, analysisRoute } from './analysisLevels.js';
 import { mergeProviderFields, savedMatchForAddress } from './propertyScan.js';
@@ -161,8 +162,8 @@ const SCREEN_LABELS = {
   26: "Pillar Definition",
   27: "VPSF Field Guide",
   28: "Product Categories",
-  29: "Superior analysis",
-  30: "Analysis depth",
+  29: "Home analysis",
+  30: "Analysis overview",
   31: "Archive"
 };
 
@@ -1628,6 +1629,7 @@ function Dashboard({ result, setScreen, setSelectedPillar, streetAddress, home, 
             <span>Overall home performance</span>
             <h3 className="scoreTitle rankingTitle">RANKING = {scoreInfo.label}</h3>
             <p>{pct}% of available VPSF points</p>
+            <DataConfidence home={result.property || home} onReview={result.property ? undefined : ()=>setScreen(29)}/>
           </div>
         </div>
         <section className="pillarPanel">

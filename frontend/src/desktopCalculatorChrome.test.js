@@ -36,14 +36,12 @@ test("desktop entry removes the redundant screen title and exposes the split-vie
   assert.match(app, /Initial evidence ready/);
 });
 
-test("desktop scoring depth presents both complete analysis choices without changing mobile disclosure", () => {
-  const app = readFileSync(new URL("./AddressPhoto.jsx", import.meta.url), "utf8");
-  assert.match(app, /className="desktopAnalysisOptions"/);
-  assert.match(app, /`Start \$\{label\.replace/);
-  assert.match(app, /\} Analysis`/);
-  assert.match(app, /className="mobileAnalysisOptions"/);
-  assert.match(app, /analysisLevelDetails\[level\]\.pros/);
-  assert.match(app, /analysisLevelDetails\[level\]\.cons/);
+test("analysis overview has one property and one action for every viewport", () => {
+  const source = readFileSync(new URL("./AddressPhoto.jsx", import.meta.url), "utf8");
+  assert.match(source, /className="propertyAnalysisOverview"/);
+  assert.match(source, /What you will learn:/);
+  assert.match(source, /Start Analysis/);
+  assert.doesNotMatch(source, /desktopAnalysisOptions|mobileAnalysisOptions|<h4>Pros|<h4>Cons|Start Basic|Start Superior/);
 });
 
 test("mobile chrome exposes the desktop switch on every screen without duplicating it", () => {

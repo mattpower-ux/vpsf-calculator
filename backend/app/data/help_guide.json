@@ -31,19 +31,15 @@
     "title": "How the calculator works",
     "question": "How does the VPSF calculator work?",
     "category": "Getting Started",
-    "body": "Enter an address, choose Basic or Superior, then answer the optional certification and real estate listing questions.",
+    "body": "Enter an address, review Your home analysis, and select Start Analysis. Answer the certification and listing questions, then document the home.",
     "sections": [
       {
-        "heading": "Choose depth",
-        "text": "Basic uses available records. Superior supports a fuller review with documents, photos, and homeowner-confirmed details."
-      },
-      {
-        "heading": "Add known evidence",
-        "text": "A recognized certification or public listing can fill supported details. Review every imported or inferred answer before scoring."
+        "heading": "One analysis",
+        "text": "Every home follows the same seven-pillar review. Add known details, documents, or photos; unknown answers can remain unanswered."
       },
       {
         "heading": "Review and explore",
-        "text": "Correct facts, generate the score, then choose improvements, future cost liability, or explanations of the metrics."
+        "text": "Confirm supported facts, generate your score, then explore improvements, products, maintenance guidance, and future costs."
       }
     ],
     "keywords": [
@@ -106,7 +102,7 @@
       },
       {
         "heading": "Verify",
-        "text": "Confirm the address and support changes with permits, labels, invoices, photos, or inspections. Added details are saved for later visits."
+        "text": "Support changes with records or photos. Save Draft for unfinished work; generate a new score to save a completed evaluation in this browser."
       }
     ],
     "keywords": [
@@ -162,29 +158,52 @@
       {
         "heading": "Review and fallback",
         "text": "Imported facts still require review. Login, CAPTCHA, blocked, or unavailable listings can be skipped without stopping the assessment."
+      },
+      {
+        "heading": "Change it later",
+        "text": "Use Import/Replace a Listing under Upgrade Your Analysis? to import a different source and review its details."
       }
     ],
-    "keywords": ["listing", "MLS", "Zillow", "Realtor.com", "Redfin", "URL", "listing number", "CAPTCHA"],
+    "keywords": [
+      "listing",
+      "MLS",
+      "Zillow",
+      "Realtor.com",
+      "Redfin",
+      "URL",
+      "listing number",
+      "CAPTCHA"
+    ],
     "screen": 0,
     "faq": true
   },
   {
     "id": "assessment-completeness",
     "title": "Score versus assessment completeness",
-    "question": "Why can I generate a score when some home details are unanswered?",
+    "question": "What does Data Confidence tell me about my score?",
     "category": "Results",
-    "body": "Completeness measures how much evidence is available. It is separate from the home's VPSF performance score.",
+    "body": "Data Confidence uses assessment completeness: the share of key details supported by records or homeowner answers. It is separate from the VPSF performance score.",
     "sections": [
       {
-        "heading": "Unanswered details",
-        "text": "Unknown fields remain visible and do not block scoring. They may reduce confidence or leave upgrade opportunities unconfirmed."
+        "heading": "Red to green",
+        "text": "The marker moves toward green as supported details increase. Unanswered details and findings awaiting review do not count."
       },
       {
-        "heading": "Better evidence",
-        "text": "Records, certifications, listings, documents, photos, and homeowner answers can raise or lower the score by changing supported facts."
+        "heading": "Not an accuracy guarantee",
+        "text": "A complete assessment can still contain errors. Verify details and resolve conflicts; better evidence can raise or lower the VPSF score."
       }
     ],
-    "keywords": ["completeness", "unanswered", "documented", "needs review", "confidence", "score"],
+    "keywords": [
+      "completeness",
+      "unanswered",
+      "documented",
+      "needs review",
+      "confidence",
+      "score",
+      "data confidence",
+      "red green",
+      "accuracy"
+    ],
     "screen": 3,
     "faq": true
   },
@@ -201,10 +220,19 @@
       },
       {
         "heading": "Keep or share",
-        "text": "Download the Report Card PDF for a portable copy. Clearing browser data can remove locally saved drafts and evaluations."
+        "text": "Use Print Options on the score overview for an emailed, printable PDF. Clearing browser data can remove local drafts and evaluations."
       }
     ],
-    "keywords": ["save", "draft", "archive", "My Scores", "browser", "device", "PDF", "reopen"],
+    "keywords": [
+      "save",
+      "draft",
+      "archive",
+      "My Scores",
+      "browser",
+      "device",
+      "PDF",
+      "reopen"
+    ],
     "screen": 31,
     "faq": true
   },
@@ -282,39 +310,32 @@
     "id": "evidence-and-documents",
     "title": "What counts as evidence",
     "category": "Property Data",
-    "body": "Documents and photos provide reviewable suggestions.",
+    "body": "Under Upgrade Your Analysis?, choose Upload Documents/Photos. Both upload types provide findings you can review.",
     "sections": [
       {
-        "heading": "Photo PROCESS",
-        "text": "Photos appear as thumbnails before PROCESS. Remove unwanted images; public photos are not saved."
+        "heading": "Documents & equipment labels",
+        "text": "Upload PDF, JPG, PNG, or TXT files or public file links. Read documents, resolve conflicts, and apply reviewed details."
       },
       {
-        "heading": "Your photos",
-        "text": "Added photos are sanitized and expire 365 days after authorized access. A capability is a credential, not a share link."
+        "heading": "Home photos",
+        "text": "Choose Home photos in the same window. Add images, remove unwanted photos, then select Analyze selected photos."
       },
       {
-        "heading": "Documents",
-        "text": "Upload files or public links, read documents, resolve conflicts, and apply reviewed details."
-      },
-      {
-        "heading": "Privacy",
-        "text": "Homeowner photos take priority. Photo quantity never adds points. Selected images may use Mistral; original videos stay on your device."
+        "heading": "Review",
+        "text": "Check and correct findings before generating a new score. Photo quantity adds no points."
       }
     ],
     "keywords": [
-      "evidence",
-      "documents",
       "upload",
+      "documents",
       "photos",
-      "permit",
-      "invoice",
-      "verification",
-      "PROCESS",
-      "guided home walk",
-      "Read documents",
-      "Apply reviewed details"
+      "equipment labels",
+      "home photos",
+      "upgrade your analysis"
     ],
-    "screen": 0
+    "screen": 29,
+    "faq": true,
+    "question": "How do I upload documents or analyze home photos?"
   },
   {
     "id": "score-interpretation",
@@ -412,7 +433,16 @@
         "text": "Expired or nontransferable coverage earns no buyer-value credit. Active documented coverage is weighted by system importance."
       }
     ],
-    "keywords": ["insurance", "discount", "wind mitigation", "warranty", "transferable", "roof", "HVAC", "financial risk"],
+    "keywords": [
+      "insurance",
+      "discount",
+      "wind mitigation",
+      "warranty",
+      "transferable",
+      "roof",
+      "HVAC",
+      "financial risk"
+    ],
     "screen": 23
   },
   {
@@ -586,7 +616,7 @@
       },
       {
         "heading": "Export",
-        "text": "Download the single-page PDF or use Share Report. It is not a certified label, appraisal, market percentile, or savings guarantee."
+        "text": "Use Print Options on the score overview for an emailed scorecard or full report. The report is not a certified label or appraisal."
       }
     ],
     "keywords": [
@@ -626,11 +656,11 @@
     "id": "privacy-and-limitations",
     "title": "Data, privacy, and limits",
     "category": "Getting Started",
-    "body": "VPSF combines your entries with available property data and saves reviewed details.",
+    "body": "VPSF combines your entries with available property data.",
     "sections": [
       {
         "heading": "Uploads",
-        "text": "Public photos are processed transiently and not saved. Selected evidence may use Mistral."
+        "text": "Homeowner photos take priority. Public photos are processed transiently and not saved. Selected evidence may use Mistral."
       },
       {
         "heading": "Private photo storage",
@@ -657,28 +687,28 @@
   },
   {
     "id": "analysis-levels",
-    "title": "Basic and Superior",
+    "title": "Your home analysis",
     "category": "Getting Started",
-    "body": "Analysis labels describe how much information you review, not the home's performance rating.",
+    "body": "There is one analysis pathway for every home, with available records, certifications, listings, uploads, and homeowner-confirmed details.",
     "sections": [
       {
-        "heading": "Basic",
-        "text": "Basic starts with available property records and regional context; review them before generating an analysis."
+        "heading": "Start",
+        "text": "Review the property and What you will learn, then select Start Analysis."
       },
       {
-        "heading": "Superior",
-        "text": "Superior supports fuller details, documents, listing imports, and a guided photo walk."
+        "heading": "Document",
+        "text": "Answer the certification and listing questions, then review all seven pillars. Add evidence through Upgrade Your Analysis?."
       },
       {
         "heading": "Points",
-        "text": "Choosing Superior adds no points. Completeness is separate from performance; better evidence can raise or lower scores."
+        "text": "Better evidence can raise or lower scores. Uploading more files does not automatically earn points."
       }
     ],
     "keywords": [
-      "Basic",
-      "Superior",
-      "analysis level",
-      "completeness"
+      "analysis",
+      "start analysis",
+      "home analysis",
+      "workflow"
     ],
     "screen": 0
   },
@@ -716,11 +746,11 @@
     "id": "certification-workflow",
     "title": "Adding and reviewing a certification",
     "category": "Property Data",
-    "body": "The certification question appears after you choose Basic or Superior and before the listing question.",
+    "body": "The certification question appears after Start Analysis and before the listing question.",
     "sections": [
       {
         "heading": "Select",
-        "text": "Choose None known or a program, then select the exact edition, pathway, and level when the program requires them."
+        "text": "Select None known or every applicable certification. Use Add another certification, choosing the exact edition and level independently for each program."
       },
       {
         "heading": "Review",
@@ -920,22 +950,31 @@
     "id": "listing-import-workflow",
     "title": "Importing a public real estate listing",
     "category": "Property Data",
-    "body": "The listing question follows certification selection and can add facts before Basic or Superior analysis begins.",
+    "body": "The listing question follows certification selection. You can also import or replace a listing later.",
     "sections": [
       {
-        "heading": "Choose Yes or No",
-        "text": "No continues immediately. Yes opens the service, public URL, listing number, and MLS-market fields."
+        "heading": "At the start",
+        "text": "Choose Yes to enter a public listing, or No to continue immediately."
       },
       {
-        "heading": "Import",
-        "text": "Choose MLS, Zillow, Realtor.com, or Redfin. Imported nonblank facts merge with the entered property and remain reviewable."
+        "heading": "Later",
+        "text": "Under Upgrade Your Analysis?, open Import/Replace a Listing and choose MLS, Zillow, Realtor.com, or Redfin. Review imported details."
       },
       {
         "heading": "If blocked",
-        "text": "Login and CAPTCHA pages are unsupported. Continue without the listing, enter facts manually, or upload a listing document."
+        "text": "Login and CAPTCHA pages are unsupported. Continue without the listing or upload a listing document."
       }
     ],
-    "keywords": ["listing import", "listing question", "MLS", "Zillow", "Realtor.com", "Redfin", "URL", "CAPTCHA"],
+    "keywords": [
+      "listing import",
+      "listing question",
+      "MLS",
+      "Zillow",
+      "Realtor.com",
+      "Redfin",
+      "URL",
+      "CAPTCHA"
+    ],
     "screen": 0
   },
   {
@@ -946,7 +985,7 @@
     "sections": [
       {
         "heading": "Separate from performance",
-        "text": "Choosing Superior adds no points. An incomplete assessment can still score, but missing evidence limits confidence and detail."
+        "text": "An incomplete assessment can still score, but missing evidence limits confidence and detail. The analysis pathway itself adds no points."
       },
       {
         "heading": "How it changes",
@@ -957,7 +996,13 @@
         "text": "Resolve conflicts and correct assumptions. Better information can raise or lower pillar scores; it does not automatically improve them."
       }
     ],
-    "keywords": ["assessment completeness", "documented", "homeowner-reported", "needs review", "unanswered", "Superior"],
+    "keywords": [
+      "assessment completeness",
+      "documented",
+      "homeowner-reported",
+      "needs review",
+      "unanswered"
+    ],
     "screen": 3
   },
   {
@@ -979,29 +1024,44 @@
         "text": "Open the existing Key Takeaway and building-science explanations for the score and pillars."
       }
     ],
-    "keywords": ["Help Me Improve this Score", "Future Cost Liability", "Learn More About These Metrics", "results", "next steps"],
+    "keywords": [
+      "Help Me Improve this Score",
+      "Future Cost Liability",
+      "Learn More About These Metrics",
+      "results",
+      "next steps"
+    ],
     "screen": 24
   },
   {
     "id": "device-views",
     "title": "Using desktop, mobile, and the installable app",
     "category": "Getting Started",
-    "body": "The calculator opens in desktop view on larger screens and mobile view when it detects a phone.",
+    "body": "Desktop and mobile views offer the same single analysis pathway, with layouts suited to each screen.",
     "sections": [
       {
         "heading": "Switch views",
         "text": "Use Desktop view or Return to mobile view from the calculator. Embedded pages keep the calculator on the VPSF domain."
       },
       {
-        "heading": "Install the PWA",
-        "text": "A supported phone or desktop browser can install the PWA for an app-like launcher and full-screen experience."
+        "heading": "Document the home",
+        "text": "Desktop organizes questions by pillar. Mobile offers the evidence review and home-detail forms. Both use Upload Documents/Photos."
       },
       {
         "heading": "Same calculator",
         "text": "Desktop, mobile, and installed views use the same assessment data and scoring system."
       }
     ],
-    "keywords": ["desktop", "mobile", "phone", "PWA", "install", "app", "embedded", "iframe"],
+    "keywords": [
+      "desktop",
+      "mobile",
+      "phone",
+      "PWA",
+      "install",
+      "app",
+      "embedded",
+      "iframe"
+    ],
     "screen": 0
   },
   {
@@ -1082,5 +1142,31 @@
       "autosent"
     ],
     "screen": 7
+  },
+  {
+    "id": "print-reports",
+    "title": "Printing and emailing reports",
+    "question": "How do I print or email my results?",
+    "faq": true,
+    "body": "On VPSF Score Overview, open Print Options and choose Print Scorecard Only or Print Full Report.",
+    "sections": [
+      {
+        "heading": "Email required",
+        "text": "Enter your email address to receive a PDF copy and open the report for printing."
+      },
+      {
+        "heading": "Print",
+        "text": "Use the report preview to print or save the PDF. Check property details before sharing."
+      }
+    ],
+    "keywords": [
+      "print",
+      "email",
+      "pdf",
+      "scorecard",
+      "full report",
+      "print options"
+    ],
+    "screen": 4
   }
 ]

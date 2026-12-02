@@ -19,3 +19,34 @@
 .exteriorPhotoPreview img { max-height: 180px; width: 100%; object-fit: contain; }
 .exteriorPhotoForm [role=alert] { color: #a43b29; margin: 0; }
 .exteriorPhotoForm button:disabled { opacity: .45; cursor: not-allowed; }
+
+/* Single analysis overview: property first, then a clear explanation and action. */
+.analysisOverviewHeader { margin-bottom: 24px; }
+.analysisOverviewBack { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 4px 0; border: 0; background: transparent; color: var(--blue, #14778b); font: inherit; font-weight: 650; cursor: pointer; }
+.analysisOverviewBack:hover { text-decoration: underline; text-underline-offset: 4px; }
+.analysisChoices .analysisOverviewHeader h2 { margin: 14px 0 0; text-align: left; font-size: clamp(26px, 2.8vw, 40px); line-height: 1.15; letter-spacing: -.025em; }
+.propertyAnalysisOverview { display: grid; grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr); overflow: hidden; background: #fff; border: 1px solid var(--line, #d7e6e8); border-radius: 16px; }
+.propertyAnalysisPhoto { display: flex; flex-direction: column; min-width: 0; background: #eaf2f3; }
+.addressPhoto .propertyAnalysisPhoto img { width: 100%; height: 340px; flex: 1; min-height: 260px; object-fit: cover; border-radius: 0; }
+.addressPhoto .propertyAnalysisPhoto figcaption { margin: 0; padding: 20px 24px; font-size: 17px; line-height: 1.4; font-weight: 650; color: var(--ink, #20323e); overflow-wrap: anywhere; }
+.propertyAnalysisPhoto .photoAttribution { padding: 0 24px 16px; font-size: 12px; }
+.propertyAnalysisPhotoMissing { display: grid; place-content: center; flex: 1; min-height: 240px; padding: 32px; color: #3e5661; line-height: 1.5; }
+.propertyAnalysisCopy { display: flex; flex-direction: column; align-items: flex-start; padding: clamp(24px, 3vw, 48px); min-width: 0; }
+.addressPhoto .propertyAnalysisIntro { margin: 0 0 32px; color: #3e5661; font-size: 18px; line-height: 1.55; max-width: 48ch; }
+.propertyAnalysisCopy h3 { margin: 0 0 16px; font-size: 23px; line-height: 1.3; }
+.propertyAnalysisCopy ul { margin: 0 0 32px; padding-left: 21px; color: #3e5661; font-size: 16px; line-height: 1.6; }
+.propertyAnalysisCopy li + li { margin-top: 14px; }
+.propertyAnalysisCopy li::marker { color: var(--blue, #14778b); }
+.propertyAnalysisCopy .primaryButton { margin: auto 0 0; width: 100%; min-height: 52px; }
+.analysisOverviewBack:focus-visible, .propertyAnalysisCopy button:focus-visible { outline: 3px solid #14778b; outline-offset: 4px; }
+.analysisOverviewBack:disabled { opacity: .5; cursor: wait; }
+.propertyAnalysisOverview ::selection { background: #cbe9eb; color: #18333d; }
+@media (max-width: 720px) {
+  .propertyAnalysisOverview { grid-template-columns: 1fr; }
+  .addressPhoto .propertyAnalysisPhoto img { flex: none; height: 220px; min-height: 0; }
+  .addressPhoto .propertyAnalysisPhoto figcaption { padding: 16px 20px; font-size: 15px; }
+  .propertyAnalysisCopy { padding: 24px 20px; }
+  .addressPhoto .propertyAnalysisIntro { font-size: 16px; margin-bottom: 24px; }
+  .propertyAnalysisCopy h3 { font-size: 21px; }
+  .analysisOverviewHeader { margin-bottom: 20px; }
+}

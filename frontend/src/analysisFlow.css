@@ -104,3 +104,12 @@
 @media (max-width: 480px) {
   .analysisChoices .mainExteriorPhoto img { max-height: 150px; object-fit: cover; }
 }
+
+.evidenceUpload { width: 100%; min-width: 0; }
+.evidenceUploadChoices { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 24px; }
+.evidenceUploadChoices button { flex: 1 1 180px; min-height: 48px; padding: 12px; border: 1px solid #91bac3; border-radius: 8px; background: #fff; color: #185b6b; font: inherit; font-weight: 650; cursor: pointer; }
+.evidenceUploadChoices button[aria-pressed="true"] { background: #14778b; color: #fff; border-color: #14778b; }
+.evidenceUploadChoices button:hover { border-color: #14778b; }
+.evidenceUploadChoices button:focus-visible { outline: 3px solid #14778b; outline-offset: 3px; }
+.evidenceUpload [hidden] { display: none !important; }
+.depthSelectionScreen .existingHomeCard.depthSelectionCard { border: 0; box-shadow: none; background: transparent; padding: 0; }

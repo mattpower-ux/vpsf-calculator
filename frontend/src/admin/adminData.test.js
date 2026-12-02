@@ -15,8 +15,8 @@ test('exports escape CSV and neutralize spreadsheet formulas', () => {
  assert.ok(csv.includes('"0"'));
 });
 test('new and historical analysis screens resolve consistently', () => {
- assert.equal(screenLabel(29,'Unknown'),'Superior analysis');
- assert.equal(screenLabel(30),'Analysis depth');
+ assert.equal(screenLabel(29,'Unknown'),'Home analysis');
+ assert.equal(screenLabel(30),'Analysis overview');
  assert.equal(screenLabel(31,'Archive'),'Archive');
 });
 test('optional failure preserves successful data; authentication failure is distinct', async () => {

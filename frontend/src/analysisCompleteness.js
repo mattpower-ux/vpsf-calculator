@@ -107,3 +107,10 @@ export function assessmentCompleteness(input) {
   }
   return result;
 }
+
+// Data confidence is evidence coverage, not a probability that a score is correct.
+export function dataConfidence(home) {
+  const counts = assessmentCompleteness(home);
+  const supported = counts.documented + counts.reported;
+  return {...counts, supported, percent: counts.total ? Math.round(100 * supported / counts.total) : 0};
+}

@@ -1,35 +1,33 @@
 import React, { useState } from 'react';
-import { ArrowRight, Upload, Camera } from 'lucide-react';
+import { ArrowRight, Upload } from 'lucide-react';
 import CaptureDialog from './CaptureDialog.jsx';
-import DocumentUpload from './DocumentUpload.jsx';
-import GuidedHomeWalk from './GuidedHomeWalk.jsx';
+import EvidenceUpload from './EvidenceUpload.jsx';
 import { LISTING_SOURCES, ListingLogo } from './ListingImport.jsx';
 import './analysisFlow.css';
 import PermitHistory from './PermitHistory.jsx';
 
 export function AnalysisEvidence({ home, onApply, onListingSelect }) {
   const [mode, setMode] = useState(null);
-  const apply = (facts, review) => { onApply(facts, review, mode); setMode(null); };
-  return <section className="analysisEvidence" aria-label="Automate Your Analysis">
-    <h3>Automate Your Analysis!</h3>
+  const apply = (facts, review, source) => { onApply(facts, review, source); setMode(null); };
+  return <section className="analysisEvidence" aria-label="Upgrade Your Analysis?">
+    <h3>Upgrade Your Analysis?</h3>
     <p>Fill in what you know, or let documents and photos help.</p>
     <div>
-      <button type="button" onClick={() => setMode('documents')}><Upload size={19}/> Upload Documents / Photos</button>
-      <button type="button" onClick={() => setMode('walk')}><Camera size={19}/> Analyze my Photos</button>
+      <button type="button" onClick={() => setMode('documents')}><Upload size={19}/> Upload Documents/Photos</button>
     </div>
     <details className="supportingListingImport">
-      <summary>Import a listing</summary>
+      <summary>Import/Replace a Listing</summary>
       <div className="listingImportGrid">{Object.entries(LISTING_SOURCES).map(([source,brand]) => <button type="button" key={source} aria-label={`Import ${brand.name} Listing`} onClick={() => onListingSelect(source)}><ListingLogo source={source}/><span>Import listing <ArrowRight size={15} aria-hidden="true"/></span></button>)}</div>
     </details>
-    {mode && <CaptureDialog title={mode === 'walk' ? 'Analyze my Photos' : 'Upload Documents / Photos'} onClose={() => setMode(null)}>
-      {mode === 'walk' ? <GuidedHomeWalk home={home} demo={!!home.demoScenario} onApply={apply} onClose={() => setMode(null)}/> : <DocumentUpload onApply={apply}/>}
+    {mode && <CaptureDialog title="Upload Documents/Photos" onClose={() => setMode(null)}>
+      <EvidenceUpload home={home} onApply={apply}/>
     </CaptureDialog>}
   </section>;
 }
 
 export function InclusiveIntroduction({ onContinue }) {
   return <div className="screen inclusiveIntroduction">
-    <h2>2. Superior</h2>
+    <h2>Document your home</h2>
     <p className="inclusiveLead">This method will give you the most accurate VPSF score for your home.</p>
     <p>We’ll ask you to fill in some details. The more, the better.</p>
     <ul><li>Start with the property information we found.</li><li>Add details about your home’s systems and features.</li><li>Use documents or a guided photo walk to fill in gaps.</li><li>Review your information, then generate your score.</li></ul>
@@ -54,8 +52,8 @@ export function BroadReview({ home, onSubmit, onBack, busy, error }) {
       {home.epaWalkability?.status === 'available' && <div><dt>EPA walkability index</dt><dd>{home.epaWalkability.value} / 20</dd></div>}
     </dl></section>}
     <PermitHistory home={home}/>
-    <button className="primaryButton" onClick={onSubmit} disabled={busy}>{busy ? 'Analyzing…' : 'Generate Basic Analysis'} <ArrowRight size={18}/></button>
-    <button className="textLink" onClick={onBack}>Choose another analysis level</button>
+    <button className="primaryButton" onClick={onSubmit} disabled={busy}>{busy ? 'Analyzing…' : 'Generate Analysis'} <ArrowRight size={18}/></button>
+    <button className="textLink" onClick={onBack}>Back to property</button>
     {error && <p role="alert">{error}</p>}
   </div>;
 }

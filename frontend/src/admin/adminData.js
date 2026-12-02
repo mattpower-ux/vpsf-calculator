@@ -11,7 +11,7 @@ export function downloadCsv(name, headers, rows) {
  const a=document.createElement('a'); a.href=url; a.download=name; a.click(); setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 export function screenLabel(screen, saved) {
- return ({29:'Superior analysis',30:'Analysis depth'})[screen] || saved || `Screen ${screen}`;
+ return ({29:'Home analysis',30:'Analysis overview'})[screen] || saved || `Screen ${screen}`;
 }
 export async function settleAdminReads(reads) {
  const names=Object.keys(reads), results=await Promise.allSettled(names.map(name=>Promise.resolve().then(reads[name])));

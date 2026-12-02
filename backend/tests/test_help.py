@@ -48,7 +48,7 @@ def test_help_explains_automatic_and_homeowner_photo_storage():
     entries = {entry['id']: entry for entry in guide_entries()}
     content = str(entries['evidence-and-documents']) + str(entries['privacy-and-limitations'])
     for term in ['transiently', 'not saved', '365 days', 'capability', 'not a share link',
-                 'take priority', 'photo quantity never adds points']:
+                 'take priority', 'photo quantity adds no points']:
         assert term.lower() in content.lower()
 
 
@@ -66,9 +66,9 @@ def test_help_api_exposes_certification_faq_and_separate_manual_chapter():
 
 def test_help_api_search_discovers_current_workflow_and_certification_limits():
     cases = [
-        ("Basic Superior", "analysis-levels", ["Basic", "Superior"]),
+        ("home analysis", "analysis-levels", ["one analysis", "Start Analysis"]),
         ("PermitStack", "address-and-records", ["completed work", "equipment age"]),
-        ("PROCESS", "evidence-and-documents", ["PROCESS", "review", "Read documents"]),
+        ("Upload Documents Photos", "evidence-and-documents", ["Home photos", "review", "Read documents"]),
         ("certification points", "certification-scoring", ["missing", "ordinary", "blanket"]),
         ("LEED NGBS scorecard", "certification-evidence", ["optional", "scorecard"]),
         ("WaterSense fixtures", "certification-mappings", ["v2", "toilets", "showerheads"]),
@@ -97,7 +97,7 @@ def test_program_catalog_search_covers_all_eight_families_without_promising_scor
 
 def test_help_archive_search_explains_local_history_and_existing_navigation():
     guide = get_help_response("/api/help/guide").json()
-    assert len([entry for entry in guide["topics"] if not entry.get("faq")]) >= 27
+    assert len([entry for entry in guide["topics"] if not entry.get("faq")]) >= 26
     for query in ["ARCHIVE", "saved evaluations", "download PDF", "product recommendations", "unsaved searches"]:
         response = get_help_response("/api/help/search", params={"q": query})
         assert response.status_code == 200
@@ -128,7 +128,7 @@ def test_help_covers_the_current_entry_import_and_results_workflow():
         assert faq_id in faqs
 
     workflow = str(entries["calculator-workflow"])
-    for term in ["certification", "real estate listing", "Basic", "Superior"]:
+    for term in ["certification", "listing", "Start Analysis", "same seven-pillar"]:
         assert term.lower() in workflow.lower()
 
     results = str(entries["results-next-steps"])
@@ -142,7 +142,7 @@ def test_help_climate_and_device_guidance_matches_current_calculator():
     for term in ["wildfire", "flooding", "superstorms", "seismic"]:
         assert term in climate.lower()
     devices = str(entries["device-views"])
-    for term in ["desktop", "phone", "PWA", "install"]:
+    for term in ["desktop", "mobile", "single analysis", "Upload Documents/Photos"]:
         assert term.lower() in devices.lower()
 
 
@@ -154,3 +154,14 @@ def test_help_uses_current_names_and_does_not_promise_unbuilt_cloud_saves():
     saving = next(entry for entry in guide_entries() if entry["id"] == "saving-results")
     assert "this browser" in str(saving).lower()
     assert "cloud" not in str(saving).lower()
+
+
+def test_help_new_upload_and_print_faqs_match_visible_controls():
+    entries = {entry['id']: entry for entry in faq_entries()}
+    assert 'Upload Documents/Photos' in str(entries['evidence-and-documents'])
+    report = str(entries['print-reports'])
+    for label in ['Print Options', 'Print Scorecard Only', 'Print Full Report', 'Email required']:
+        assert label in report
+    visible = ' '.join(str(entry.get(key, '')) for entry in guide_entries() for key in ['title','question','body','sections'])
+    for old in ['Basic or Superior','Choosing Superior','Photo PROCESS','Analyze my Photos']:
+        assert old not in visible

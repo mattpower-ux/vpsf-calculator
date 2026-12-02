@@ -1,0 +1,12 @@
+.dataConfidence { margin-top: 28px; padding-top: 24px; border-top: 1px solid #cbded7; width: 100%; max-width: 580px; }
+.dataConfidenceHeading { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 16px; }
+.dataConfidence .dataConfidenceHeading h3 { margin: 0; font-size: 18px; line-height: 1.3; letter-spacing: 0; text-transform: none; color: #173e35; }
+.dataConfidenceHeading strong { color: #31564d; font-size: 14px; font-variant-numeric: tabular-nums; }
+.dataConfidenceTrack { position: relative; height: 12px; margin: 16px 6px 10px; border-radius: 6px; background: linear-gradient(90deg, #c44436 0%, #d8aa39 50%, #278653 100%); }
+.dataConfidenceMarker { position: absolute; top: -4px; width: 8px; height: 20px; border: 2px solid #fff; border-radius: 3px; background: #173e35; transform: translateX(-50%); box-shadow: 0 1px 3px #173e3550; }
+.dataConfidenceScale { display: flex; justify-content: space-between; color: #49665c; font-size: 12px; }
+.scoreOverviewCopy .dataConfidence p, .dataConfidence p { margin: 12px 0 0; color: #36594f; font-size: 14px; line-height: 1.5; }
+.scoreOverviewCopy .dataConfidence p.dataConfidenceNote, .dataConfidence p.dataConfidenceNote { font-size: 12px; }
+.dataConfidence button { min-height: 44px; margin: 6px 0 0; padding: 8px 0; border: 0; background: transparent; color: #11697a; font: inherit; font-size: 14px; font-weight: 650; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.dataConfidence button:focus-visible { outline: 3px solid #14778b; outline-offset: 3px; }
+@media (forced-colors: active) { .dataConfidenceTrack { border: 1px solid CanvasText; } .dataConfidenceMarker { background: Highlight; border-color: CanvasText; } }

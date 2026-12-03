@@ -19,6 +19,7 @@ export function pillarActionSummary(pillar,home={}) {
  switch(pillar) {
  case 'energy':
   add('hvac',/gas|oil|propane|furnace|resistance/i,`Compare a heat-pump upgrade for the home's ${home.hvac?.toLowerCase()} system.`);
+  if(home.hvacAge === '16+ years' && !actions.length) actions.push('Plan an efficient replacement for the heating and cooling equipment, reported as 16 or more years old.');
   if(Number.parseFloat(home.hvacAge)>=15 && !actions.length) actions.push(`Plan an efficient replacement for the ${Number.parseFloat(home.hvacAge)}-year-old heating and cooling equipment.`);
   add('waterHeater',/gas|oil|propane|electric resistance|standard electric/i,'Compare a heat-pump water heater when replacing the current unit.');
   add('windows',/single pane/i,'Upgrade the single-pane windows and address air leaks around their frames.');

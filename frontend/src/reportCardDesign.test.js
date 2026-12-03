@@ -18,13 +18,5 @@ test("score overview shares the report card presentation", () => {
   assert.match(source, /className="scoreOverviewHero"/);
 });
 
-test("mobile report card reflows every score section within the phone width", () => {
-  const styles = reportStyles();
-  const mobile = styles.slice(styles.indexOf('.app[data-view-mode="mobile"]'), styles.indexOf("@media print"));
-  assert.match(mobile, /\.reportScoreSummary\s*\{[\s\S]*grid-template-columns:\s*minmax\(0,\s*1fr\)/);
-  assert.match(mobile, /\.labelScore\s*\{[\s\S]*grid-template-columns:\s*1fr/);
-  assert.match(mobile, /\.labelPillar\s*\{[\s\S]*grid-template-columns:\s*22px minmax\(0,\s*1fr\)/);
-  assert.match(mobile, /\.labelPillar div\s*\{[\s\S]*grid-column:\s*2 \/ -1/);
-  assert.match(mobile, /\.labelActions\s*\{[\s\S]*grid-template-columns:\s*1fr/);
-  assert.match(mobile, /overflow-wrap:\s*anywhere/);
-});
+// Phone width, height, and print interactions are covered by
+// scripts/check-mobile-report-card.cjs against the rendered application.

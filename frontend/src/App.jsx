@@ -3437,7 +3437,7 @@ function MenuScreen({ onNavigate, setScreen, tip }) {
   );
 }
 
-function LabelScreen({ result, property, products, setScreen, streetAddress, certificationCatalog }) {
+function LabelScreen({ result, property, products, setScreen, streetAddress, certificationCatalog, compact }) {
   const info = classification(result.total);
   const [shareStatus, setShareStatus] = useState("");
   const shareReport = async () => {
@@ -3484,8 +3484,14 @@ function LabelScreen({ result, property, products, setScreen, streetAddress, cer
             </div>
           );
         })}
-        <p className="reportLimitations">{REPORT_LIMITATIONS}</p>
-        <CertificationFindings data={result.certificationEvidence} catalog={certificationCatalog?.data}/>
+        {compact ? <details className="reportDetails">
+          <summary>About this report &amp; certifications</summary>
+          <p className="reportLimitations">{REPORT_LIMITATIONS}</p>
+          <CertificationFindings data={result.certificationEvidence} catalog={certificationCatalog?.data}/>
+        </details> : <>
+          <p className="reportLimitations">{REPORT_LIMITATIONS}</p>
+          <CertificationFindings data={result.certificationEvidence} catalog={certificationCatalog?.data}/>
+        </>}
         <div className="labelActions">
           <PrintOptions result={result} home={result.property ? {...property, demoScenario:"example"} : property} pillars={PILLARS} products={products}/>
           <button onClick={shareReport}><Share2 size={15} />Share Report</button>
@@ -4060,7 +4066,7 @@ export default function App() {
         {screen === 6 && result && <Recommendations result={result} onProductOptions={rec => {setSelectedRecommendation(rec); setBrowseAll(false); setActivePillar(rec.pillar); navigateFromUI(7); setActiveCategory(recommendationCategory(rec));}} advice={advice} setScreen={navigateFromUI} setSelectedRecommendation={setSelectedRecommendation} setSelectedEducation={setSelectedEducation} setEducationReturnScreen={setEducationReturnScreen} activePillar={activePillar} setActivePillar={setActivePillar} streetAddress={streetAddress} catalogProducts={products} setSelectedProduct={setSelectedProduct} onProductClick={handleProductClick} />}
         {screen === 7 && <Products isDemo={!!home.demoScenario} browseAll={browseAll || !propertyAddress} setBrowseAll={setBrowseAll} products={products} recommendedProducts={recommendedProducts} advice={advice} setScreen={navigateFromUI} setSelectedProduct={setSelectedProduct} activePillar={activePillar} setActivePillar={setActivePillar} activeCategory={activeCategory} setActiveCategory={setActiveCategory} onProductClick={handleProductClick} propertyAddress={propertyAddress} />}
         {screen === 8 && <MarketingStudio selectedProperty={resultMode === "demo" ? selectedProperty : { ...home, name: home.address, address: propertyAddress || home.address, assessed: true }} setScreen={navigateFromUI} />}
-        {screen === 9 && result && <LabelScreen certificationCatalog={certificationCatalog} result={result} property={resultMode === "demo" ? result.property : effectiveHome} products={recommendedProducts} setScreen={navigateFromUI} streetAddress={streetAddress} />}
+        {screen === 9 && result && <LabelScreen compact={viewMode === "mobile"} certificationCatalog={certificationCatalog} result={result} property={resultMode === "demo" ? result.property : effectiveHome} products={recommendedProducts} setScreen={navigateFromUI} streetAddress={streetAddress} />}
         {screen === 10 && result && <PillarDetailScreen result={result} selectedPillar={selectedPillar} setScreen={navigateFromUI} setActivePillar={setActivePillar} home={effectiveHome} resultMode={resultMode} />}
         {screen === 11 && <ListingImport key={listingSource} source={listingSource} onApply={facts=>{const parsed = parseAddressParts(facts.address || ""); handleCaptureApply({...parsed,...facts,address:parsed.address || facts.address}, undefined, true); setSelectedProperty(null); setResultMode("manual"); navigateFromUI(listingReturnRef.current);}} />}
         {screen === 12 && <DemoAnalyzingScreen setScreen={navigateFromUI} autoAdvance={resultMode === "demo"} />}
@@ -5563,7 +5569,7 @@ export default function App() {
         .labelPillar b { background: var(--score-color); color: white; border-radius: 99px; text-align: center; padding: 2px 0; font-size: 10px; }
         .labelPillar em { color: var(--body-muted); font-style: normal; text-align: right; }
         .labelActions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0 18px 14px; }
-        .labelActions button { min-height: 42px; padding: 8px; display: flex; align-items: center; justify-content: center; gap: 6px; border: 0; background: var(--blue); color: white; border-radius: 8px; font-size: 11px; font-weight: 900; }
+        .labelActions :is(button:not(.printOptions button), .printOptionsTrigger) { min-height: 42px; padding: 8px; display: flex; align-items: center; justify-content: center; gap: 6px; border: 0; background: var(--blue); color: white; border-radius: 8px; font-size: 11px; font-weight: 900; }
         .labelActions svg { flex-shrink: 0; }
 
 

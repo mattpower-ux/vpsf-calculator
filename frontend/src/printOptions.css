@@ -31,3 +31,15 @@
 .printPreview { display: block; width: 100%; height: 360px; margin-top: 18px; border: 1px solid #c4d7d3; }
 @media (max-width: 600px) { .printOptions { position: static; } .printOptionsPanel { position: fixed; top: 100px; left: 20px; right: 20px; max-height: calc(100dvh - 125px); padding: 20px; } }
 @media print { .printOptions { display: none !important; } }
+
+/* Mobile mode can be a narrow phone frame in a wide browser window. */
+.app[data-view-mode="mobile"] .printOptionsPanel {
+  position: fixed;
+  top: 140px;
+  left: 50%;
+  right: auto;
+  transform: translateX(-50%);
+  width: min(350px, calc(100vw - 40px));
+  max-height: calc(100dvh - 220px);
+  padding: 16px;
+}

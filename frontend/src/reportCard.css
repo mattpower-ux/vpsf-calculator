@@ -163,115 +163,40 @@
   margin: 4px 28px 24px;
 }
 
-.labelScreen .labelActions button {
+.labelScreen .labelActions :is(button:not(.printOptions button), .printOptionsTrigger) {
   min-height: 52px;
   background: var(--report-green-dark);
   font-size: 14px;
 }
 
-.app[data-view-mode="mobile"] .labelScreen .homeLabel {
-  width: 100%;
-  min-width: 0;
-  overflow: hidden;
-}
+.app[data-view-mode="mobile"] .labelTop > svg { display: none; }
 
-.app[data-view-mode="mobile"] .labelScreen .labelTop {
-  min-height: 56px;
-  padding: 15px 18px;
-  font-size: 18px;
-}
-
-.app[data-view-mode="mobile"] .labelScreen .homeLabel .reportProperty {
-  padding: 15px 18px;
-  font-size: 14px;
-  overflow-wrap: anywhere;
-}
-
-.app[data-view-mode="mobile"] .reportScoreSummary {
-  grid-template-columns: minmax(0, 1fr);
-  gap: 20px;
-  min-width: 0;
-  padding: 22px 18px;
-}
-
-.app[data-view-mode="mobile"] .labelScreen .labelScore {
-  grid-template-columns: 1fr;
-  align-items: start;
-  gap: 13px;
-  min-width: 0;
-}
-
-.app[data-view-mode="mobile"] .labelScreen .reportTotal strong {
-  font-size: 64px;
-}
-
-.app[data-view-mode="mobile"] .labelScreen .labelScore span {
-  font-size: 18px;
-}
-
-.app[data-view-mode="mobile"] .reportScorePercent {
-  width: 100%;
-  min-width: 0;
-}
-
-.app[data-view-mode="mobile"] .labelScreen .homeLabel h3 {
-  padding-inline: 18px;
-  font-size: 16px;
-}
-
-.app[data-view-mode="mobile"] .labelScreen .labelPillar {
-  grid-template-columns: 22px minmax(0, 1fr) auto;
-  grid-template-rows: auto auto auto;
-  gap: 6px 8px;
-  min-width: 0;
-  padding: 9px 18px;
-  font-size: 14px;
-}
-
-.app[data-view-mode="mobile"] .labelScreen .labelPillar svg {
-  grid-column: 1;
-  grid-row: 1;
-}
-
-.app[data-view-mode="mobile"] .labelScreen .labelPillar span {
-  grid-column: 2;
-  grid-row: 1;
-  min-width: 0;
-}
-
-.app[data-view-mode="mobile"] .labelScreen .labelPillar b {
-  grid-column: 3;
-  grid-row: 1;
-  min-width: 34px;
-  padding-inline: 7px;
-}
-
-.app[data-view-mode="mobile"] .labelScreen .labelPillar div {
-  grid-column: 2 / -1;
-  grid-row: 2;
-  width: 100%;
-}
-
-.app[data-view-mode="mobile"] .labelScreen .labelPillar em {
-  grid-column: 2 / -1;
-  grid-row: 3;
-  font-size: 12px;
-  text-align: right;
-}
-
-.app[data-view-mode="mobile"] .labelScreen .homeLabel .reportLimitations {
-  margin-inline: 18px;
-  overflow-wrap: anywhere;
-}
-
-.app[data-view-mode="mobile"] .labelScreen .labelActions {
-  grid-template-columns: 1fr;
-  margin-inline: 18px;
-}
-
-.app[data-view-mode="mobile"] .labelScreen .labelActions button {
-  min-height: 46px;
-}
+/* Compact report card: keep the score and every pillar together in the phone frame. */
+.app[data-view-mode="mobile"] .labelScreen > :is(.screenTop, .resultStreetAddress) { display: none; }
+.app[data-view-mode="mobile"] .labelScreen .homeLabel { width: 100%; min-width: 0; margin-top: 0; box-shadow: none; }
+.app[data-view-mode="mobile"] .labelScreen .labelTop { min-height: 32px; padding: 5px 12px 5px 48px; font-size: 16px; }
+.app[data-view-mode="mobile"] .labelScreen .homeLabel .reportProperty { padding: 8px 12px; font-size: 13px; line-height: 1.25; overflow-wrap: anywhere; }
+.app[data-view-mode="mobile"] .reportScoreSummary { grid-template-columns: minmax(0, 1fr); gap: 4px; padding: 6px 12px; }
+.app[data-view-mode="mobile"] .labelScreen .labelScore { grid-template-columns: max-content minmax(0, 1fr); align-items: center; gap: 16px; }
+.app[data-view-mode="mobile"] .labelScreen .reportTotal strong { font-size: 36px; }
+.app[data-view-mode="mobile"] .labelScreen .reportTotal small { margin-top: 0; font-size: 12px; }
+.app[data-view-mode="mobile"] .labelScreen .labelScore span { font-size: 17px; }
+.app[data-view-mode="mobile"] .labelScreen .labelScore em { margin-top: 4px; font-size: 12px; }
+.app[data-view-mode="mobile"] .reportScorePercent { gap: 4px; }
+.app[data-view-mode="mobile"] .reportScorePercent > div { height: 6px; }
+.app[data-view-mode="mobile"] .reportScorePercent strong { font-size: 12px; }
+.app[data-view-mode="mobile"] .labelScreen .homeLabel h3 { padding: 0 12px; margin: 8px 0 4px; font-size: 13px; }
+.app[data-view-mode="mobile"] .labelScreen .labelPillar { grid-template-columns: 16px 70px minmax(20px, 1fr) 22px 45px; gap: 5px; min-height: 24px; padding: 1px 12px; font-size: 13px; }
+.app[data-view-mode="mobile"] .labelScreen .labelPillar svg { width: 16px; height: 16px; }
+.app[data-view-mode="mobile"] .labelScreen .labelPillar div { height: 7px; }
+.app[data-view-mode="mobile"] .labelScreen .labelPillar b { padding: 2px 0; font-size: 12px; }
+.app[data-view-mode="mobile"] .labelScreen .labelPillar em { font-size: 12px; }
+.reportDetails { margin: 4px 12px; color: #456457; font-size: 12px; }
+.reportDetails summary { min-height: 44px; align-content: center; cursor: pointer; }
+.reportDetails summary:focus-visible { outline: 2px solid #14778b; outline-offset: 2px; }
+.app[data-view-mode="mobile"] .labelScreen .homeLabel .reportLimitations { margin: 0; padding: 8px 0; font-size: 13px; }
+.app[data-view-mode="mobile"] .labelScreen .labelActions { grid-template-columns: 1fr 1fr; gap: 8px; margin: 0 12px 6px; }
+.app[data-view-mode="mobile"] .labelScreen .labelActions :is(button:not(.printOptions button), .printOptionsTrigger) { min-height: 44px; font-size: 12px; }
 
 @media print {
   .labelScreen .screenTop,
@@ -287,6 +212,10 @@
     print-color-adjust: exact;
     -webkit-print-color-adjust: exact;
   }
+}
+
+.dashboardScreen {
+  container: vpsf-score / inline-size;
 }
 
 .dashboardReportPanel {
@@ -445,15 +374,16 @@
   background: #fff;
 }
 
-@media (max-width: 820px) {
-  .dashboardReportPanel {
-    padding: 16px;
-  }
+@container vpsf-score (max-width: 820px) {
+  .dashboardReportPanel { padding: 12px; margin: 12px 0 18px; }
+  .dashboardScreen .scoreGauge { width: 160px; height: 160px; }
+  .dashboardScreen .scoreGauge > div { width: 118px; height: 118px; }
+  .dashboardScreen .scoreGauge strong { font-size: 46px; }
 
   .scoreOverviewHero {
     grid-template-columns: 1fr;
-    gap: 20px;
-    padding: 22px 16px;
+    gap: 12px;
+    padding: 16px 12px;
   }
 
   .dashboardScreen .scoreOverviewCopy .rankingTitle,

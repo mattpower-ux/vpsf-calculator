@@ -1,0 +1,12 @@
+.draftSaveRow { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.draftSaveRow > span { font-weight:700; color:#234c43; }
+.draftSaveRow .secondaryButton { width:auto; min-height:44px; margin:0; padding:9px 16px; }
+.mobileDraftBar { flex:0 0 auto; padding:8px 18px; border-top:1px solid #c9dce0; background:#f3f8f7; max-height:36dvh; overflow:auto; font-size:14px; }
+.mobileDraftBar p { margin:6px 0; font-size:13px; line-height:1.4; }
+.mobileDraftBar summary { min-height:44px; align-content:center; cursor:pointer; }
+.mobileDraftBar a { color:#126e80; }
+.mobileDraftBar details button { margin:8px; min-height:44px; }
+.mobileDraftBar :focus-visible { outline:2px solid #14778b; outline-offset:2px; }
+.analysisDraftSave { margin:12px 0; }
+
+.phoneShell .screen .analysisDraftSave { display:none; }

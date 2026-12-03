@@ -1,3 +1,4 @@
+import { AnalysisDraft } from './AnalysisDraft.jsx';
 import React, { useEffect, useRef } from "react";
 import { Check, ChevronLeft, CircleHelp, ClipboardList, Home, Menu, Save, Sparkles } from "lucide-react";
 import { DESKTOP_STAGES, desktopContextForScreen } from "./desktopWorkflow.js";
@@ -107,8 +108,7 @@ export default function DesktopCalculatorChrome({
 
         {context.showGuidanceRail && <aside className="desktopGuidance" aria-label="Assessment guidance">
           {context.canSaveDraft && <div className="desktopSavePanel">
-            <button type="button" onClick={onSaveDraft}><Save size={17}/>Save draft</button>
-            {saveStatus && <p role="status">{saveStatus}</p>}
+            <AnalysisDraft home={home}/>
           </div>}
           {sidebarTools}
           {context.stage === 2 && documentTools}

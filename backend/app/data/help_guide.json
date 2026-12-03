@@ -212,15 +212,19 @@
     "title": "Saving an analysis",
     "question": "How do I save my VPSF analysis?",
     "category": "Results",
-    "body": "Save Draft keeps an unfinished assessment on this device. Completed scores are added to My Scores → Archive in this browser.",
+    "body": "Save draft keeps unfinished property details online and on this device. Completed evaluations remain in My Scores → Archive.",
     "sections": [
       {
-        "heading": "Reopen",
-        "text": "Open Archive to review, edit, or remove a completed evaluation. Generate a new score after changing details."
+        "heading": "Save while editing",
+        "text": "On mobile, Save draft stays above navigation. Uploaded files are excluded. A warning identifies local-only saves when online saving fails."
       },
       {
-        "heading": "Keep or share",
-        "text": "Use Print Options on the score overview for an emailed, printable PDF. Clearing browser data can remove local drafts and evaluations."
+        "heading": "Resume elsewhere",
+        "text": "Keep the private recovery link to reopen your online draft on another device."
+      },
+      {
+        "heading": "Keep results",
+        "text": "Use Print Options for an emailed PDF; clearing browser data removes local evaluations."
       }
     ],
     "keywords": [

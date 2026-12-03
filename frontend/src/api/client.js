@@ -304,3 +304,7 @@ export const getAdminSystemStatus=token=>request('/api/admin/system-status',admi
 export const getAdminDeliveries=token=>request('/api/admin/report-deliveries',adminOptions(token));
 export const createAdminProduct=(token,payload)=>request('/api/admin/products',adminOptions(token,{method:'POST',body:JSON.stringify(payload)}));
 export const logoutAdmin=token=>request('/api/admin/session',adminOptions(token,{method:'DELETE'}));
+
+export const saveOnlineDraft = (token, home) => request('/api/analysis-draft', {method:'PUT', headers:{Authorization:`Bearer ${token}`}, body:JSON.stringify({home}), signal:AbortSignal.timeout(15000)});
+export const loadOnlineDraft = token => request('/api/analysis-draft', {headers:{Authorization:`Bearer ${token}`}, signal:AbortSignal.timeout(15000)});
+export const deleteOnlineDraft = token => request('/api/analysis-draft', {method:'DELETE', headers:{Authorization:`Bearer ${token}`}, signal:AbortSignal.timeout(15000)});

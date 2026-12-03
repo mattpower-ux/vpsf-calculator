@@ -13,7 +13,7 @@ import { permitRequest, schedulePermitLookup, mergeArchivedPermitEvidence, permi
 import { lookupPermitHistory } from './api/client.js';
 import { InclusiveEvidence, CompletenessSummary, RegionalWildfireEvidence } from './AnalysisDepth.jsx';
 import { AnalysisDraft, ResumeAnalysisDraft } from './AnalysisDraft.jsx';
-import { saveAnalysisDraft } from './analysisDraft.js';
+import { saveDraftEverywhere } from './cloudDraft.js';
 import DesktopCalculatorChrome from './DesktopCalculatorChrome.jsx';
 import DesktopPillarWizard from './DesktopPillarWizard.jsx';
 import { createDesktopPillarProgress, advanceDesktopPillar, selectDesktopPillar, desktopPillarDestination } from './desktopPillarFlow.js';
@@ -602,7 +602,7 @@ function ProgressDots({ step }) {
   );
 }
 
-function MobileCalculatorChrome({ children, screen, setScreen, onBack, onViewMode }) {
+function MobileCalculatorChrome({ children, screen, setScreen, onBack, onViewMode, home }) {
   const isBrandTheme = themeFromSearch(window.location.search) === "brand";
   const shellRef = useRef(null);
   useEffect(() => {
@@ -643,6 +643,7 @@ function MobileCalculatorChrome({ children, screen, setScreen, onBack, onViewMod
           <span>Resilience</span>
         </div>
       </div>}
+      {[1,2,3,14,29,30].includes(screen) && home?.address && home?.analysisLevel && <AnalysisDraft home={home} compact/>}
       {screen !== 12 && <BottomNav active={[4, 5, 9, 10, 17, 18, 19, 24, 31].includes(screen) ? "My Scores" : [25, 27].includes(screen) ? "Help?" : "Menu"} setScreen={setScreen} />}
     </div>
   );
@@ -3984,10 +3985,11 @@ export default function App() {
     navigateFromUI(target);
   };
 
-  const handleDesktopSaveDraft = () => {
+  const handleDesktopSaveDraft = async () => {
     try {
-      saveAnalysisDraft(home);
-      setDesktopSaveStatus("Draft saved on this device.");
+      setDesktopSaveStatus("Saving…");
+      const saved = await saveDraftEverywhere(home);
+      setDesktopSaveStatus(saved.message);
       window.dispatchEvent(new Event("vpsf-analysis-draft-changed"));
     } catch (error) {
       setDesktopSaveStatus(error?.message || "This draft could not be saved.");

@@ -70,3 +70,6 @@ from app.routers.demos import router as demos_router
 app.include_router(demos_router)
 from app.routers.reports import router as reports_router
 app.include_router(reports_router)
+
+from app.routers.analysis_drafts import router as analysis_drafts_router
+app.include_router(analysis_drafts_router)

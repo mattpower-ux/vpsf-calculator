@@ -371,8 +371,10 @@ const defaultHome = {
 
 defaultHome.provenance = Object.fromEntries(Object.keys(defaultHome).map(key => [key, {origin: "unknown", source: "Initial form default"}]));
 
+const equipmentAgeOptions = ["1-5 years", "6-10 years", "11-15 years", "16+ years"];
 const selectOptions = {
-  hvacAge: ["1-5 years", "6-10 years", "11-15 years", "16+ years"],
+  hvacAge: equipmentAgeOptions,
+  waterHeaterAge: equipmentAgeOptions,
   homeType: ["Single Family Detached", "Townhome", "Condo", "Multifamily", "Manufactured Home"],
   stories: ["1", "1.5", "2", "3+"],
   occupancy: ["Owner Occupied", "Rental", "Builder Spec", "For Sale"],
@@ -1472,7 +1474,7 @@ function HomeSpecs({ home, update, setScreen, customFields, updateExtra }) {
         <details className="field fieldWide"><summary>Boiler, heat pump, or radiant heat?</summary><p>A combination boiler supplies space heating and domestic hot water. Radiant describes heat delivery, not the fuel or efficiency.</p><p>Use the equipment label to confirm AFUE for a fuel-burning boiler. Heat pumps use COP, which varies with operating conditions. Ground-source systems use ground heat; air-to-water systems use outdoor air.</p><p>Natural gas ranks above heating oil in this model; ground-source heat pumps rank higher. These are model weights, not measured carbon savings. For a heat pump serving water-based heating, select Hydronic Heating and its heat source.</p></details>
         <Field label="HVAC Age" value={home.hvacAge} onChange={(v) => update("hvacAge", v)} options={selectOptions.hvacAge} />
         <Field wide label="Water Heating" value={home.waterHeater} onChange={(v) => update("waterHeater", v)} options={selectOptions.waterHeater} />
-        <Field label="Water Heater Age" value={home.waterHeaterAge} onChange={(v) => update("waterHeaterAge", v)} />
+        <Field label="Water Heater Age" value={home.waterHeaterAge} onChange={(v) => update("waterHeaterAge", v)} options={selectOptions.waterHeaterAge} />
         <Field label="Solar / Battery" value={home.solar} onChange={(v) => update("solar", v)} options={selectOptions.solar} />
         <Field wide label="EV Readiness" value={home.evReady} onChange={(v) => update("evReady", v)} options={selectOptions.evReady} />
       </section>

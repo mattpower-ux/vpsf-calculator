@@ -13,12 +13,14 @@ const {chromium}=require('playwright');const assert=require('node:assert/strict'
  await page.getByRole('button',{name:'View saved score',exact:true}).click();
  await page.getByRole('button',{name:'Review missing details',exact:true}).click();
  if(mode==='mobile') await page.locator('.evidenceChecklist > details').filter({has:page.locator('summary').filter({hasText:/^Energy/})}).locator('summary').first().click();
- const field=page.locator('label').filter({has:page.getByText('HVAC age',{exact:true})}).locator('select');
+ for(const label of ['HVAC age','Water heater age']) {
+ const field=page.locator('label').filter({has:page.getByText(label,{exact:true})}).locator('select');
  assert.equal(await field.evaluate(el=>el.tagName),'SELECT');
  const options=await field.locator('option').allTextContents();
  for(const value of ['1-5 years','6-10 years','11-15 years','16+ years']) {
   assert.ok(options.includes(value));await field.selectOption(value);assert.equal(await field.inputValue(),value);
  }
- console.log(mode+' HVAC age dropdown passed');await page.close();
+ }
+ console.log(mode+' HVAC and water heater age dropdowns passed');await page.close();
  }}finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exit(1)});

@@ -1,3 +1,4 @@
+import {compareProductPlacement} from './productCategories.js';
 function recommendationPillars(recommendation) {
   return [...new Set([
     recommendation?.pillar,
@@ -58,7 +59,7 @@ function productMatchesTopic(product, rule) {
 
 function partnerFirst(products) {
   return products.map((product, index) => ({ product, index }))
-    .sort((a, b) => Number(Boolean(b.product?.isSponsored)) - Number(Boolean(a.product?.isSponsored)) || a.index - b.index)
+    .sort((a, b) => compareProductPlacement(a.product,b.product) || a.index - b.index)
     .map(({ product }) => product);
 }
 

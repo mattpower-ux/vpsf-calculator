@@ -28,3 +28,13 @@ test('specific recommendation opens its category and puts disclosed sponsors fir
   assert.equal(list[0].id,'james-hardie-plank');
   assert.ok(list.every(p=>p.category==='Siding'));
 });
+
+
+test('Trane priority heat pump leads energy browsing without claiming sponsorship', () => {
+ const trane={id:'trane-15-single-stage-heat-pump-with-weatherguard',weight:'Priority',category:'Heat Pumps'};
+ const others=[{id:'a',weight:'Priority',category:'Heat Pumps'},{id:'b',category:'Heat Pumps'}];
+ assert.equal(focusedProducts([...others,trane],'heat pumps',{all:true})[0].id,trane.id);
+ assert.equal(focusedProducts([...others,trane],null,{all:true})[0].id,trane.id);
+ assert.equal(focusedProducts([...others,{...trane,weight:'Standard'}],null,{all:true})[0].id,'a');
+ assert.equal(trane.isSponsored,undefined);
+});

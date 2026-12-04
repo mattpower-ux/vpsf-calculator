@@ -45,7 +45,7 @@
   place-items: center;
 }
 
-.app[data-view-mode="desktop"] .desktopRecProducts img { width: 100%; height: 100%; object-fit: cover; }
+.app[data-view-mode="desktop"] .desktopRecProducts img { width: 100%; height: 100%; object-fit: contain; }
 .app[data-view-mode="desktop"] .desktopRecProducts strong,
 .app[data-view-mode="desktop"] .desktopRecProducts small { display: block; }
 .app[data-view-mode="desktop"] .desktopRecProducts strong { font-size: 14px; line-height: 1.2; }

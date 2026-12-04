@@ -5347,7 +5347,7 @@ export default function App() {
           width: 100%;
           height: 100%;
           display: block;
-          object-fit: cover;
+          object-fit: contain;
         }
         .productImage.heater { background: linear-gradient(135deg, #e8edf1, #94a4b2); color: #17314d; }
         .productImage.tank { background: linear-gradient(135deg, #709583, #2d5e4d); }
@@ -5390,9 +5390,9 @@ export default function App() {
         }
         .productHeroCard img {
           width: 100%;
-          height: 170px;
+          height: 280px;
           display: block;
-          object-fit: cover;
+          object-fit: contain;
           background: #f4f7fa;
         }
         .productHeroCard div {

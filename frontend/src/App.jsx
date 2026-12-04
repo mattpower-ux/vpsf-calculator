@@ -375,6 +375,8 @@ const equipmentAgeOptions = ["1-5 years", "6-10 years", "11-15 years", "16+ year
 const selectOptions = {
   hvacAge: equipmentAgeOptions,
   waterHeaterAge: equipmentAgeOptions,
+  insulationAttic: ["None", "R-13", "R-34 plus"],
+  insulation: ["Unknown", "R-13", "R-19", "Greater than R-19"],
   homeType: ["Single Family Detached", "Townhome", "Condo", "Multifamily", "Manufactured Home"],
   stories: ["1", "1.5", "2", "3+"],
   occupancy: ["Owner Occupied", "Rental", "Builder Spec", "For Sale"],
@@ -451,6 +453,8 @@ function scoreHome(home) {
   if (home.solar.includes("Battery")) energy += 10;
   if (home.hvac.includes("Heat Pump") || home.hvac.includes("Geothermal")) energy += 10;
   if (home.evReady !== "None") energy += 5;
+  if (home.insulationAttic === "R-34 plus") energy += 10;
+  energy += {"R-19":5,"Greater than R-19":10}[home.insulation] || 0;
   energy = Math.min(200, energy);
 
   let resilience = {

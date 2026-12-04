@@ -8,6 +8,7 @@ from app.scoring.heating_resilience import UPGRADE_SUFFIX, with_heating_resilien
 
 
 from app.scoring.siding import SIDING_SUFFIX, with_noncombustible_siding
+from app.scoring.insulation import INSULATION_SUFFIX, with_insulation
 
 
 class ConflictError(Exception):
@@ -37,7 +38,7 @@ def seed_published(db: Session) -> None:
         db.add(ScoringModelRecord(version=model.version, payload=model.model_dump(), active=True))
         db.commit()
 
-    for suffix, upgrade in [(UPGRADE_SUFFIX, with_heating_resilience), (SIDING_SUFFIX, with_noncombustible_siding)]:
+    for suffix, upgrade in [(UPGRADE_SUFFIX, with_heating_resilience), (SIDING_SUFFIX, with_noncombustible_siding), (INSULATION_SUFFIX, with_insulation)]:
         # History prevents deployment from restoring a factor an admin retired.
         if db.scalar(select(ScoringModelRecord.id).where(ScoringModelRecord.version.endswith(suffix)).limit(1)) is not None:
             continue

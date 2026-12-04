@@ -94,6 +94,7 @@ class PropertyInput(BaseModel):
     roofAge: str = "Unknown"
     windows: str = ""
     insulation: str = ""
+    insulationAttic: str = ""
     solar: str = "None"
     hers: str = "Code-Minimum"
     evReady: str = "None"

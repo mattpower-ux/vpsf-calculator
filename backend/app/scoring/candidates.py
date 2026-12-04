@@ -10,7 +10,6 @@ CANDIDATES = [
     {"pillar": "energy", "name": "Energy-efficient appliances", "field": None, "status": "New input needed"},
     {"pillar": "energy", "name": "LED lighting", "field": None, "status": "New input needed"},
     {"pillar": "energy", "name": "Smart thermostat", "field": None, "status": "New input needed"},
-    {"pillar": "energy", "name": "Attic insulation", "field": "insulation", "status": "Collected, not scored"},
     {"pillar": "energy", "name": "ENERGY STAR Certified Home", "field": None, "status": "Certification input needed"},
     {"pillar": "energy", "name": "Pearl Certification", "field": None, "status": "Certification input needed"},
     {"pillar": "energy", "name": "LEED Residential", "field": None, "status": "Certification input needed"},

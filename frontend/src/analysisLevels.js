@@ -22,7 +22,7 @@ export const analysisRoute = routeAfterLookup;
 const LOCATION_FIELDS = ['address', 'city', 'state', 'zip'];
 const FACT_FIELDS = `squareFeet yearBuilt homeType unitCount stories bedrooms bathrooms garage lotSize climateZone occupancy
   hvac hvacAge heatingDistribution heatingControls hydronicSource waterHeater waterHeaterAge roof roofAge roofFireRating siding
-  windows insulation solar hers evReady fortified flood wildfireMitigation temperatureProtection windProtection
+  windows insulation insulationAttic solar hers evReady fortified flood wildfireMitigation temperatureProtection windProtection
   moisture backup healthCert ventilation materials iaq daylighting carbonStrategy carbonConcrete structure
   waterStandard toilets bathroomFaucets showerheads leak reuse irrigation landscape pietim insurance warranty maintenance walkscore transit
   greenspace amenities bike`.split(/\s+/);

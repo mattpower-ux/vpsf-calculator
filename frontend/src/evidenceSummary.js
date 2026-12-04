@@ -3,12 +3,12 @@ import { permitDiscoveriesFromEvidence, permitEvidenceForHome } from './permitEv
 const labels={
   homeType:'Home type',unitCount:'Number of units',yearBuilt:'Year built',squareFeet:'Square footage',stories:'Stories',
   bedrooms:'Bedrooms',bathrooms:'Bathrooms',lotSize:'Lot size',hvac:'Heating / cooling',solar:'Solar / battery',
-  roof:'Roof',siding:'Siding',waterHeater:'Water heating',windows:'Windows',insulation:'Insulation',
+  roof:'Roof',siding:'Siding',waterHeater:'Water heating',windows:'Windows',insulationAttic:'Insulation-Attic',insulation:'Insulation-Walls',
   toilets:'Toilets',bathroomFaucets:'Bathroom faucets',showerheads:'Showerheads',
   paintCondition:'Exterior paint condition',flooringType:'Flooring',thermostatType:'Thermostat',
 };
 const publicOrder=['homeType','unitCount','yearBuilt','squareFeet','stories','bedrooms','bathrooms','lotSize'];
-const questionOrder=['hvac','roof','siding','waterHeater','windows','insulation','toilets','bathroomFaucets','showerheads'];
+const questionOrder=['hvac','roof','siding','waterHeater','windows','insulationAttic','insulation','toilets','bathroomFaucets','showerheads'];
 const unknown=value=>value == null || String(value).trim()==='' || /^(unknown|none \/ unknown|not sure)$/i.test(String(value).trim());
 const importedRecord=(home,field)=>{
   const evidence=home?.provenance?.[field];

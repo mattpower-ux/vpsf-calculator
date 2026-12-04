@@ -212,7 +212,7 @@
     "title": "Saving an analysis",
     "question": "How do I save my VPSF analysis?",
     "category": "Results",
-    "body": "Save draft keeps unfinished details online and on this device. Open Archived Scores below the address search to resume a draft or select a saved property.",
+    "body": "Save draft keeps unfinished details online and on this device. Open Archived Scores below address search to resume drafts or select saved properties.",
     "sections": [
       {
         "heading": "Save while editing",
@@ -224,7 +224,7 @@
       },
       {
         "heading": "Keep results",
-        "text": "Use Print Options for an emailed PDF; clearing browser data removes local evaluations."
+        "text": "Use Print Options for an emailed PDF; clearing data in this browser removes local evaluations."
       }
     ],
     "keywords": [
@@ -1073,7 +1073,7 @@
     "id": "historical-reports",
     "title": "Archived Scores: saved evaluations and historical reports",
     "category": "Results",
-    "body": "Archived Scores, below the address search or in My Scores, lists the last 50 completed evaluations saved in this browser.",
+    "body": "Archived Scores, below the address search or in My Scores, lists the last 50 completed evaluations saved automatically in this browser.",
     "sections": [
       {
         "heading": "View",

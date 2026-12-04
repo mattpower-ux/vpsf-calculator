@@ -9,7 +9,7 @@ export const evidenceGroups = Object.freeze([
   group('energy', 'Energy', 'Energy ratings, utility records, equipment labels, installation invoices, and insulation or window specifications help document energy features.', [
     ['hers','HERS rating'], ['hvac','Heating and cooling system'], ['hvacAge','HVAC age'],
     ['heatingDistribution','Heat distribution'], ['hydronicSource','Hydronic heat source'], ['heatingControls','Heating controls'],
-    ['waterHeater','Water heater'], ['waterHeaterAge','Water heater age'], ['windows','Windows'], ['insulation','Insulation'],
+    ['waterHeater','Water heater'], ['waterHeaterAge','Water heater age'], ['windows','Windows'], ['insulationAttic','Insulation-Attic'], ['insulation','Insulation-Walls','Confirm the wall R-value from insulation labels, plans, or installation records.'],
     ['solar','Solar and battery systems'], ['evReady','EV readiness']
   ]),
   group('water', 'Water', 'Water certifications, plumbing invoices, irrigation plans, and reuse-system records help document water conservation and leak protection.', [

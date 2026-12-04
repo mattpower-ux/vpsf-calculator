@@ -81,6 +81,7 @@ def needs(context):
     # or raw R-values without an assembly/climate assessment.
     rules = [
         ("insulation", "temperatureProtection", {"none", "air sealing"}, "An insulation upgrade is not recorded in your temperature-protection selection; assess the envelope."),
+        ("insulation", "insulationAttic", {"none"}, "No attic insulation is recorded; assess climate-appropriate attic insulation."),
         ("insulation", "insulation", {"none", "uninsulated", "no insulation"}, "No insulation is recorded; assess the assembly and climate-appropriate insulation."),
         ("air-sealing", "temperatureProtection", {"none", "insulation upgrade"}, "Air sealing is not recorded in your temperature-protection selection; assess leakage first."),
         ("windows", "windows", {"single pane", "single-pane", "single pane windows"}, "Single-pane windows are recorded; assess glazing and installation options."),

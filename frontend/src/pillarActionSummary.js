@@ -4,7 +4,7 @@ import {fixtureFields} from './certifications.js';
 const known = value => typeof value === 'string' && value.trim() && !/^(unknown|none \/ unknown|not available)$/i.test(value.trim());
 const contains = (home,key,pattern) => known(home[key]) && pattern.test(home[key]);
 const needs = {
- energy:[['hvac','heating and cooling type'],['hvacAge','equipment age'],['insulation','attic insulation level']],
+ energy:[['hvac','heating and cooling type'],['hvacAge','equipment age'],['insulationAttic','attic insulation level'],['insulation','wall insulation level']],
  water:[['toilets','toilet efficiency'],['bathroomFaucets','bathroom faucet efficiency'],['showerheads','showerhead efficiency'],['irrigation','irrigation type'],['leak','leak protection']],
  health:[['ventilation','ventilation type'],['materials','interior material finishes'],['iaq','air-quality monitoring']],
  carbon:[['carbonStrategy','material carbon documentation'],['hvac','heating fuel'],['waterHeater','water-heating type']],
@@ -23,6 +23,7 @@ export function pillarActionSummary(pillar,home={}) {
   if(Number.parseFloat(home.hvacAge)>=15 && !actions.length) actions.push(`Plan an efficient replacement for the ${Number.parseFloat(home.hvacAge)}-year-old heating and cooling equipment.`);
   add('waterHeater',/gas|oil|propane|electric resistance|standard electric/i,'Compare a heat-pump water heater when replacing the current unit.');
   add('windows',/single pane/i,'Upgrade the single-pane windows and address air leaks around their frames.');
+  add('insulationAttic',/^none$/i,'Assess attic insulation and add climate-appropriate thermal protection.');
   add('insulation',/^none$|uninsulated|poor/i,'Add insulation and air sealing where the home lacks thermal protection.');
   break;
  case 'water':

@@ -49,6 +49,8 @@ def score_home(home: PropertyInput) -> dict[str, int]:
         energy += 10
     if home.evReady != "None":
         energy += 5
+    energy += 10 if home.insulationAttic == "R-34 plus" else 0
+    energy += {"R-19": 5, "Greater than R-19": 10}.get(home.insulation, 0)
     energy = min(200, energy)
 
     resilience = {
@@ -200,7 +202,7 @@ def resilience_explanation(home: PropertyInput) -> str:
 
 def explain_score(home: PropertyInput, scores: dict[str, int]) -> dict[str, str]:
     return {
-        "energy": f"Energy reflects HERS {home.hers}, HVAC {home.hvac}, distribution {home.heatingDistribution}, controls {home.heatingControls}, solar {home.solar}, and EV readiness {home.evReady}. Radiant distribution and combination water heating alone do not earn an efficiency bonus.",
+        "energy": f"Energy reflects HERS {home.hers}, HVAC {home.hvac}, distribution {home.heatingDistribution}, controls {home.heatingControls}, solar {home.solar}, attic insulation {home.insulationAttic or 'unknown'}, wall insulation {home.insulation or 'unknown'}, and EV readiness {home.evReady}. Radiant distribution and combination water heating alone do not earn an efficiency bonus.",
         "water": f"Water reflects toilets {home.toilets}, bathroom faucets {home.bathroomFaucets}, showerheads {home.showerheads}, leak protection {home.leak}, reuse {home.reuse}, and landscape {home.landscape}.",
         "health": f"Health reflects ventilation {home.ventilation}, materials {home.materials}, and IAQ {home.iaq}.",
         "resilience": resilience_explanation(home),

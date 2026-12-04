@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
+import { ResumeAnalysisDraft } from './AnalysisDraft.jsx';
 import { loadEvaluations, removeEvaluation } from './evaluationArchive.js';
 
-export default function EvaluationArchive({onOpen, onBack}) {
+export default function EvaluationArchive({onOpen, onResume, onBack, backLabel = "Back to My Scores"}) {
   const [state, setState] = useState(() => {
     try { return {items:loadEvaluations(), error:''}; }
     catch (error) { return {items:[], error:error.message}; }
@@ -12,9 +13,11 @@ export default function EvaluationArchive({onOpen, onBack}) {
     catch(error) { setState(current => ({...current,error:error.message})); }
   };
   return <div className="screen withNav evaluationArchive">
-    <header className="screenTop"><h2>Archive</h2></header>
-    <p className="subhead">Your recent completed evaluations, saved in this browser. Open the original score or edit the saved home details. Product recommendations may update as the catalog changes.</p>
+    <header className="screenTop"><h2>Archived Scores</h2></header>
+    <p className="subhead">Choose a saved property to view its score or edit its home details. You can also resume your unfinished draft below. Product recommendations may update as the catalog changes.</p>
     <p className="archiveDeviceNote">Up to 50 evaluations. Clearing browser data removes this archive. Download a PDF report to keep or share a copy.</p>
+    <ResumeAnalysisDraft onResume={onResume}/>
+    <h3>Saved scores</h3>
     {state.error && <p role="alert">{state.error}</p>}
     {!state.error && !state.items.length && <section className="summaryCard"><h3>No saved evaluations yet</h3><p>Generate a score and it will appear here automatically. Earlier searches that were not saved in this browser cannot be recovered here.</p></section>}
     {state.items.map(item => <article className="summaryCard" key={item.id}>
@@ -27,8 +30,8 @@ export default function EvaluationArchive({onOpen, onBack}) {
       </div>
       {confirmId === item.id ? <div className="archiveRemove"><p>Remove this evaluation from this browser?</p><button className="textLink" onClick={()=>remove(item.id)}>Yes, remove</button><button className="textLink" onClick={()=>setConfirmId(null)}>Keep it</button></div> : <button className="textLink" onClick={()=>setConfirmId(item.id)}>Remove from archive</button>}
     </article>)}
-    <button className="secondaryButton" onClick={onBack}>Back to My Scores</button>
-    <style>{`.evaluationArchive .summaryCard h3{overflow-wrap:anywhere;margin-bottom:6px}.evaluationArchive .summaryCard p{margin:6px 0 14px}.archiveDeviceNote{font-size:13px;color:var(--body-muted);line-height:1.5;margin:0 0 20px}.archiveActions{display:grid;gap:10px;margin:16px 0}.archiveRemove{display:flex;flex-wrap:wrap;gap:12px}.archiveRemove p{flex-basis:100%}.evaluationArchive time{font-size:13px}`}</style>
+    <button className="secondaryButton" onClick={onBack}>{backLabel}</button>
+    <style>{`.evaluationArchive [aria-label="Saved analysis draft"]{background:#f1f7f6;border:1px solid #c9dce0;border-radius:16px;padding:20px;margin:0 0 24px}.evaluationArchive .summaryCard h3{overflow-wrap:anywhere;margin-bottom:6px}.evaluationArchive .summaryCard p{margin:6px 0 14px}.archiveDeviceNote{font-size:13px;color:var(--body-muted);line-height:1.5;margin:0 0 20px}.archiveActions{display:grid;gap:10px;margin:16px 0}.archiveRemove{display:flex;flex-wrap:wrap;gap:12px}.archiveRemove p{flex-basis:100%}.evaluationArchive time{font-size:13px}`}</style>
   </div>;
 }
 

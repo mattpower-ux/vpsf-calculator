@@ -12,7 +12,7 @@ import EvidenceSummary from './EvidenceSummary.jsx';
 import { permitRequest, schedulePermitLookup, mergeArchivedPermitEvidence, permitEvidenceForHome, confirmPermitWork } from './permitEvidence.js';
 import { lookupPermitHistory } from './api/client.js';
 import { InclusiveEvidence, CompletenessSummary, RegionalWildfireEvidence } from './AnalysisDepth.jsx';
-import { AnalysisDraft, ResumeAnalysisDraft } from './AnalysisDraft.jsx';
+import { AnalysisDraft } from './AnalysisDraft.jsx';
 import { saveDraftEverywhere } from './cloudDraft.js';
 import DesktopCalculatorChrome from './DesktopCalculatorChrome.jsx';
 import DesktopPillarWizard from './DesktopPillarWizard.jsx';
@@ -164,7 +164,7 @@ const SCREEN_LABELS = {
   28: "Product Categories",
   29: "Home analysis",
   30: "Analysis overview",
-  31: "Archive"
+  31: "Archived Scores"
 };
 
 function getOrCreateSessionId() {
@@ -1006,7 +1006,7 @@ function rawHomeFromExistingScan(enteredAddress, geocode, rentcastProperty, disc
   };
 }
 
-function StartScreen({ setScreen, setSelectedProperty, setResultMode, setHome, onQueryStarted, onCaptureApply, onListingSelect, initialAddress, onResume, onPermitLookup, lookupGeneration, certificationCatalog }) {
+function StartScreen({ setScreen, setSelectedProperty, setResultMode, setHome, onQueryStarted, onCaptureApply, onListingSelect, initialAddress, onPermitLookup, lookupGeneration, certificationCatalog }) {
   const [address, setAddress] = useState(initialAddress || presentationAddress);
   const [isScanningAddress, setIsScanningAddress] = useState(false);
   const [scanNote, setScanNote] = useState("");
@@ -1216,7 +1216,6 @@ function StartScreen({ setScreen, setSelectedProperty, setResultMode, setHome, o
       {entryFlow.page === "address" && <>
         <h1>Analyze an existing home</h1>
         <p className="centerCopy">Enter any address and the calculator will score the home's performance strengths and weaknesses.</p>
-        <ResumeAnalysisDraft onResume={onResume}/>
       </>}
       <section className={`existingHomeCard ${entryFlow.page === "depth" ? "depthSelectionCard" : ""}`}>
         {entryFlow.page === "address" && <div className="desktopEntryIntro">
@@ -1255,11 +1254,7 @@ function StartScreen({ setScreen, setSelectedProperty, setResultMode, setHome, o
         )}
 
       </section>
-
-
-
-
-
+      {entryFlow.page === "address" && <button className="secondaryButton archivedScoresEntry" type="button" onClick={() => setScreen(31)}>Archived Scores <ArrowRight size={18} /></button>}
     </div>
   );
 }
@@ -3201,7 +3196,7 @@ function MyScoresScreen({ onNavigate, setScreen, archiveError }) {
   return (
     <div className="screen myScoresScreen withNav">
       <header className="screenTop"><h2>My Scores</h2><ClipboardList size={18} /></header>
-      <button className="secondaryButton" onClick={() => setScreen(31)}>ARCHIVE</button>
+      <button className="secondaryButton" onClick={() => setScreen(31)}>Archived Scores</button>
       {archiveError && <p role="alert">{archiveError}</p>}
       <div className="scoreLinks" aria-label="Results">
         {getResultsMenuItems().map((item) => (
@@ -3512,7 +3507,8 @@ export default function App() {
     return <AdminDemo />;
   }
 
-  const [screen, setScreenState] = useState(0);
+  const [screen, setScreenState] = useState(() => new URLSearchParams(window.location.hash.slice(1)).has("draft") ? 31 : 0);
+  const archiveReturnScreenRef = useRef(0);
   const [viewMode, setViewModeState] = useState(() => calculatorViewModeFromSearch(window.location.search, window.localStorage));
   const [desktopSaveStatus, setDesktopSaveStatus] = useState("");
   const [desktopPillarProgress, setDesktopPillarProgress] = useState(createDesktopPillarProgress);
@@ -3613,6 +3609,7 @@ export default function App() {
   const ecoTip = useEcoTip(menuVisit, home.climateZone);
   const pillarAboutReturnRef = useRef(null);
   const navigateFromUI = (target) => {
+    if (target === 31 && screen !== 31) archiveReturnScreenRef.current = screen;
     if (target === 26) pillarAboutReturnRef.current = screen === 10 ? 10 : null;
     if (target === 16) { setBrowseAll(false); setActivePillar(selectedRecommendation.pillar); setActiveCategory(null); }
     if (target === 28) { setActiveCategory(null); setActivePillar(null); }
@@ -3832,7 +3829,7 @@ export default function App() {
   }, []);
 
   const handleBack = () => {
-    if (screen === 31) {setScreen(24); return;}
+    if (screen === 31) {setScreen(archiveReturnScreenRef.current); return;}
     if (screen === 26 && pillarAboutReturnRef.current !== null) {setScreen(pillarAboutReturnRef.current);pillarAboutReturnRef.current=null;return;}
     if (screen === 30) { setScreen(1); return; }
     if (screen === 14) { setScreen(2); return; }
@@ -3960,6 +3957,8 @@ export default function App() {
     setScreen(27);
   };
 
+  const resumeArchivedDraft = draft=>{startPermitLookup(draft);setHome(draft);setApiResult(null);setQueryId(null);queryIdRef.current=null;setHasAssessedHome(false);setResultMode("manual");setScreen(draft.analysisLevel === "inclusive" ? 29 : 1);};
+
   const openArchivedEvaluation = (entry, edit) => {
     permitCancelRef.current?.();
     setHome(entry.home);
@@ -4045,7 +4044,7 @@ export default function App() {
           const showAnalysisAddress = ![12].includes(screen) && (screen !== 4 || viewMode !== "desktop");
           return showAnalysisContext && showAnalysisAddress ? <AnalysisContextLine home={home}/> : null;
         })()}
-        {screen === 0 && <StartScreen certificationCatalog={certificationCatalog} lookupGeneration={lookupGeneration} onPermitLookup={startPermitLookup} onResume={draft=>{startPermitLookup(draft);setHome(draft);setApiResult(null);setQueryId(null);queryIdRef.current=null;setHasAssessedHome(false);setResultMode("manual");setScreen(draft.analysisLevel === "inclusive" ? 29 : 1);}} initialAddress={presentationAddress} setScreen={navigateFromUI} setSelectedProperty={setSelectedProperty} setResultMode={setResultMode} setHome={setHome} onQueryStarted={handleQueryStarted} onCaptureApply={handleCaptureApply} onListingSelect={source=>{listingReturnRef.current=1;setListingSource(source); navigateFromUI(11);}} />}
+        {screen === 0 && <StartScreen certificationCatalog={certificationCatalog} lookupGeneration={lookupGeneration} onPermitLookup={startPermitLookup} initialAddress={presentationAddress} setScreen={navigateFromUI} setSelectedProperty={setSelectedProperty} setResultMode={setResultMode} setHome={setHome} onQueryStarted={handleQueryStarted} onCaptureApply={handleCaptureApply} onListingSelect={source=>{listingReturnRef.current=1;setListingSource(source); navigateFromUI(11);}} />}
         {screen === 1 && <PropertyDetails certificationCatalog={certificationCatalog} home={home} certificationPreview={certificationPreview} update={update} setScreen={navigateFromUI} onEvidence={(facts,review,source)=>handleCaptureApply(facts,review,true,source)} onConfirmPermit={permitNumber=>setHome(current=>confirmPermitWork(current,permitNumber))} onListingSelect={source=>{listingReturnRef.current=1;setListingSource(source); navigateFromUI(11);}} />}
         {screen === 2 && <HomeSpecs home={home} update={update} setScreen={navigateFromUI} customFields={customFields} updateExtra={updateExtra} />}
         {screen === 29 && (viewMode === "desktop"
@@ -4086,7 +4085,7 @@ export default function App() {
         {screen === 21 && <EducationDetail education={selectedEducation} setScreen={navigateFromUI} returnScreen={educationReturnScreen} />}
         {screen === 22 && <KnowHowArchiveScreen key={selectedKnowHowPillar} pillarKey={selectedKnowHowPillar} setScreen={navigateFromUI} returnScreen={knowHowReturnScreen} />}
         {screen === 23 && <MenuScreen key={menuVisit} onNavigate={handleMenuNavigate} setScreen={navigateFromUI} tip={ecoTip} />}
-        {screen === 31 && <EvaluationArchive onOpen={openArchivedEvaluation} onBack={()=>setScreen(24)} />}
+        {screen === 31 && <EvaluationArchive onOpen={openArchivedEvaluation} onResume={resumeArchivedDraft} onBack={()=>setScreen(archiveReturnScreenRef.current)} backLabel={archiveReturnScreenRef.current === 0 ? "Back to address search" : archiveReturnScreenRef.current === 24 ? "Back to My Scores" : "Back"} />}
         {screen === 24 && <MyScoresScreen archiveError={archiveError} onNavigate={handleScoresNavigate} setScreen={navigateFromUI} />}
         {screen === 25 && <HelpScreen onNavigate={handleHelpNavigate} onOpenGuide={openFullGuide} setScreen={navigateFromUI} />}
         {screen === 26 && <PillarDefinitionScreen selectedPillar={selectedPillar} setScreen={navigateFromUI} onOpenArchive={openPillarArchive} />}
